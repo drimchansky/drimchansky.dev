@@ -6,8 +6,8 @@ author:
   en: 'Marcus Aurelius'
   ru: 'Марк Аврелий'
 language: ru
-rating: null
+rating: 4
 cover: 'alone-with-myself--marcus-aurelius.jpg'
 type: non-fiction
-dateFinished: null
+dateFinished: '2026-11-29'
 ---
