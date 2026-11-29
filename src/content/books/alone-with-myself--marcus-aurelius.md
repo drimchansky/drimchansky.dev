@@ -1,6 +1,6 @@
 ---
 title:
-  en: 'Alone with Myself: With Commentary and Illustrations'
+  en: 'Meditations: With Commentary and Illustrations'
   ru: 'Наедине с собой: с комментариями и иллюстрациями'
 author:
   en: 'Marcus Aurelius'
