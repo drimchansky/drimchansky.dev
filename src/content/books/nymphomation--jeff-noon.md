@@ -5,9 +5,9 @@ title:
 author:
   en: 'Jeff Noon'
   ru: 'Джефф Нун'
-language: en
-rating: null
+language: ru
+rating: 4
 cover: 'nymphomation--jeff-noon.jpg'
 type: fiction
-dateFinished: null
+dateFinished: '2026-12-13'
 ---
