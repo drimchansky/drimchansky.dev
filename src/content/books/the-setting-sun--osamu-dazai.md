@@ -6,8 +6,8 @@ author:
   en: 'Osamu Dazai'
   ru: 'Осаму Дадзай'
 language: ru
-rating: null
+rating: 3.5
 cover: 'the-setting-sun--osamu-dazai.jpg'
 type: fiction
-dateFinished: null
+dateFinished: '2026-12-23'
 ---
