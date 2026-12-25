@@ -4,7 +4,6 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { getLocale, t } from '@/app/i18n'
 import GlobeIcon from '@/shared/assets/icons/globe.svg'
-import { getTestId } from '@/shared/functions/getTestId'
 import { siteInfo } from '@/shared/site-info'
 
 interface Props {
@@ -22,12 +21,7 @@ const currentRoute = pathname.slice(0, -1) || '/'
 <Navigation label={t(locale, 'mainNavigation')} orientation={orientation}>
   {
     siteInfo.navigation.map(({ id, route }) => (
-      <NavigationLink
-        current={currentRoute === route}
-        data-prefetch=""
-        data-testid={getTestId(`open-${id}-link`)}
-        href={getRelativeLocaleUrl(locale, route)}
-      >
+      <NavigationLink current={currentRoute === route} data-prefetch="" href={getRelativeLocaleUrl(locale, route)}>
         <span class="mx-auto" data-nosnippet>
           {t(locale, id)}
         </span>
@@ -38,7 +32,6 @@ const currentRoute = pathname.slice(0, -1) || '/'
 
 <Link
   data-prefetch=""
-  data-testid={getTestId('lang-switch-link')}
   href={getRelativeLocaleUrl(toLocale, pathname)}
   hrefLang={toLocale}
   lang={toLocale}

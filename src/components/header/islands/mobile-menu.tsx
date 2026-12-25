@@ -10,12 +10,10 @@ interface MobileMenuProps {
   children: ReactNode
   closeLabel: string
   label: string
-  menuTestId?: string
   triggerLabel: string
-  triggerTestId?: string
 }
 
-export function MobileMenu({ children, closeLabel, label, menuTestId, triggerLabel, triggerTestId }: MobileMenuProps) {
+export function MobileMenu({ children, closeLabel, label, triggerLabel }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const open = () => {
@@ -63,7 +61,6 @@ export function MobileMenu({ children, closeLabel, label, menuTestId, triggerLab
         aria-controls={MENU_ID}
         aria-expanded={isOpen}
         data-menu-trigger
-        data-testid={triggerTestId}
         onClick={open}
         ref={triggerRef}
         variant="ghost"
@@ -71,14 +68,7 @@ export function MobileMenu({ children, closeLabel, label, menuTestId, triggerLab
         {triggerLabel}
       </Button>
 
-      <NavigationOverlay
-        closeLabel={closeLabel}
-        data-testid={menuTestId}
-        id={MENU_ID}
-        label={label}
-        onClose={close}
-        open={isOpen}
-      >
+      <NavigationOverlay closeLabel={closeLabel} id={MENU_ID} label={label} onClose={close} open={isOpen}>
         {children}
       </NavigationOverlay>
     </>

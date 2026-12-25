@@ -3,7 +3,6 @@ import { SegmentedControl } from '@drimworks/ui'
 
 import { getLocale, t } from '@/app/i18n'
 import { colorThemeValues } from '@/shared/constants'
-import { getTestId } from '@/shared/functions/getTestId'
 
 interface Props {
   name: string
@@ -17,7 +16,6 @@ const locale = getLocale(Astro.currentLocale)
 {/* Static radios: the script in head.astro checks the stored option and handles choices. */}
 <div data-nosnippet>
   <SegmentedControl
-    data-testid={getTestId('theme-segmented-control')}
     data-theme-control
     legend={t(locale, 'theme')}
     legendHidden

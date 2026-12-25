@@ -41,10 +41,10 @@ const filters = [
   // Hydrate the filter from the URL before first paint, so a shared
   // ?type= link renders already filtered with no flash of the full list.
   // Item/section hiding is pure CSS keyed off html[data-type-filter]; this only
-  // sets that attribute (+ aria-pressed). Mirrors theme-segmented-control.astro's
-  // no-FOUC pattern: apply synchronously at parse, re-apply on astro:after-swap
-  // (the pre-paint hook ClientRouter fires on view-transition navs). All filter
-  // writes use replaceState, so no popstate listener is needed.
+  // sets that attribute (+ aria-pressed). Apply it synchronously at parse, and
+  // again on astro:after-swap (the pre-paint hook ClientRouter fires on
+  // view-transition navs). All filter writes use replaceState, so no popstate
+  // listener is needed.
   ;(() => {
     function applyBookFilter() {
       const raw = new URLSearchParams(window.location.search).get('type')

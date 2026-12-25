@@ -3,7 +3,6 @@ import { Container, SkipLink } from '@drimworks/ui'
 
 import { getLocale, t } from '@/app/i18n'
 import { PHONE_QUERY, THEME_SYNC_EVENT } from '@/shared/constants'
-import { getTestId } from '@/shared/functions/getTestId'
 
 import { MobileMenu } from '../islands/mobile-menu'
 import EarlyMenuTap from './early-menu-tap.astro'
@@ -35,9 +34,7 @@ const locale = getLocale(Astro.currentLocale)
         client:media={PHONE_QUERY}
         closeLabel={t(locale, 'close')}
         label={t(locale, 'siteMenu')}
-        menuTestId={getTestId('menu')}
         triggerLabel={t(locale, 'menu')}
-        triggerTestId={getTestId('open-mobile-menu-button')}
       >
         <div class="site-menu">
           <SiteLinks orientation="vertical" />

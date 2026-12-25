@@ -1,5 +1,4 @@
-/* Temporary bridge: the site's older colour names point at the design system's roles. The content pages still use
-   these names; remove this block once they use the design system directly. */
+/* The site's older colour names, mapped to the design system's roles. New styles use --ui-color-* directly. */
 :root {
   --c-outline: var(--ui-color-focus);
   --c-surface: var(--ui-color-background);
