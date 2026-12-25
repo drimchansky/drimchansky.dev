@@ -19,7 +19,6 @@ docker run --rm \
   --ipc=host \
   -v "$(pwd):/work" \
   -v drimchansky-playwright-node-modules:/work/node_modules \
-  -v drimchansky-playwright-pnpm-store:/root/.local/share/pnpm/store/v10 \
   -w /work \
   -e SITE_URL=http://localhost:4321 \
   -e TESTING=true \

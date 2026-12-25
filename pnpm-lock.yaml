@@ -186,6 +186,10 @@ overrides:
   svgo@4.1.0>css-select: ^7.0.0
   svgo@4.1.0>css-what: ^8.1.0
   htmlparser2@9.1.0>domutils: ^4.1.0
+  eslint-config-standard>eslint:peer: '*'
+  eslint-config-standard>eslint-plugin-n:peer: '*'
+  eslint-config-standard>eslint-plugin-promise:peer: '*'
+  eslint-plugin-import>eslint:peer: '*'
 
 importers:
 
@@ -1997,10 +2001,10 @@ packages:
     resolution: {integrity: sha512-IwHwmaBNtDK4zDHQukFDW5u/aTb8+meQWZvNFWkiGmbWjD6bqyuSSBxxXKkCftCUzc1zwCH2m/baCNDLGmuO5Q==}
     engines: {node: '>=12.0.0'}
     peerDependencies:
-      eslint: ^8.0.1
+      eslint: '*'
       eslint-plugin-import: ^2.25.2
-      eslint-plugin-n: '^15.0.0 || ^16.0.0 '
-      eslint-plugin-promise: ^6.0.0
+      eslint-plugin-n: '*'
+      eslint-plugin-promise: '*'
 
   eslint-import-resolver-node@0.3.10:
     resolution: {integrity: sha512-tRrKqFyCaKict5hOd244sL6EQFNycnMQnBe+j8uqGNXYzsImGbGUU4ibtoaBmv5FLwJwcFJNeg1GeVjQfbMrDQ==}
@@ -2056,7 +2060,7 @@ packages:
     engines: {node: '>=4'}
     peerDependencies:
       '@typescript-eslint/parser': '*'
-      eslint: ^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9
+      eslint: '*'
     peerDependenciesMeta:
       '@typescript-eslint/parser':
         optional: true
