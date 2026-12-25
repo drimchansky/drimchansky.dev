@@ -91,5 +91,26 @@ export default [
     rules: {
       ...eslintPluginAstro.configs['flat/recommended'].rules
     }
+  },
+  {
+    files: [
+      'src/components/header/**/*.astro',
+      'src/components/header/**/*.tsx',
+      'src/pages/404.astro',
+      'src/pages/\\[lang\\]/index.astro'
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              message: 'This surface uses the design system. Import the component from @drimworks/ui.',
+              regex: '(^|/)shared/ui/(?!avatar\\.astro$)'
+            }
+          ]
+        }
+      ]
+    }
   }
 ]
