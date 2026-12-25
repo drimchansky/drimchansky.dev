@@ -59,7 +59,7 @@ export default [
     }
   },
   {
-    files: ['**/*.ts', '**/*.astro'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.astro'],
     languageOptions: {
       parser: eslintPluginTypeScript.parser,
       parserOptions: {

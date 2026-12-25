@@ -1,108 +1,172 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { test as base, expect } from '@playwright/test'
 
-import { colorThemeValues, THEME_STORAGE_KEY } from '@/shared/constants'
+import type { ColorTheme } from '@/shared/constants'
+
+import { en } from '@/app/i18n/locales/en'
+import { THEME_STORAGE_KEY } from '@/shared/constants'
 
 import { getFromLocalStorage } from './utils/getFromLocalStorage'
+import { getHeaderControls } from './utils/getHeaderControls'
 
-type Selectors = {
-  html: ReturnType<Page['locator']>
-  openMobileMenuButton: ReturnType<Page['getByTestId']>
-  openResumeLink: ReturnType<Page['getByTestId']>
-  setAutoThemeButton: ReturnType<Page['getByTestId']>
-  setDarkThemeButton: ReturnType<Page['getByTestId']>
-  themeSegmentedControl: ReturnType<Page['getByTestId']>
+const getOption = (controls: Locator, theme: ColorTheme) =>
+  controls.getByRole('radio', { exact: true, name: en[theme] })
+
+const test = base.extend<{ controls: Locator; html: Locator }>({
+  controls: async ({ isMobile, page }, use) => {
+    await page.goto('/en/')
+    await use(await getHeaderControls(page, isMobile))
+  },
+  html: async ({ page }, use) => {
+    await use(page.locator('html'))
+  }
+})
+
+const STORAGE_ERROR = 'Storage is blocked'
+
+const denyStorage = async (page: Page, method: 'getItem' | 'setItem') => {
+  await page.addInitScript(
+    ({ message, name }) => {
+      Storage.prototype[name] = () => {
+        throw new DOMException(message, 'SecurityError')
+      }
+    },
+    { message: STORAGE_ERROR, name: method }
+  )
 }
 
-const test = base.extend<{ selectors: Selectors }>({
-  selectors: async ({ page }, use) => {
-    await use({
-      html: page.locator('html'),
-      openMobileMenuButton: page.getByTestId('open-mobile-menu-button'),
-      openResumeLink: page.getByTestId('menu').getByTestId('open-resume-link'),
-      setAutoThemeButton: page.getByTestId('theme-segmented-control').getByTestId('set-auto-theme-button'),
-      setDarkThemeButton: page.getByTestId('theme-segmented-control').getByTestId('set-dark-theme-button'),
-      themeSegmentedControl: page.getByTestId('theme-segmented-control')
-    })
-  }
-})
-
-test.beforeEach(async ({ isMobile, page, selectors }) => {
-  await page.goto('/en')
-
-  if (isMobile) {
-    await selectors.openMobileMenuButton.click()
-    await selectors.themeSegmentedControl.waitFor({ state: 'visible' })
-  }
-})
-
 test.describe('Color theme change', () => {
-  test("opened first time website › shouldn't have theme classes or local storage value", async ({
-    page,
-    selectors
+  test('open the website for the first time › should have no theme attribute or stored value', async ({
+    controls,
+    html,
+    page
   }) => {
-    const { html } = selectors
-
-    await expect(html).not.toContainClass('is-dark-theme')
-    await expect(html).not.toContainClass('is-light-theme')
+    await expect(getOption(controls, 'auto')).toBeChecked()
+    await expect(html).not.toHaveAttribute('data-ui-theme')
     expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBeNull()
   })
 
-  colorThemeValues
-    .filter(value => value !== 'auto')
-    .forEach(colorThemeValue => {
-      test(`click on the "${colorThemeValue}" radio button › should change the site color theme to ${colorThemeValue}`, async ({
-        page,
-        selectors
-      }) => {
-        const { html, themeSegmentedControl } = selectors
-        const themeButton = themeSegmentedControl.getByTestId(`set-${colorThemeValue}-theme-button`)
+  for (const theme of ['light', 'dark'] as const) {
+    test(`choose "${theme}" › should apply and store the ${theme} theme`, async ({ controls, html, page }) => {
+      await getOption(controls, theme).click()
 
-        await themeButton.click()
-
-        await expect(html).toContainClass(`is-${colorThemeValue}-theme`)
-        expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe(colorThemeValue)
-      })
+      await expect(html).toHaveAttribute('data-ui-theme', theme)
+      expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe(theme)
     })
+  }
 
-  test('click on the "dark" and then on the "auto" radio button › should change the site color theme to auto', async ({
-    page,
-    selectors
+  test('choose "dark" and then "auto" › should return to the system theme and store the choice', async ({
+    controls,
+    html,
+    page
   }) => {
-    const { html, setAutoThemeButton, setDarkThemeButton } = selectors
+    await getOption(controls, 'dark').click()
+    await getOption(controls, 'auto').click()
 
-    await setDarkThemeButton.click()
-    await setAutoThemeButton.click()
-
-    await expect(html).not.toContainClass('is-light-theme')
-    await expect(html).not.toContainClass('is-dark-theme')
+    await expect(html).not.toHaveAttribute('data-ui-theme')
     expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe('auto')
   })
 
-  test('click on the "dark" radio button and then reload the page › should consists the selected theme', async ({
-    page,
-    selectors
-  }) => {
-    const { html, setDarkThemeButton } = selectors
-
-    await setDarkThemeButton.click()
+  test('choose "dark" and reload the page › should keep the choice', async ({ controls, html, isMobile, page }) => {
+    await getOption(controls, 'dark').click()
     await page.reload()
 
-    await expect(html).toContainClass('is-dark-theme')
-    expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe('dark')
+    await expect(html).toHaveAttribute('data-ui-theme', 'dark')
+    await expect(getOption(await getHeaderControls(page, isMobile), 'dark')).toBeChecked()
   })
 
-  test('click on the "dark" radio button and then going to the other page › should consists the selected theme', async ({
-    page,
-    selectors
+  test('choose "dark" and follow several links › should keep the choice', async ({
+    controls,
+    html,
+    isMobile,
+    page
   }) => {
-    const { html, openResumeLink, setDarkThemeButton } = selectors
+    await getOption(controls, 'dark').click()
 
-    await setDarkThemeButton.click()
-    await openResumeLink.click()
+    let currentControls = controls
+    for (const id of ['resume', 'notes', 'home'] as const) {
+      await currentControls.getByRole('link', { exact: true, name: en[id] }).click()
+      await expect(page).toHaveURL(id === 'home' ? /\/en\/$/ : new RegExp(`/en/${id}/?$`))
+      await expect(html).toHaveAttribute('data-ui-theme', 'dark')
 
-    await expect(html).toContainClass('is-dark-theme')
+      currentControls = await getHeaderControls(page, isMobile)
+      await expect(getOption(currentControls, 'dark')).toBeChecked()
+    }
+  })
+
+  test('choose a theme in another tab › should apply it and check its option here', async ({
+    context,
+    controls,
+    html,
+    isMobile,
+    page
+  }) => {
+    const otherPage = await context.newPage()
+    await otherPage.goto('/en/notes/')
+
+    await getOption(await getHeaderControls(otherPage, isMobile), 'dark').click()
+    await expect(html).toHaveAttribute('data-ui-theme', 'dark')
+    await expect(getOption(controls, 'dark')).toBeChecked()
+
+    await otherPage.evaluate(() => window.localStorage.clear())
+    await expect(html).not.toHaveAttribute('data-ui-theme')
+    await expect(getOption(controls, 'auto')).toBeChecked()
+
+    await page.bringToFront()
+    await getOption(controls, 'light').click()
+    await expect(otherPage.locator('html')).toHaveAttribute('data-ui-theme', 'light')
+  })
+})
+
+base.describe('Color theme change without the site scripts or storage', () => {
+  base('choose "dark" before the page scripts load › should keep the choice once they run', async ({
+    isMobile,
+    page
+  }) => {
+    base.skip(isMobile, 'The phone menu itself needs its script')
+
+    const held: Array<() => Promise<void>> = []
+    let isHolding = true
+    await page.route(/\.js(\?|$)/, async route => {
+      if (isHolding) held.push(() => route.continue())
+      else await route.continue()
+    })
+    // The held scripts keep the load event from firing.
+    await page.goto('/en/', { waitUntil: 'commit' })
+    const dark = getOption(page.locator('#header'), 'dark')
+    await dark.click()
+    await expect.poll(() => held.length).toBeGreaterThan(0)
+
+    isHolding = false
+    await Promise.all(held.map(release => release()))
+    await page.waitForLoadState('networkidle')
+
+    await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
+    await expect(dark).toBeChecked()
     expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe('dark')
   })
+
+  for (const method of ['getItem', 'setItem'] as const) {
+    base(`choose "dark" while storage.${method} throws › should apply it until the next full load`, async ({
+      isMobile,
+      page
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(`${error.name}: ${error.message}`))
+      await denyStorage(page, method)
+      await page.goto('/en/')
+
+      const controls = await getHeaderControls(page, isMobile)
+      await expect(getOption(controls, 'auto')).toBeChecked()
+      await getOption(controls, 'dark').click()
+      await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
+
+      await controls.getByRole('link', { exact: true, name: en.resume }).click()
+      await expect(page).toHaveURL(/\/en\/resume\/?$/)
+      await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
+      await expect(getOption(await getHeaderControls(page, isMobile), 'dark')).toBeChecked()
+      expect(errors.filter(error => error.includes(STORAGE_ERROR))).toEqual([])
+    })
+  }
 })

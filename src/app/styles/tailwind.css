@@ -1,4 +1,8 @@
+@layer theme, base, ui, components, utilities;
+
 @import 'tailwindcss';
+@import '@drimworks/ui/styles.css';
+@import './design-system.css';
 
 @theme {
   --breakpoint-sm: 768px;
@@ -17,7 +21,6 @@
   --color-border-strong: var(--c-border-strong);
   --color-header: var(--c-header);
   --color-header-border: var(--c-header-border);
-  --color-resume-separator: var(--c-resume-separator);
   --color-menu: var(--c-menu);
   --color-menu-hover-fg: var(--c-menu-hover-fg);
   --color-menu-hover: var(--c-menu-hover);
@@ -330,6 +333,7 @@
       padding: 0.1rem 0.2rem;
       border-radius: 0.2rem;
       background: var(--c-highlight);
+      color: var(--c-highlight-fg);
     }
 
     & kbd {

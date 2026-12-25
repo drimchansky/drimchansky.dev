@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions'
 
 import { getLocale, t } from '@/app/i18n'
-import { colorThemeValues, CUSTOM_COVER_ROUTES, THEME_CLASSES, THEME_STORAGE_KEY } from '@/shared/constants'
+import { colorThemeValues, CUSTOM_COVER_ROUTES, THEME_STORAGE_KEY, THEME_SYNC_EVENT } from '@/shared/constants'
 import { escapeJsonLd } from '@/shared/functions/escapeJsonLd'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
 import { getSiteOrigin } from '@/shared/functions/getSiteOrigin'
@@ -50,18 +50,53 @@ const schema = escapeJsonLd({
 
 <script
   is:inline
-  define:vars={{ themeClasses: THEME_CLASSES, themeStorageKey: THEME_STORAGE_KEY, themeValues: colorThemeValues }}
+  define:vars={{ storageKey: THEME_STORAGE_KEY, syncEvent: THEME_SYNC_EVENT, themeValues: colorThemeValues }}
 >
+  // The only owner of the theme: it applies the choice before <body> is parsed and keeps every
+  // [data-theme-control] group of radios in step with it.
   ;(() => {
-    function applyPageTheme() {
-      const stored = localStorage.getItem(themeStorageKey)
-      const theme = themeValues.includes(stored) ? stored : 'auto'
-      document.documentElement.classList.toggle(themeClasses.dark, theme === 'dark')
-      document.documentElement.classList.toggle(themeClasses.light, theme === 'light')
+    const toTheme = value => (themeValues.includes(value) ? value : 'auto')
+
+    // Reading or writing storage throws when the browser blocks site data. The choice then lasts until the next
+    // full page load.
+    let theme = 'auto'
+    try {
+      theme = toTheme(localStorage.getItem(storageKey))
+    } catch {}
+
+    const applyTheme = () => {
+      if (theme === 'auto') {
+        document.documentElement.removeAttribute('data-ui-theme')
+      } else {
+        document.documentElement.setAttribute('data-ui-theme', theme)
+      }
+
+      for (const radio of document.querySelectorAll('[data-theme-control] input')) {
+        radio.checked = radio.value === theme
+      }
     }
 
-    applyPageTheme()
-    document.addEventListener('astro:after-swap', applyPageTheme)
+    applyTheme()
+    document.addEventListener(syncEvent, applyTheme)
+    document.addEventListener('astro:after-swap', applyTheme)
+
+    document.addEventListener('change', ({ target }) => {
+      if (!target.closest('[data-theme-control]')) return
+
+      theme = toTheme(target.value)
+      applyTheme()
+      try {
+        localStorage.setItem(storageKey, theme)
+      } catch {}
+    })
+
+    window.addEventListener('storage', ({ key, newValue }) => {
+      // Clearing the whole storage reports a null key.
+      if (key !== storageKey && key !== null) return
+
+      theme = toTheme(newValue)
+      applyTheme()
+    })
   })()
 </script>
 

@@ -1,4 +1,5 @@
 ---
+import { THEME_SYNC_EVENT } from '@/shared/constants'
 import Container from '@/shared/ui/container.astro'
 import SkipLink from '@/shared/ui/skip-link.astro'
 
@@ -18,6 +19,11 @@ import Menu from './menu.astro'
     <Hamburger aria-expanded="false" id="hamburger-button" />
   </Container>
 </header>
+
+<script is:inline define:vars={{ syncEvent: THEME_SYNC_EVENT }}>
+  // Checks the stored option as soon as the controls are parsed, before their first paint.
+  document.dispatchEvent(new Event(syncEvent))
+</script>
 
 <script>
   import type { FocusTrap } from 'focus-trap'

@@ -1,6 +1,6 @@
 ---
 import { t, type LocaleCollection } from '@/app/i18n'
-import { colorThemeValues, THEME_STORAGE_KEY } from '@/shared/constants'
+import { colorThemeValues } from '@/shared/constants'
 import { getTestId } from '@/shared/functions/getTestId'
 import TypographySpan from '@/shared/ui/typography/typography-span.astro'
 ---
@@ -9,7 +9,7 @@ import TypographySpan from '@/shared/ui/typography/typography-span.astro'
   data-testid={getTestId('theme-segmented-control')}
   id="theme-segmented-control"
   class="m-0 border-none p-0"
-  disabled
+  data-theme-control
 >
   <legend class="visually-hidden"><span data-nosnippet>{t(Astro.currentLocale, 'theme')}</span></legend>
 
@@ -35,75 +35,3 @@ import TypographySpan from '@/shared/ui/typography/typography-span.astro'
     }
   </div>
 </fieldset>
-
-<script is:inline define:vars={{ themeStorageKey: THEME_STORAGE_KEY, themeValues: colorThemeValues }}>
-  ;(() => {
-    function updateSwitcherStateAfterNavigation() {
-      const themeOptionsElement = document.getElementById('theme-options')
-      if (!themeOptionsElement) return
-
-      const stored = localStorage.getItem(themeStorageKey)
-      const theme = themeValues.includes(stored) ? stored : 'auto'
-
-      const input = themeOptionsElement.querySelector(`[value="${theme}"]`)
-      if (input) input.checked = true
-    }
-
-    updateSwitcherStateAfterNavigation()
-    document.addEventListener('astro:after-swap', updateSwitcherStateAfterNavigation)
-  })()
-</script>
-
-<script>
-  import { colorThemeValues, THEME_CLASSES, THEME_STORAGE_KEY, type ColorTheme } from '@/shared/constants'
-
-  const isColorTheme = (value: string | null): value is ColorTheme =>
-    !!value && (colorThemeValues as readonly string[]).includes(value)
-
-  const applyTheme = (theme: ColorTheme) => {
-    const switcherElement = document.getElementById('theme-segmented-control')! as HTMLFieldSetElement
-    const themeOptionsElement = switcherElement.querySelector('#theme-options')!
-
-    const input = themeOptionsElement.querySelector(`[value="${theme}"]`) as HTMLInputElement | null
-    if (input) input.checked = true
-
-    document.documentElement.classList.toggle(THEME_CLASSES['dark'], theme === 'dark')
-    document.documentElement.classList.toggle(THEME_CLASSES['light'], theme === 'light')
-  }
-
-  const onThemeChange = (event: Event) => {
-    const target = event.target as HTMLInputElement
-    const newTheme = target.value
-
-    if (!isColorTheme(newTheme)) return
-
-    localStorage.setItem(THEME_STORAGE_KEY, newTheme)
-    applyTheme(newTheme)
-  }
-
-  const onStorageChange = (event: StorageEvent) => {
-    if (event.key !== THEME_STORAGE_KEY) return
-
-    const newTheme = event.newValue
-    if (!isColorTheme(newTheme)) return
-
-    applyTheme(newTheme)
-  }
-
-  const onPageLoaded = () => {
-    const switcherElement = document.getElementById('theme-segmented-control')! as HTMLFieldSetElement
-    const themeOptionsElement = switcherElement.querySelector('#theme-options')!
-
-    switcherElement.disabled = false
-    themeOptionsElement.addEventListener('change', onThemeChange)
-  }
-
-  // Module scripts can execute after DOMContentLoaded has already fired
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', onPageLoaded)
-  } else {
-    onPageLoaded()
-  }
-  window.addEventListener('storage', onStorageChange)
-  document.addEventListener('astro:after-swap', onPageLoaded)
-</script>

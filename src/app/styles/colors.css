@@ -1,43 +1,33 @@
+/* Temporary bridge: the site's older colour names point at the design system's roles. The content pages still use
+   these names; remove this block once they use the design system directly. */
 :root {
-  color-scheme: light dark;
-
-  /* Brand green #00d395 is oklch(76.7% 0.165 163.27); light mode darkens it for contrast on light surfaces. */
-  --c-outline: light-dark(oklch(50% 0.14 163.27), oklch(76.7% 0.165 163.27));
-  --c-surface: light-dark(oklch(0.9851 0 0), oklch(22.21% 0.004 80));
-  --c-highlight: oklch(0.9875 0.0654 107.54);
-  --c-highlight-fg: oklch(51.03% 0 0);
-  --c-border: light-dark(oklch(85% 0.004 80), oklch(38% 0.004 80));
-  --c-border-strong: light-dark(oklch(61% 0.004 80), oklch(55% 0.004 80));
-  --c-header: light-dark(oklch(97.52% 0.003 80), oklch(31.32% 0.003 80));
-  --c-header-border: light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
-  --c-resume-separator: light-dark(oklch(0.5544 0.006 80), oklch(61.67% 0 0));
-  --c-menu: light-dark(oklch(100% 0 0), oklch(21.06% 0.004 80));
-  --c-menu-hover-fg: light-dark(oklch(50% 0.14 163.27), oklch(77.05% 0.116 163.27));
-  --c-menu-hover: light-dark(oklch(61.67% 0.189 163.27 / 6.27%), oklch(77.05% 0.116 163.27 / 43.92%));
-  --c-switcher: light-dark(oklch(90.06% 0.004 80), oklch(32.11% 0.004 80));
-  --c-switcher-active: light-dark(oklch(100% 0 0), oklch(22.21% 0.004 80));
-  --c-switcher-fg: light-dark(oklch(28.46% 0.005 80), oklch(100% 0 0));
-  --c-switcher-border: light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
-  --c-fg: light-dark(oklch(26.9% 0 0), oklch(95% 0 0));
-  --c-fg-muted: light-dark(oklch(26.9% 0 0), oklch(90% 0 0));
-  --c-fg-subtle: light-dark(oklch(51.03% 0.005 80), oklch(81.63% 0.005 80));
-  --c-btn: light-dark(oklch(22.21% 0 0), oklch(35% 0 0));
-  --c-btn-hover: light-dark(oklch(52.08% 0 0), oklch(45% 0 0));
-  --c-btn-active: oklch(69.93% 0 0);
-  --c-btn-fg: light-dark(oklch(100% 0 0), oklch(95% 0 0));
-  --c-code: light-dark(oklch(0.97 0.005 80), oklch(0.269 0.004 80));
-  --c-code-fg: light-dark(oklch(26.9% 0 0), oklch(87% 0 0));
-  --c-alert: light-dark(oklch(0.99 0.004 80), oklch(0.205 0.004 80));
-  --c-alert-fg: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --c-alert-border: light-dark(oklch(0.91 0.005 80), oklch(1 0 0 / 10%));
-}
-
-.is-light-theme {
-  color-scheme: light;
-}
-
-.is-dark-theme {
-  color-scheme: dark;
+  --c-outline: var(--ui-color-focus);
+  --c-surface: var(--ui-color-background);
+  --c-highlight: var(--ui-color-accent-subtle);
+  --c-highlight-fg: var(--ui-color-text);
+  --c-border: var(--ui-color-border);
+  --c-border-strong: var(--ui-color-border-strong);
+  --c-header: var(--ui-color-surface);
+  --c-header-border: var(--ui-color-border);
+  --c-menu: var(--ui-color-background);
+  --c-menu-hover-fg: var(--ui-color-accent-text);
+  --c-menu-hover: var(--ui-color-accent-subtle);
+  --c-switcher: var(--ui-color-surface-muted);
+  --c-switcher-active: var(--ui-color-accent-subtle);
+  --c-switcher-fg: var(--ui-color-text);
+  --c-switcher-border: var(--ui-color-border);
+  --c-fg: var(--ui-color-text);
+  --c-fg-muted: var(--ui-color-text);
+  --c-fg-subtle: var(--ui-color-text-muted);
+  --c-btn: var(--ui-color-accent);
+  --c-btn-hover: color-mix(in oklab, var(--ui-color-accent) 88%, var(--ui-color-text));
+  --c-btn-active: color-mix(in oklab, var(--ui-color-accent) 76%, var(--ui-color-text));
+  --c-btn-fg: var(--ui-color-on-accent);
+  --c-code: var(--ui-color-surface-muted);
+  --c-code-fg: var(--ui-color-text);
+  --c-alert: var(--ui-color-surface);
+  --c-alert-fg: var(--ui-color-text);
+  --c-alert-border: var(--ui-color-border);
 }
 
 @media print {

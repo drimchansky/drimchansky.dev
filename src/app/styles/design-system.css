@@ -1,0 +1,6 @@
+@layer components {
+  :root {
+    --ui-font-body: var(--font-sans);
+    --ui-font-heading: var(--font-heading);
+  }
+}
