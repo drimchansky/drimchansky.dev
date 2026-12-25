@@ -64,21 +64,24 @@ const schema = escapeJsonLd({
       theme = toTheme(localStorage.getItem(storageKey))
     } catch {}
 
-    const applyTheme = () => {
+    const applyTheme = (page = document) => {
       if (theme === 'auto') {
-        document.documentElement.removeAttribute('data-ui-theme')
+        page.documentElement.removeAttribute('data-ui-theme')
       } else {
-        document.documentElement.setAttribute('data-ui-theme', theme)
+        page.documentElement.setAttribute('data-ui-theme', theme)
       }
 
-      for (const radio of document.querySelectorAll('[data-theme-control] input')) {
+      for (const radio of page.querySelectorAll('[data-theme-control] input')) {
         radio.checked = radio.value === theme
       }
     }
 
     applyTheme()
-    document.addEventListener(syncEvent, applyTheme)
-    document.addEventListener('astro:after-swap', applyTheme)
+    document.addEventListener(syncEvent, () => applyTheme())
+    // The next page needs the theme before it is shown, or its colours fade from the wrong theme. The second call
+    // covers a theme chosen while the old page is still animating out.
+    document.addEventListener('astro:before-swap', ({ newDocument }) => applyTheme(newDocument))
+    document.addEventListener('astro:after-swap', () => applyTheme())
 
     document.addEventListener('change', ({ target }) => {
       if (!target.closest('[data-theme-control]')) return

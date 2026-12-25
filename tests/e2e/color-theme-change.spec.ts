@@ -9,6 +9,7 @@ import { THEME_STORAGE_KEY } from '@/shared/constants'
 
 import { getFromLocalStorage } from './utils/getFromLocalStorage'
 import { getHeaderControls } from './utils/getHeaderControls'
+import { seedTheme } from './utils/seedTheme'
 
 const getOption = (controls: Locator, theme: ColorTheme) =>
   controls.getByRole('radio', { exact: true, name: en[theme] })
@@ -117,6 +118,30 @@ test.describe('Color theme change', () => {
     await getOption(controls, 'light').click()
     await expect(otherPage.locator('html')).toHaveAttribute('data-ui-theme', 'light')
   })
+})
+
+base('follow a link with a stored theme › should not fade the header from another theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await seedTheme(page, 'dark')
+  await page.goto('/en/notes/')
+  // Attached after the load on purpose: a full page load instead of a swap would lose it and fail the test.
+  await page.evaluate(() => {
+    const fades: string[] = []
+    Object.assign(window, { __fades: fades })
+    document.addEventListener('transitionrun', ({ propertyName, target }) => {
+      if ((target as Element).closest('#header')) fades.push(propertyName)
+    })
+  })
+
+  await page.getByRole('main').locator('a[href^="/en/notes/"]').first().click()
+  await expect(page).toHaveURL(/\/en\/notes\/.+/)
+
+  // The browser reports a transition in the frame after the one that starts it.
+  const fades = await page.evaluate(async () => {
+    for (let i = 0; i < 3; i += 1) await new Promise(window.requestAnimationFrame)
+    return (window as unknown as { __fades?: string[] }).__fades
+  })
+  expect(fades).toEqual([])
 })
 
 base.describe('Color theme change without the site scripts or storage', () => {
