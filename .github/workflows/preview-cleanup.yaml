@@ -1,7 +1,5 @@
 name: Preview cleanup
 
-# GitHub blocks pull_request_target in public repositories by default. pull_request needs no policy, but it does not run
-# for a PR closed with merge conflicts. See PR previews in AGENTS.md for cleaning up by hand.
 on:
   pull_request:
     types: [closed]
