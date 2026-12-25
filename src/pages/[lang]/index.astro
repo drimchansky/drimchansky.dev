@@ -34,12 +34,20 @@ export const getStaticPaths = (async () =>
               ({ name, showOnHomePage, url }) =>
                 showOnHomePage &&
                 url && (
-                  <Link href={url} itemProp="sameAs" rel="me" target="_blank" tone="neutral">
+                  <Link
+                    aria-describedby="new-tab-notice"
+                    href={url}
+                    itemProp="sameAs"
+                    rel="me"
+                    target="_blank"
+                    tone="neutral"
+                  >
                     <span>{name}</span>
                   </Link>
                 )
             )
           }
+          <span id="new-tab-notice" hidden>{t(Astro.currentLocale, 'opensInNewTab')}</span>
         </Inline>
       </div>
     </Container>

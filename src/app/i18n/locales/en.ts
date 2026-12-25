@@ -30,6 +30,7 @@ export const en: LocaleCollection = {
   notes: 'Notes',
   occupation: 'Software Engineer',
   'on-site': 'On Site',
+  opensInNewTab: 'Opens in a new tab',
   present: 'Present',
   ratingLabel: '{rating} out of 5',
   remote: 'Remote',

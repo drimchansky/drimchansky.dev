@@ -33,6 +33,7 @@ export type LocaleCollection = {
   notes: string
   occupation: string
   'on-site': string
+  opensInNewTab: string
   present: string
   ratingLabel: string
   remote: string

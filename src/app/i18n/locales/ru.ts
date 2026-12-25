@@ -31,6 +31,7 @@ export const ru: LocaleCollection = {
   notes: 'Заметки',
   occupation: 'Инженер по разработке программного обеспечения',
   'on-site': 'В офисе',
+  opensInNewTab: 'Откроется в новой вкладке',
   present: 'на данный момент',
   ratingLabel: '{rating} из 5',
   remote: 'Удалённо',

@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import { gzipSync } from 'node:zlib'
 
 import { supportedLocales, t } from '@/app/i18n'
+import { siteInfo } from '@/shared/site-info'
 
 import { getMenuButton } from './utils/getHeaderControls'
 
@@ -154,6 +155,17 @@ for (const locale of supportedLocales) {
         if (index > 0) expect(control.left, details).toBeGreaterThanOrEqual(row.controls[index - 1]!.right)
       }
     }
+  })
+
+  test(`open the home page (${locale}) › should tell screen readers that social links open a new tab`, async ({ page }) => {
+    await page.goto(`/${locale}/`)
+
+    const main = page.getByRole('main')
+    const notice = t(locale, 'opensInNewTab')
+    for (const { name } of siteInfo.socialLinks.filter(({ showOnHomePage }) => showOnHomePage)) {
+      await expect(main.getByRole('link', { exact: true, name })).toHaveAccessibleDescription(notice)
+    }
+    await expect(main.getByText(notice)).toBeHidden()
   })
 
   test(`print the resume (${locale}) › should leave out the site header`, async ({ page }) => {
