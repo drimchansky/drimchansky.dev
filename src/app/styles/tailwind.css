@@ -19,15 +19,6 @@
   --color-highlight-fg: var(--c-highlight-fg);
   --color-border: var(--c-border);
   --color-border-strong: var(--c-border-strong);
-  --color-header: var(--c-header);
-  --color-header-border: var(--c-header-border);
-  --color-menu: var(--c-menu);
-  --color-menu-hover-fg: var(--c-menu-hover-fg);
-  --color-menu-hover: var(--c-menu-hover);
-  --color-switcher: var(--c-switcher);
-  --color-switcher-active: var(--c-switcher-active);
-  --color-switcher-fg: var(--c-switcher-fg);
-  --color-switcher-border: var(--c-switcher-border);
   --color-btn: var(--c-btn);
   --color-btn-hover: var(--c-btn-hover);
   --color-btn-active: var(--c-btn-active);
@@ -73,25 +64,11 @@
   text-decoration-thickness: 2px;
 }
 
-@utility menu--opened {
-  display: grid;
-}
-
-@utility menu--closed {
-  display: none;
-}
-
 @variant hoverable {
   @media (hover: hover) {
     &:hover {
       @slot;
     }
-  }
-}
-
-@variant can-hover {
-  @media (hover: hover) {
-    @slot;
   }
 }
 
@@ -105,6 +82,7 @@
   html {
     --resume-gap: 1.5rem;
     background-color: var(--c-surface);
+    color: var(--c-fg);
   }
 
   @media print {
@@ -120,28 +98,6 @@
       outline: 3px solid var(--c-outline);
       outline-offset: -3px;
     }
-  }
-
-  .clip {
-    overflow: hidden;
-  }
-
-  header:has(.menu--opened) {
-    position: sticky;
-    top: 0;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    margin: -1px;
-    clip-path: inset(50%);
-    clip: rect(0 0 0 0);
-    overflow: hidden;
-    max-width: 1px;
-    max-height: 1px;
-    border: 0;
-    padding: 0;
-    display: block;
   }
 
   .markdown {

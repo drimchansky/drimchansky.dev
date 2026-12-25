@@ -1,4 +1,5 @@
 ---
+import { Avatar } from '@drimworks/ui'
 import { Picture } from 'astro:assets'
 
 import avatar from '@/shared/assets/images/avatar.jpg'
@@ -7,19 +8,13 @@ import { getPlaceholderStyles } from '@/shared/functions/getPlaceholderStyles'
 const placeholderStyles = await getPlaceholderStyles('src/shared/assets/images/avatar.jpg')
 ---
 
-<a
-  class="border-border-strong focus-ring block size-30 min-w-30 rounded-full border-3"
-  href={avatar.src}
-  itemprop="image"
-  target="_blank"
-  rel="noopener noreferrer"
-  style={placeholderStyles}
->
+<Avatar href={avatar.src} itemProp="image" rel="noopener noreferrer" target="_blank">
   <Picture
     src={avatar}
     formats={['avif', 'webp', 'jpg']}
     alt="Nikita's photo"
-    class="pointer-events-none h-full w-full rounded-full text-transparent"
+    class="text-transparent"
+    style={placeholderStyles}
     width={150}
     height={150}
     densities={[1.5, 2]}
@@ -27,4 +22,4 @@ const placeholderStyles = await getPlaceholderStyles('src/shared/assets/images/a
     quality={90}
     fetchpriority="high"
   />
-</a>
+</Avatar>

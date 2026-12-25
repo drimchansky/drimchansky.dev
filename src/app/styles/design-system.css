@@ -7,6 +7,9 @@
   .site-header {
     /* The header row stays 1408px wide at most, one gutter on each side inside the page's 1440px. */
     --ui-width-wide: 88rem;
+
+    border-block-end: 1px solid var(--ui-color-border);
+    background-color: var(--ui-color-surface);
   }
 
   .site-header-row {
@@ -38,5 +41,26 @@
       100dvh - 2 * (var(--ui-navigation-overlay-padding) + var(--ui-border-width)) -
         var(--ui-control-size-ordinary) - var(--ui-space-md)
     );
+  }
+
+  .home-profile {
+    --ui-font-size-4xl: 4rem;
+    --ui-font-size-md: var(--text-lg);
+    --ui-line-height-relaxed: var(--text-lg--line-height);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-xs);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      flex-direction: row;
+
+      /* The library lets long words break anywhere, so the row would shrink the name and links into pieces. */
+      & span {
+        white-space: nowrap;
+      }
+    }
   }
 }

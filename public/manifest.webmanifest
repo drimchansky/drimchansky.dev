@@ -1,22 +1,22 @@
 {
   "icons": [
     {
-      "purpose": "any",
+      "src": "/icon-192.png?v=bc095576",
       "sizes": "192x192",
-      "src": "/icon-192.png?v=cd119b4f",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "purpose": "any",
+      "src": "/icon-512.png?v=2164f52e",
       "sizes": "512x512",
-      "src": "/icon-512.png?v=6b807237",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "purpose": "maskable",
+      "src": "/icon-maskable-512.png?v=dacadd0d",
       "sizes": "512x512",
-      "src": "/icon-maskable-512.png?v=c4e1f650",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

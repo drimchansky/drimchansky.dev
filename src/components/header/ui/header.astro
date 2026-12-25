@@ -13,14 +13,14 @@ import ThemeControl from './theme-control.astro'
 const locale = getLocale(Astro.currentLocale)
 ---
 
-<div class="bg-header flex justify-center">
+<div class="flex justify-center bg-(--ui-color-surface)">
   <SkipLink href="#main">{t(locale, 'skipLink')}</SkipLink>
 </div>
 
 <EarlyMenuTap />
 
 <header
-  class="site-header border-header-border bg-header flex h-(--header-height) items-center border-b print:hidden"
+  class="site-header flex h-(--header-height) items-center print:hidden"
   id="header"
   transition:animate="none"
 >
