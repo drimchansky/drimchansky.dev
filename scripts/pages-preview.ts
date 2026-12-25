@@ -282,12 +282,9 @@ export async function runPreviewCommand(command: string, env: Environment = proc
   const number = Number(required(env, 'PR_NUMBER'))
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid PR number')
   const context = { env, number, request }
-  if (command === 'cleanup') {
-    if (env.GITHUB_EVENT_NAME !== 'pull_request_target') throw new Error('Cleanup requires a pull_request_target event')
-    return cleanupPreview(context)
-  }
-  if (command !== 'check' && command !== 'comment') throw new Error('Unknown preview command')
+  if (command !== 'check' && command !== 'comment' && command !== 'cleanup') throw new Error('Unknown preview command')
   if (env.GITHUB_EVENT_NAME !== 'pull_request') throw new Error('Preview requires a pull_request event')
+  if (command === 'cleanup') return cleanupPreview(context)
   if (command === 'check') {
     if (!/^[a-f0-9]{40}$/.test(required(env, 'PR_HEAD_SHA'))) throw new Error('Invalid PR head SHA')
     if (!/^[1-9]\d*$/.test(required(env, 'GITHUB_RUN_NUMBER'))) throw new Error('Invalid run number')

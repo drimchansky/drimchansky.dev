@@ -95,7 +95,7 @@ function commentApi(comments: unknown[] = []) {
   return { request, state }
 }
 
-const cleanupEnv = { ...env, GITHUB_EVENT_NAME: 'pull_request_target', PR_HEAD_SHA: '', PR_MERGE_SHA: '' }
+const cleanupEnv = { ...env, PR_HEAD_SHA: '', PR_MERGE_SHA: '' }
 const CLOUDFLARE_MAX_DEPLOYMENTS_PER_PAGE = 25
 
 function cleanupApi(deployments = [deployment('first')]) {
@@ -747,10 +747,12 @@ describe('preview cleanup', () => {
     expect(state.deployments).toEqual([])
   })
 
-  it('requires the trusted event before contacting an API', async () => {
+  it('requires a pull_request event before contacting an API', async () => {
     const request = vi.fn<typeof fetch>()
 
-    await expect(runPreviewCommand('cleanup', env, request)).rejects.toThrow('pull_request_target event')
+    await expect(runPreviewCommand('cleanup', { ...cleanupEnv, GITHUB_EVENT_NAME: 'push' }, request)).rejects.toThrow(
+      'pull_request event'
+    )
     expect(request).not.toHaveBeenCalled()
   })
 
@@ -834,6 +836,22 @@ describe('preview mutation queue', () => {
   it('queues cleanups without cancelling one another', () => {
     expect(workflow('preview-cleanup.yaml')).toContain(
       ['concurrency:', '  group: pages-preview-cleanup', '  cancel-in-progress: false', '  queue: max'].join('\n')
+    )
+  })
+})
+
+describe('preview cleanup workflow', () => {
+  it('runs when a PR closes, on an event GitHub allows in public repositories by default', () => {
+    expect(workflow('preview-cleanup.yaml')).toContain('\non:\n  pull_request:\n    types: [closed]\n')
+  })
+
+  it('skips the runs that receive no Actions secrets', () => {
+    expect(workflowJob(workflow('preview-cleanup.yaml'), 'cleanup')).toContain(
+      [
+        '    if: >-',
+        '      github.event.pull_request.head.repo.full_name == github.repository',
+        "      && github.actor != 'dependabot[bot]'"
+      ].join('\n')
     )
   })
 })
