@@ -7,8 +7,8 @@
   .site-header {
     /* The header row stays 1408px wide at most, one gutter on each side inside the page's 1440px. */
     --ui-width-wide: 88rem;
-    background-color: var(--ui-color-surface);
 
+    background-color: var(--ui-color-surface);
     border-block-end: 1px solid var(--ui-color-border);
   }
 
