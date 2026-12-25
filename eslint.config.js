@@ -59,7 +59,7 @@ export default [
     }
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.astro'],
+    files: ['**/*.ts', '**/*.astro'],
     languageOptions: {
       parser: eslintPluginTypeScript.parser,
       parserOptions: {
@@ -93,12 +93,7 @@ export default [
     }
   },
   {
-    files: [
-      'src/components/header/**/*.astro',
-      'src/components/header/**/*.tsx',
-      'src/pages/404.astro',
-      'src/pages/\\[lang\\]/index.astro'
-    ],
+    files: ['src/components/header/**/*.astro', 'src/pages/404.astro', 'src/pages/\\[lang\\]/index.astro'],
     rules: {
       'no-restricted-imports': [
         'error',

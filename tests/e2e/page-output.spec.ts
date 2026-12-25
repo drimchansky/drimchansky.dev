@@ -8,32 +8,33 @@ import { siteInfo } from '@/shared/site-info'
 
 import { getMenuButton } from './utils/getHeaderControls'
 
-/** Gzip bytes of the scripts a first visit to the home page may download, with the inline handler for early Menu taps. */
-const SCRIPT_BUDGET = { desktop: 7300, phone: 85_000 }
+/** Gzip bytes of the scripts a first visit to the home page may download, with the inline script of the phone menu. */
+const SCRIPT_BUDGET = 7300
+
+/** React marks its elements with this name, so it stays in every minified copy. */
+const REACT_MARK = /react\.(transitional\.)?element/
 
 const SCROLLBAR_WIDTH = 15
 const ROW_WIDTHS = [320, 767, 768, 800, 849, 850, 900, 1024, 1280]
 
 const getGzipSize = (content: Buffer | string) => gzipSync(content).length
 
-/** Follows the static and dynamic imports of the menu island and its renderer, starting from the served page. */
-const getIslandModules = async (request: APIRequestContext, pageUrl: string, html: string) => {
-  const queue = [...html.matchAll(/(?:component|renderer)-url="([^"]+)"/g)].map(
-    ([, url]) => new URL(url!, pageUrl).href
+/** Reads every script that the served pages name, and the scripts those import, statically or on demand. */
+const getScripts = async (request: APIRequestContext, pages: { html: string; url: string }[]) => {
+  const queue = pages.flatMap(({ html, url }) =>
+    [...html.matchAll(/="([^"]+\.js)"/g)].map(([, path]) => new URL(path!, url).href)
   )
-  expect(queue.length).toBeGreaterThan(1)
-
-  const modules = new Set<string>()
+  const scripts = new Map<string, string>()
   for (let url = queue.pop(); url; url = queue.pop()) {
-    if (modules.has(url)) continue
-    modules.add(url)
+    if (scripts.has(url)) continue
     const source = await (await request.get(url)).text()
+    scripts.set(url, source)
     for (const [, path] of source.matchAll(/(?:from|import)\s*\(?\s*["'`](\.{0,2}\/[^"'`]+\.js)["'`]/g)) {
       queue.push(new URL(path!, url).href)
     }
   }
 
-  return modules
+  return scripts
 }
 
 const getInlineScripts = (page: Page, html: string) =>
@@ -42,7 +43,7 @@ const getInlineScripts = (page: Page, html: string) =>
 
     return [...scripts]
       .filter(({ src, type }) => !src && (!type || type === 'module' || type === 'text/javascript'))
-      .map(script => ({ content: script.textContent, isEarlyTap: script.matches('[data-early-menu-tap]') }))
+      .map(script => script.textContent)
   }, html)
 
 const getHeaderRow = (page: Page) =>
@@ -72,12 +73,30 @@ const getHeaderRow = (page: Page) =>
     }
   })
 
+test('open any page › should load no React', async ({ baseURL, isMobile, request }) => {
+  test.skip(isMobile, 'The served pages are the same at every width')
+
+  const sitemap = await (await request.get('/sitemap-0.xml')).text()
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url!).pathname)
+  expect(paths.length).toBeGreaterThan(supportedLocales.length)
+  const pages = await Promise.all(
+    [...paths, '/missing/'].map(async path => {
+      const url = new URL(path, baseURL).href
+
+      return { html: await (await request.get(url)).text(), url }
+    })
+  )
+
+  expect.soft(pages.filter(({ html }) => html.includes('<astro-island')).map(({ url }) => url)).toEqual([])
+  const scripts = await getScripts(request, pages)
+  expect(scripts.size).toBeGreaterThan(0)
+  expect([...scripts].filter(([, source]) => REACT_MARK.test(source)).map(([url]) => url)).toEqual([])
+})
+
 for (const locale of supportedLocales) {
   test(`first visit to the home page (${locale}) › should stay within the script budget`, async ({
-    baseURL,
     isMobile,
-    page,
-    request
+    page
   }) => {
     const scripts: Response[] = []
     const styles: Response[] = []
@@ -99,19 +118,15 @@ for (const locale of supportedLocales) {
       scripts.map(async response => ({ gzip: getGzipSize(await response.body()), url: response.url() }))
     )
     const inline = await getInlineScripts(page, html)
-    const earlyTap = inline.filter(({ isEarlyTap }) => isEarlyTap)
-    const earlyTapSize = earlyTap.reduce((total, { content }) => total + getGzipSize(content), 0)
-    const total = downloads.reduce((sum, { gzip }) => sum + gzip, earlyTapSize)
+    const menuScripts = inline.filter(content => content.includes('data-menu-trigger'))
+    expect(menuScripts).toHaveLength(1)
+    const menuSize = getGzipSize(menuScripts[0]!)
+    const total = downloads.reduce((sum, { gzip }) => sum + gzip, menuSize)
     const report = {
       css: (await Promise.all(styles.map(async style => getGzipSize(await style.body())))).reduce((a, b) => a + b, 0),
       downloads,
-      earlyTap: earlyTapSize,
-      otherInline: getGzipSize(
-        inline
-          .filter(({ isEarlyTap }) => !isEarlyTap)
-          .map(({ content }) => content)
-          .join('\n')
-      ),
+      menu: menuSize,
+      otherInline: getGzipSize(inline.filter(content => !menuScripts.includes(content)).join('\n')),
       total
     }
     await test.info().attach('page-weight.json', {
@@ -119,12 +134,7 @@ for (const locale of supportedLocales) {
       contentType: 'application/json'
     })
 
-    expect(earlyTap).toHaveLength(1)
-    expect(total, JSON.stringify(report)).toBeLessThanOrEqual(isMobile ? SCRIPT_BUDGET.phone : SCRIPT_BUDGET.desktop)
-
-    const islandModules = await getIslandModules(request, `${baseURL}/${locale}/`, html)
-    const requestedIslandModules = downloads.filter(({ url }) => islandModules.has(url))
-    expect(requestedIslandModules).toHaveLength(isMobile ? islandModules.size : 0)
+    expect(total, JSON.stringify(report)).toBeLessThanOrEqual(SCRIPT_BUDGET)
   })
 
   test(`header row at every width (${locale}) › should keep one line of controls without overflow`, async ({

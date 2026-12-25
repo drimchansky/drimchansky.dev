@@ -148,8 +148,6 @@ base.describe('Color theme change without the site scripts or storage', () => {
   base(
     'choose "dark" before the page scripts load › should keep the choice once they run',
     async ({ isMobile, page }) => {
-      base.skip(isMobile, 'The phone menu itself needs its script')
-
       const held: Array<() => Promise<void>> = []
       let isHolding = true
       await page.route(/\.js(\?|$)/, async route => {
@@ -158,7 +156,7 @@ base.describe('Color theme change without the site scripts or storage', () => {
       })
       // The held scripts keep the load event from firing.
       await page.goto('/en/', { waitUntil: 'commit' })
-      const dark = getOption(page.locator('#header'), 'dark')
+      const dark = getOption(await getHeaderControls(page, isMobile), 'dark')
       await dark.click()
       await expect.poll(() => held.length).toBeGreaterThan(0)
 

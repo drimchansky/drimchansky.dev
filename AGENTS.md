@@ -8,7 +8,7 @@
 ## Tech Stack
 
 - Astro 7, TypeScript (strict), Tailwind CSS 4, MDX
-- `@drimworks/ui` (design system) and React 19, rendered to static HTML except for one island
+- `@drimworks/ui` (design system) and React 19, used only while building: pages ship static HTML and no React
 - Content collections with Zod validation (resume, notes, books, general)
 - Cloudflare Pages deployment
 
@@ -30,8 +30,7 @@
 
 - `src/app/` – Layouts, global styles, i18n config
 - `src/pages/` – Astro page routes (language-prefixed)
-- `src/components/` – Feature components (resume, bookshelf, notes, header); React islands live in the feature's
-  `islands/` folder
+- `src/components/` – Feature components (resume, bookshelf, notes, header)
 - `src/shared/` – Shared UI, utilities, assets, icons
 - `src/content/` – Content collections and Zod schemas
 - `src/plugins/` – Custom Astro/rehype plugins (figure-caption, resume-pdf)
@@ -50,11 +49,11 @@ changing a migrated surface, and record a missing capability or an exception in 
 
 - **Imports:** ESLint stops the migrated files from importing `src/shared/ui/`, except for `avatar.astro`
 - **Static by default:** render library components in `.astro` files without a `client:` directive, so they ship no
-  JavaScript. The only island is `src/components/header/islands/mobile-menu.tsx`, loaded below 768 px
-  (`PHONE_QUERY`). `tests/e2e/page-output.spec.ts` limits the scripts of a first visit to the home page and keeps
-  React off the desktop
-- **Early Menu taps:** `early-menu-tap.astro` keeps one tap made before the island has loaded and drops it on
-  navigation, on a change across 768 px, or when the download fails
+  JavaScript. `tests/e2e/page-output.spec.ts` limits the scripts of a first visit to the home page and keeps React off
+  every page. The build still writes React's client file to `_astro/`, but no page loads it
+- **Phone menu:** `src/components/header/ui/mobile-menu.astro` renders the library's closed dialog, and the inline
+  script in it opens and closes that dialog. Keep the script inline and before the Menu button, so a tap works while
+  the page is still loading. Any `<button>` inside the menu closes it, so a new one needs a change there
 - **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
   library and utilities such as `print:hidden`, so put host rules in `@layer components` in `design-system.css`
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class

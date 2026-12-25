@@ -1,14 +1,12 @@
 import type { Page } from '@playwright/test'
-import type { AddressInfo } from 'node:net'
 
 import { expect, test } from '@playwright/test'
-import { once } from 'node:events'
-import { createServer } from 'node:http'
 
 import { en } from '@/app/i18n/locales/en'
 
 import { getHeaderControls } from './utils/getHeaderControls'
 import { seedTheme } from './utils/seedTheme'
+import { serveFirstPart } from './utils/serveFirstPart'
 
 type BootstrapRecord = { bodyAtFirstThemeChange: boolean | null }
 
@@ -29,26 +27,6 @@ const observeFirstThemeChange = async (page: Page) => {
 
     observer.observe(document, { attributeFilter: ['data-ui-theme'], attributes: true, subtree: true })
   })
-}
-
-/** Serves a page up to the end of its first theme control and never sends the rest, like a stalled connection. */
-const serveFirstPart = async (html: string) => {
-  const end = '</fieldset>'
-  const firstPart = html.slice(0, html.indexOf(end) + end.length)
-  const server = createServer(({ url }, response) => {
-    if (url !== '/') return response.writeHead(404).end()
-
-    return response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).write(firstPart)
-  })
-  await once(server.listen(0, 'localhost'), 'listening')
-
-  return {
-    stop: () => {
-      server.close()
-      server.closeAllConnections()
-    },
-    url: `http://localhost:${(server.address() as AddressInfo).port}/`
-  }
 }
 
 const getColorScheme = (page: Page) =>
@@ -117,7 +95,7 @@ test.describe('Theme bootstrap', () => {
     request
   }) => {
     await seedTheme(page, 'dark')
-    const { stop, url } = await serveFirstPart(await (await request.get('/en/')).text())
+    const { stop, url } = await serveFirstPart(await (await request.get('/en/')).text(), '</fieldset>')
 
     try {
       await page.goto(url, { waitUntil: 'commit' })

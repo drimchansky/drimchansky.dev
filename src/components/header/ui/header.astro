@@ -2,10 +2,8 @@
 import { Container, SkipLink } from '@drimworks/ui'
 
 import { getLocale, t } from '@/app/i18n'
-import { PHONE_QUERY } from '@/shared/constants'
 
-import { MobileMenu } from '../islands/mobile-menu'
-import EarlyMenuTap from './early-menu-tap.astro'
+import MobileMenu from './mobile-menu.astro'
 import SiteLinks from './site-links.astro'
 import ThemeControl from './theme-control.astro'
 
@@ -16,8 +14,6 @@ const locale = getLocale(Astro.currentLocale)
   <SkipLink href="#main">{t(locale, 'skipLink')}</SkipLink>
 </div>
 
-<EarlyMenuTap />
-
 <header class="site-header flex h-(--header-height) items-center print:hidden" id="header" transition:animate="none">
   <Container>
     <div class="site-header-row max-sm:hidden" data-desktop-row>
@@ -26,17 +22,7 @@ const locale = getLocale(Astro.currentLocale)
     </div>
 
     <div class="flex justify-end sm:hidden" data-nosnippet>
-      <MobileMenu
-        client:media={PHONE_QUERY}
-        closeLabel={t(locale, 'close')}
-        label={t(locale, 'siteMenu')}
-        triggerLabel={t(locale, 'menu')}
-      >
-        <div class="site-menu">
-          <SiteLinks orientation="vertical" />
-          <ThemeControl name="color-theme-menu" />
-        </div>
-      </MobileMenu>
+      <MobileMenu />
     </div>
   </Container>
 </header>

@@ -4,6 +4,11 @@
     --ui-font-heading: var(--font-heading);
   }
 
+  /* An open dialog blocks the page behind it, but not its scrolling. */
+  :root:has(#mobile-menu[open]) {
+    overflow: hidden;
+  }
+
   .site-header {
     /* The header row stays 1408px wide at most, one gutter on each side inside the page's 1440px. */
     --ui-width-wide: 88rem;

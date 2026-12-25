@@ -51,6 +51,7 @@ test.describe('Mobile menu', () => {
       const menu = page.getByRole('dialog', { name: t(locale, 'siteMenu') })
       await expect(menu).toBeVisible()
       await expect(menu.getByRole('button', { name: t(locale, 'close') })).toBeFocused()
+      await expect(menu.locator('button'), 'The site closes the menu from any button in it').toHaveCount(1)
       await expect(page.locator('[data-menu-trigger]')).toHaveAttribute('aria-expanded', 'true')
       await expect(page.locator('[data-menu-trigger]')).toHaveAttribute(
         'aria-controls',
@@ -125,6 +126,38 @@ test.describe('Mobile menu', () => {
     })
   }
 
+  test('open and close the menu with its button half out of view › should not move the page', async ({ page }) => {
+    await page.goto(PATH)
+    await page.evaluate(() => {
+      window.scrollTo({ behavior: 'instant', top: 25 })
+      document.documentElement.style.scrollBehavior = 'auto'
+    })
+
+    // Safari does not focus a tapped button, and neither does this click.
+    await getMenuButton(page).evaluate((button: HTMLButtonElement) => button.click())
+    await expect(page.getByRole('dialog')).toBeVisible()
+    expect(await page.evaluate(() => window.scrollY)).toBe(25)
+
+    await page.keyboard.press('Escape')
+    await expectMenuClosed(page)
+    await expect(getMenuButton(page)).toBeFocused()
+    expect(await page.evaluate(() => window.scrollY)).toBe(25)
+  })
+
+  test('hold Enter on Menu and then on Close › should open and close the menu once', async ({ page }) => {
+    await page.goto(PATH)
+    await getMenuButton(page).focus()
+
+    for (const isOpen of [true, false]) {
+      // Playwright repeats a key that is already down, like a keyboard does.
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.down('Enter')
+        await expect(page.locator('dialog')).toHaveJSProperty('open', isOpen)
+      }
+      await page.keyboard.up('Enter')
+    }
+  })
+
   test('follow links from the menu › should release the page before each swap and stay usable', async ({ page }) => {
     // The swap replaces the whole document, so only the moment before it can show that the old page was released.
     await page.addInitScript(() => {
@@ -133,7 +166,10 @@ test.describe('Mobile menu', () => {
       document.addEventListener('astro:before-swap', event => {
         const { swap } = event
         event.swap = () => {
-          releases.push([document.querySelector('dialog')!.open, document.documentElement.style.overflow])
+          releases.push([
+            document.querySelector('dialog')!.open,
+            window.getComputedStyle(document.documentElement).overflowY
+          ])
           swap()
         }
       })
@@ -148,7 +184,7 @@ test.describe('Mobile menu', () => {
     }
 
     expect(await page.evaluate(() => (window as unknown as { __releases: unknown }).__releases)).toEqual(
-      Array.from({ length: 3 }, () => [false, ''])
+      Array.from({ length: 3 }, () => [false, 'visible'])
     )
     expect(await getScrollAfterWheel(page)).toBeGreaterThan(0)
     await openMenu(page)
