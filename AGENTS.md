@@ -64,9 +64,10 @@ and deletes the PR's preview deployments when it closes (`.github/workflows/prev
 - The Cloudflare API token must be able to read the Pages project and create and delete its deployments
 - Cleanup runs on `pull_request`, because GitHub blocks `pull_request_target` in public repositories by default. It
   checks out the default branch's copy of the helper, so changes to the helper apply only after merge
-- No cleanup runs when a PR closes with merge conflicts (GitHub starts no `pull_request` run) or when Dependabot closes
-  it (no Actions secrets). If that PR had a preview, remove it by hand from an up-to-date `main`, with
-  `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` exported:
+- No cleanup runs when a PR closes with merge conflicts or with a skip instruction such as `[skip ci]` in its head
+  commit message (GitHub starts no `pull_request` run), or when Dependabot closes it (no Actions secrets). If that PR
+  had a preview, wait until no "Deploy PR preview" job is running for it, then remove the preview by hand from an
+  up-to-date `main`, with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` exported (prints nothing on success):
   `GITHUB_EVENT_NAME=pull_request GITHUB_REPOSITORY=drimchansky/drimchansky.dev PR_NUMBER=<number> GITHUB_TOKEN="$(gh auth token)" node scripts/pages-preview.ts cleanup`
 - Push CI runs only on `main`; other branches are checked only through a PR into `main`, so branches without one, and
   PRs into other bases, run no CI
