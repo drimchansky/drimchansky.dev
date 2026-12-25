@@ -9,6 +9,7 @@ export type LocaleCollection = {
   auto: string
   backToNotes: string
   bookshelf: string
+  close: string
   currentlyReading: string
   dark: string
   download: string
@@ -25,6 +26,7 @@ export type LocaleCollection = {
   lastUpdated: string
   light: string
   location: string
+  mainNavigation: string
   markdownPointer: string
   menu: string
   nonFiction: string
@@ -36,6 +38,7 @@ export type LocaleCollection = {
   remote: string
   resume: string
   siteDescription: string
+  siteMenu: string
   skillsAndLanguages: string
   skipLink: string
   skipped: string

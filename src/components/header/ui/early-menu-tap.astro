@@ -1,0 +1,32 @@
+---
+import { MENU_READY_EVENT, PHONE_QUERY } from '@/shared/constants'
+---
+
+<script is:inline define:vars={{ phoneQuery: PHONE_QUERY, readyEvent: MENU_READY_EVENT }} data-early-menu-tap>
+  // Keeps one tap on Menu made before the menu's code has loaded, and hands it over when the menu can open.
+  ;(() => {
+    const ready = new WeakSet()
+    let tapped = null
+    const forget = () => {
+      tapped = null
+    }
+
+    document.addEventListener('click', ({ target }) => {
+      const trigger = target.closest('[data-menu-trigger]')
+      if (trigger && !ready.has(trigger)) tapped = trigger
+    })
+
+    document.addEventListener(readyEvent, event => {
+      ready.add(event.target)
+      if (event.target === tapped) event.preventDefault()
+      forget()
+    })
+
+    // The tap belongs to the page and the width it was made on, and to a menu that can still load.
+    document.addEventListener('astro:before-preparation', forget)
+    document.addEventListener('astro:hydration-error', forget)
+    window.addEventListener('popstate', forget)
+    window.addEventListener('pagehide', forget)
+    matchMedia(phoneQuery).addEventListener('change', forget)
+  })()
+</script>

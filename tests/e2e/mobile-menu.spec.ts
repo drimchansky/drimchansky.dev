@@ -1,0 +1,187 @@
+import type { Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+
+import { supportedLocales, t } from '@/app/i18n'
+import { en } from '@/app/i18n/locales/en'
+
+import { getMenuButton } from './utils/getHeaderControls'
+
+const PATH = '/en/resume/'
+
+const openMenu = async (page: Page) => {
+  await getMenuButton(page).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+}
+
+const expectMenuClosed = async (page: Page) => {
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('dialog')).toHaveJSProperty('open', false)
+}
+
+const getScrollAfterWheel = async (page: Page) => {
+  await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 0 }))
+  await page.mouse.move(100, 300)
+  await page.mouse.wheel(0, 400)
+  // A blocked wheel fires no event, so give an unblocked one time to scroll.
+  await page.waitForTimeout(300)
+
+  return page.evaluate(() => window.scrollY)
+}
+
+const getFocusPlace = (page: Page) =>
+  page.evaluate(() => {
+    const { activeElement } = document
+    if (!activeElement || activeElement === document.body) return 'browser'
+
+    return activeElement.closest('dialog') ? 'menu' : 'page'
+  })
+
+test.describe('Mobile menu', () => {
+  test.skip(({ isMobile }) => !isMobile, 'The menu exists only at phone width')
+
+  for (const locale of supportedLocales) {
+    test(`open the menu (${locale}) › should show a named dialog tied to its button`, async ({ page }) => {
+      await page.goto(`/${locale}/resume/`)
+      const button = getMenuButton(page)
+      await expect(button).toHaveAttribute('aria-expanded', 'false')
+
+      await openMenu(page)
+
+      const menu = page.getByRole('dialog', { name: t(locale, 'siteMenu') })
+      await expect(menu).toBeVisible()
+      await expect(menu.getByRole('button', { name: t(locale, 'close') })).toBeFocused()
+      await expect(page.locator('[data-menu-trigger]')).toHaveAttribute('aria-expanded', 'true')
+      await expect(page.locator('[data-menu-trigger]')).toHaveAttribute('aria-controls', (await menu.getAttribute('id'))!)
+    })
+  }
+
+  for (const key of ['Tab', 'Shift+Tab']) {
+    test(`press ${key} through the open menu › should never focus the page behind it`, async ({ page }) => {
+      await page.goto(PATH)
+      await openMenu(page)
+      const stops = await page.getByRole('dialog').locator('a, button, input:checked').count()
+
+      const places: string[] = []
+      for (let i = 0; i < stops * 3; i += 1) {
+        await page.keyboard.press(key)
+        places.push(await getFocusPlace(page))
+      }
+
+      expect(places).not.toContain('page')
+      // Focus may leave for the browser's own controls, and has to come back to the menu afterwards.
+      expect(places.filter(place => place === 'menu').length).toBeGreaterThan(stops)
+    })
+  }
+
+  test('use the page behind the open menu › should be blocked until the menu closes', async ({ page }) => {
+    await page.goto(PATH)
+    const download = page.getByRole('main').getByText(en.download)
+    const probe = () =>
+      download.evaluate(element => {
+        const link = element.closest('a')!
+        const { height, width, x, y } = link.getBoundingClientRect()
+        const isHit = link.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        const before = document.activeElement as HTMLElement
+        link.focus({ preventScroll: true })
+        const isFocused = document.activeElement === link
+        before.focus({ preventScroll: true })
+
+        return { isFocused, isHit }
+      })
+    await download.scrollIntoViewIfNeeded()
+    expect(await probe()).toEqual({ isFocused: true, isHit: true })
+
+    await openMenu(page)
+    expect(await probe()).toEqual({ isFocused: false, isHit: false })
+    await page.keyboard.press('Escape')
+    await expectMenuClosed(page)
+    await download.scrollIntoViewIfNeeded()
+    expect(await probe()).toEqual({ isFocused: true, isHit: true })
+
+    await openMenu(page)
+    expect(await getScrollAfterWheel(page)).toBe(0)
+    await page.keyboard.press('Escape')
+    await expectMenuClosed(page)
+    expect(await getScrollAfterWheel(page)).toBeGreaterThan(0)
+  })
+
+  for (const way of ['Escape', 'Close'] as const) {
+    test(`dismiss the menu with ${way} › should return focus to its button and open again`, async ({ page }) => {
+      await page.goto(PATH)
+
+      for (let i = 0; i < 2; i += 1) {
+        await openMenu(page)
+        if (way === 'Escape') await page.keyboard.press('Escape')
+        else await page.getByRole('button', { name: en.close }).click()
+
+        await expectMenuClosed(page)
+        await expect(getMenuButton(page)).toBeFocused()
+        await expect(getMenuButton(page)).toHaveAttribute('aria-expanded', 'false')
+      }
+    })
+  }
+
+  test('follow links from the menu › should release the page before each swap and stay usable', async ({ page }) => {
+    // The swap replaces the whole document, so only the moment before it can show that the old page was released.
+    await page.addInitScript(() => {
+      const releases: unknown[] = []
+      Object.assign(window, { __releases: releases })
+      document.addEventListener('astro:before-swap', event => {
+        const { swap } = event
+        event.swap = () => {
+          releases.push([document.querySelector('dialog')!.open, document.documentElement.style.overflow])
+          swap()
+        }
+      })
+    })
+    await page.goto(PATH)
+
+    for (const id of ['notes', 'bookshelf', 'resume'] as const) {
+      await openMenu(page)
+      await page.getByRole('dialog').getByRole('link', { exact: true, name: en[id] }).click()
+      await expect(page).toHaveURL(new RegExp(`/en/${id}/?$`))
+      await expectMenuClosed(page)
+    }
+
+    expect(await page.evaluate(() => (window as unknown as { __releases: unknown }).__releases)).toEqual(
+      Array.from({ length: 3 }, () => [false, ''])
+    )
+    expect(await getScrollAfterWheel(page)).toBeGreaterThan(0)
+    await openMenu(page)
+    await page.keyboard.press('Escape')
+    await expectMenuClosed(page)
+    await page.keyboard.press('Tab')
+    expect(await getFocusPlace(page)).toBe('page')
+  })
+
+  test('go back with the menu open › should show the previous page with the menu closed', async ({ page }) => {
+    await page.goto('/en/notes/')
+    await openMenu(page)
+    await page.getByRole('dialog').getByRole('link', { name: en.resume }).click()
+    await expect(page).toHaveURL(/\/en\/resume\/?$/)
+
+    await openMenu(page)
+    await page.goBack()
+
+    await expect(page).toHaveURL(/\/en\/notes\/?$/)
+    await expectMenuClosed(page)
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible')
+    await openMenu(page)
+  })
+
+  test('widen the window with the menu open › should close it and keep it closed after narrowing', async ({ page }) => {
+    await page.goto(PATH)
+    const phone = page.viewportSize()!
+    await openMenu(page)
+
+    await page.setViewportSize({ height: 800, width: 768 })
+    await expectMenuClosed(page)
+    await expect(page.getByRole('banner').getByRole('link', { name: en.notes })).toBeVisible()
+    expect(await getScrollAfterWheel(page)).toBeGreaterThan(0)
+
+    await page.setViewportSize(phone)
+    await expectMenuClosed(page)
+    await openMenu(page)
+  })
+})
