@@ -30,6 +30,14 @@ test.describe('Header semantics', () => {
 test.describe('Header without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
+  test('open a page › should show the theme control disabled', async ({ page }) => {
+    await page.goto('/en/')
+
+    const options = page.locator('[data-theme-control] input')
+    await expect(options).toHaveCount(6)
+    for (const option of await options.all()) await expect(option).toBeDisabled()
+  })
+
   test('use the desktop row › should skip to the content and reach every page', async ({ isMobile, page }) => {
     test.skip(isMobile, 'The phone menu needs its script')
 

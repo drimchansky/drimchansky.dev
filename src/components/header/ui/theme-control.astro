@@ -13,10 +13,11 @@ const { name, size } = Astro.props
 const locale = getLocale(Astro.currentLocale)
 ---
 
-{/* Static radios: the script in head.astro checks the stored option and handles choices. */}
+{/* Static radios: the script in head.astro enables them, checks the stored option and handles choices. */}
 <div data-nosnippet>
   <SegmentedControl
     data-theme-control
+    disabled
     legend={t(locale, 'theme')}
     legendHidden
     name={name}

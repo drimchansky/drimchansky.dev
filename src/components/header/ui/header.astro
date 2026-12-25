@@ -2,7 +2,7 @@
 import { Container, SkipLink } from '@drimworks/ui'
 
 import { getLocale, t } from '@/app/i18n'
-import { PHONE_QUERY, THEME_SYNC_EVENT } from '@/shared/constants'
+import { PHONE_QUERY } from '@/shared/constants'
 
 import { MobileMenu } from '../islands/mobile-menu'
 import EarlyMenuTap from './early-menu-tap.astro'
@@ -40,8 +40,3 @@ const locale = getLocale(Astro.currentLocale)
     </div>
   </Container>
 </header>
-
-<script is:inline define:vars={{ syncEvent: THEME_SYNC_EVENT }}>
-  // Checks the stored option as soon as the controls are parsed, before their first paint.
-  document.dispatchEvent(new Event(syncEvent))
-</script>

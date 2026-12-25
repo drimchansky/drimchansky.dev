@@ -66,8 +66,9 @@ changing a migrated surface, and record a missing capability or an exception in 
 - The inline script in `src/shared/ui/head.astro` is the only owner: it sets `data-ui-theme` on `<html>` before the
   body is parsed, stores the choice under `color-theme` (`light`, `auto` or `dark`), and follows Astro navigation and
   other tabs. Auto removes the attribute
-- A theme control is a group of static radios inside `[data-theme-control]`. Give each group on a page its own radio
-  name, because the browser keeps only one checked option per name
+- A theme control is a fieldset of static radios with `data-theme-control`, rendered `disabled` because it does nothing
+  without scripts. The head script enables it and checks the stored option while the page is still being parsed. Give
+  each control on a page its own radio name, because the browser keeps only one checked option per name
 - Print always uses the light colours
 
 ## Local e2e runs
