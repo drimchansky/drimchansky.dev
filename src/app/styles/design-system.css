@@ -8,6 +8,9 @@
     /* The header row stays 1408px wide at most, one gutter on each side inside the page's 1440px. */
     --ui-width-wide: 88rem;
 
+    /* The phone menu's own height counts on this padding, and may read only the foundation token. */
+    --ui-navigation-overlay-padding: var(--ui-space-md);
+
     background-color: var(--ui-color-surface);
     border-block-end: 1px solid var(--ui-color-border);
   }
@@ -38,8 +41,7 @@
     grid-template-rows: 1fr;
     justify-items: center;
     min-block-size: calc(
-      100dvh - 2 * (var(--ui-navigation-overlay-padding) + var(--ui-border-width)) - var(--ui-control-size-ordinary) -
-        var(--ui-space-md)
+      100dvh - 2 * (var(--ui-space-md) + var(--ui-border-width)) - var(--ui-control-size-ordinary) - var(--ui-space-md)
     );
   }
 
