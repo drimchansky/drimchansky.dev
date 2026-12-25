@@ -2,6 +2,7 @@
 set -eu
 
 PW_VERSION=$(node -p "require('./package.json').devDependencies['@playwright/test']")
+PNPM_SPEC=$(node -p "require('./package.json').packageManager")
 IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -23,8 +24,9 @@ docker run --rm \
   -e SITE_URL=http://localhost:4321 \
   -e TESTING=true \
   -e CI="${CI:-}" \
+  -e PNPM_SPEC="$PNPM_SPEC" \
   "$IMAGE" \
-  sh -c 'corepack enable && corepack install && pnpm install --frozen-lockfile && rm -f .astro/preview.json && pnpm build && pnpm exec playwright test "$@"' \
+  sh -c 'npm install -g "$PNPM_SPEC" && pnpm install --frozen-lockfile && rm -f .astro/preview.json && pnpm build && pnpm exec playwright test "$@"' \
   -- "$@" || EXIT_CODE=$?
 
 if [ "$EXIT_CODE" -ne 0 ] && [ -z "${CI:-}" ]; then
