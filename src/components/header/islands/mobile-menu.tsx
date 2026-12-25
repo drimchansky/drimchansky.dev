@@ -18,7 +18,11 @@ interface MobileMenuProps {
 export function MobileMenu({ children, closeLabel, label, menuTestId, triggerLabel, triggerTestId }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const open = () => setIsOpen(true)
+  const open = () => {
+    // Safari does not focus a button on click, and the dialog returns focus to whatever had it on opening.
+    triggerRef.current?.focus()
+    setIsOpen(true)
+  }
   const close = () => setIsOpen(false)
 
   useEffect(() => {
