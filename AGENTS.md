@@ -7,7 +7,7 @@
 
 ## Tech Stack
 
-- Astro 6, TypeScript (strict), Tailwind CSS 4, MDX
+- Astro 7, TypeScript (strict), Tailwind CSS 4, MDX
 - Content collections with Zod validation (resume, notes, books, general)
 - Cloudflare Pages deployment
 
