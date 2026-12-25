@@ -187,4 +187,26 @@ test.describe('Mobile menu', () => {
     await expectMenuClosed(page)
     await openMenu(page)
   })
+
+  for (const locale of supportedLocales) {
+    for (const { focused, next, path } of [
+      { focused: 'resume', next: 'notes', path: 'resume' },
+      { focused: 'home', next: 'resume', path: 'notes/content-test' }
+    ] as const) {
+      test(`widen the window with the menu open on /${locale}/${path}/ › should continue in the desktop row`, async ({
+        page
+      }) => {
+        await page.goto(`/${locale}/${path}/`)
+        await openMenu(page)
+
+        await page.setViewportSize({ height: 800, width: 768 })
+        await expectMenuClosed(page)
+
+        const navigation = page.getByRole('banner').getByRole('navigation')
+        await expect(navigation.getByRole('link', { exact: true, name: t(locale, focused) })).toBeFocused()
+        await page.keyboard.press('Tab')
+        await expect(navigation.getByRole('link', { exact: true, name: t(locale, next) })).toBeFocused()
+      })
+    }
+  }
 })

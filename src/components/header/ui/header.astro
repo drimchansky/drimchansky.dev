@@ -20,7 +20,7 @@ const locale = getLocale(Astro.currentLocale)
 
 <header class="site-header flex h-(--header-height) items-center print:hidden" id="header" transition:animate="none">
   <Container>
-    <div class="site-header-row max-sm:hidden">
+    <div class="site-header-row max-sm:hidden" data-desktop-row>
       <SiteLinks />
       <ThemeControl name="color-theme" size="compact" />
     </div>

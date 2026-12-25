@@ -101,6 +101,28 @@ test.describe('Mobile menu loading', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
   })
 
+  test('tap Menu early, then scroll down › should open it without moving the page', async ({ page }) => {
+    const script = await holdMenuScript(page)
+    await page.goto(PATH)
+    await script.isHeld()
+    const getScroll = () => page.evaluate(() => window.scrollY)
+
+    await getMenuButton(page).click()
+    // Safari does not focus a tapped button, so the menu has to focus it after the scroll.
+    await getMenuButton(page).blur()
+    await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 400 }))
+    expect(await getScroll()).toBe(400)
+
+    await script.release()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    expect(await getScroll()).toBe(400)
+
+    await page.keyboard.press('Escape')
+    await expectClosedAndUnlocked(page)
+    await expect(getMenuButton(page)).toBeFocused()
+    expect(await getScroll()).toBe(400)
+  })
+
   test('tap Menu early, widen and narrow the window › should not open it', async ({ page }) => {
     const getOpenings = await countOpenings(page)
     const script = await holdMenuScript(page)

@@ -18,7 +18,8 @@ export function MobileMenu({ children, closeLabel, label, triggerLabel }: Mobile
   const triggerRef = useRef<HTMLButtonElement>(null)
   const open = () => {
     // Safari does not focus a button on click, and the dialog returns focus to whatever had it on opening.
-    triggerRef.current?.focus()
+    // The page may have been scrolled since an early tap, and must stay where it is.
+    triggerRef.current?.focus({ preventScroll: true })
     setIsOpen(true)
   }
   const close = () => setIsOpen(false)
@@ -39,9 +40,16 @@ export function MobileMenu({ children, closeLabel, label, triggerLabel }: Mobile
 
     // Astro replaces the page as soon as this event returns, so the dialog has to close before then.
     const closeBeforeSwap = () => flushSync(close)
+    // The Menu button is hidden from this width on, so focus goes to the row that replaces it.
+    const closeForDesktop = () => {
+      flushSync(close)
+      const row = document.querySelector('[data-desktop-row]')
+      const link = row?.querySelector<HTMLElement>('[aria-current]') ?? row?.querySelector('a')
+      link?.focus({ preventScroll: true })
+    }
     const phone = window.matchMedia(PHONE_QUERY)
 
-    phone.addEventListener('change', close)
+    phone.addEventListener('change', closeForDesktop)
     window.addEventListener('popstate', close)
     document.addEventListener('astro:before-swap', closeBeforeSwap)
 
@@ -49,7 +57,7 @@ export function MobileMenu({ children, closeLabel, label, triggerLabel }: Mobile
       page.style.overflowX = overflowX
       page.style.overflowY = overflowY
 
-      phone.removeEventListener('change', close)
+      phone.removeEventListener('change', closeForDesktop)
       window.removeEventListener('popstate', close)
       document.removeEventListener('astro:before-swap', closeBeforeSwap)
     }
