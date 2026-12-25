@@ -52,7 +52,10 @@ test.describe('Mobile menu', () => {
       await expect(menu).toBeVisible()
       await expect(menu.getByRole('button', { name: t(locale, 'close') })).toBeFocused()
       await expect(page.locator('[data-menu-trigger]')).toHaveAttribute('aria-expanded', 'true')
-      await expect(page.locator('[data-menu-trigger]')).toHaveAttribute('aria-controls', (await menu.getAttribute('id'))!)
+      await expect(page.locator('[data-menu-trigger]')).toHaveAttribute(
+        'aria-controls',
+        (await menu.getAttribute('id'))!
+      )
     })
   }
 

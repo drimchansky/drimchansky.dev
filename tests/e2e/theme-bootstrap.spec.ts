@@ -28,9 +28,11 @@ const observeFirstThemeChange = async (page: Page) => {
   })
 }
 
-const getColorScheme = (page: Page) => page.evaluate(() => window.getComputedStyle(document.documentElement).colorScheme)
+const getColorScheme = (page: Page) =>
+  page.evaluate(() => window.getComputedStyle(document.documentElement).colorScheme)
 
-const getBackground = (page: Page) => page.evaluate(() => window.getComputedStyle(document.documentElement).backgroundColor)
+const getBackground = (page: Page) =>
+  page.evaluate(() => window.getComputedStyle(document.documentElement).backgroundColor)
 
 test.describe('Theme bootstrap', () => {
   test('no stored theme › should check the auto radio and follow the system scheme', async ({ isMobile, page }) => {

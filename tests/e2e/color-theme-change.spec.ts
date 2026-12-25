@@ -145,53 +145,53 @@ base('follow a link with a stored theme › should not fade the header from anot
 })
 
 base.describe('Color theme change without the site scripts or storage', () => {
-  base('choose "dark" before the page scripts load › should keep the choice once they run', async ({
-    isMobile,
-    page
-  }) => {
-    base.skip(isMobile, 'The phone menu itself needs its script')
+  base(
+    'choose "dark" before the page scripts load › should keep the choice once they run',
+    async ({ isMobile, page }) => {
+      base.skip(isMobile, 'The phone menu itself needs its script')
 
-    const held: Array<() => Promise<void>> = []
-    let isHolding = true
-    await page.route(/\.js(\?|$)/, async route => {
-      if (isHolding) held.push(() => route.continue())
-      else await route.continue()
-    })
-    // The held scripts keep the load event from firing.
-    await page.goto('/en/', { waitUntil: 'commit' })
-    const dark = getOption(page.locator('#header'), 'dark')
-    await dark.click()
-    await expect.poll(() => held.length).toBeGreaterThan(0)
+      const held: Array<() => Promise<void>> = []
+      let isHolding = true
+      await page.route(/\.js(\?|$)/, async route => {
+        if (isHolding) held.push(() => route.continue())
+        else await route.continue()
+      })
+      // The held scripts keep the load event from firing.
+      await page.goto('/en/', { waitUntil: 'commit' })
+      const dark = getOption(page.locator('#header'), 'dark')
+      await dark.click()
+      await expect.poll(() => held.length).toBeGreaterThan(0)
 
-    isHolding = false
-    await Promise.all(held.map(release => release()))
-    await page.waitForLoadState('networkidle')
+      isHolding = false
+      await Promise.all(held.map(release => release()))
+      await page.waitForLoadState('networkidle')
 
-    await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
-    await expect(dark).toBeChecked()
-    expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe('dark')
-  })
+      await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
+      await expect(dark).toBeChecked()
+      expect(await getFromLocalStorage(page, THEME_STORAGE_KEY)).toBe('dark')
+    }
+  )
 
   for (const method of ['getItem', 'setItem'] as const) {
-    base(`choose "dark" while storage.${method} throws › should apply it until the next full load`, async ({
-      isMobile,
-      page
-    }) => {
-      const errors: string[] = []
-      page.on('pageerror', error => errors.push(`${error.name}: ${error.message}`))
-      await denyStorage(page, method)
-      await page.goto('/en/')
+    base(
+      `choose "dark" while storage.${method} throws › should apply it until the next full load`,
+      async ({ isMobile, page }) => {
+        const errors: string[] = []
+        page.on('pageerror', error => errors.push(`${error.name}: ${error.message}`))
+        await denyStorage(page, method)
+        await page.goto('/en/')
 
-      const controls = await getHeaderControls(page, isMobile)
-      await expect(getOption(controls, 'auto')).toBeChecked()
-      await getOption(controls, 'dark').click()
-      await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
+        const controls = await getHeaderControls(page, isMobile)
+        await expect(getOption(controls, 'auto')).toBeChecked()
+        await getOption(controls, 'dark').click()
+        await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
 
-      await controls.getByRole('link', { exact: true, name: en.resume }).click()
-      await expect(page).toHaveURL(/\/en\/resume\/?$/)
-      await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
-      await expect(getOption(await getHeaderControls(page, isMobile), 'dark')).toBeChecked()
-      expect(errors.filter(error => error.includes(STORAGE_ERROR))).toEqual([])
-    })
+        await controls.getByRole('link', { exact: true, name: en.resume }).click()
+        await expect(page).toHaveURL(/\/en\/resume\/?$/)
+        await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
+        await expect(getOption(await getHeaderControls(page, isMobile), 'dark')).toBeChecked()
+        expect(errors.filter(error => error.includes(STORAGE_ERROR))).toEqual([])
+      }
+    )
   }
 })

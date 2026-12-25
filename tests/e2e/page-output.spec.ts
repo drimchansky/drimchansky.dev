@@ -18,7 +18,9 @@ const getGzipSize = (content: Buffer | string) => gzipSync(content).length
 
 /** Follows the static and dynamic imports of the menu island and its renderer, starting from the served page. */
 const getIslandModules = async (request: APIRequestContext, pageUrl: string, html: string) => {
-  const queue = [...html.matchAll(/(?:component|renderer)-url="([^"]+)"/g)].map(([, url]) => new URL(url!, pageUrl).href)
+  const queue = [...html.matchAll(/(?:component|renderer)-url="([^"]+)"/g)].map(
+    ([, url]) => new URL(url!, pageUrl).href
+  )
   expect(queue.length).toBeGreaterThan(1)
 
   const modules = new Set<string>()
@@ -58,7 +60,9 @@ const getHeaderRow = (page: Page) =>
 
       return new Set([...range.getClientRects()].map(({ bottom }) => Math.round(bottom))).size
     }
-    const labels = [...header.querySelectorAll('a [data-nosnippet], [data-menu-trigger], label > span')].filter(isVisible)
+    const labels = [...header.querySelectorAll('a [data-nosnippet], [data-menu-trigger], label > span')].filter(
+      isVisible
+    )
 
     return {
       controls: [...header.querySelectorAll('a, button, fieldset')].filter(isVisible).map(toBox),
@@ -157,7 +161,9 @@ for (const locale of supportedLocales) {
     }
   })
 
-  test(`open the home page (${locale}) › should tell screen readers that social links open a new tab`, async ({ page }) => {
+  test(`open the home page (${locale}) › should tell screen readers that social links open a new tab`, async ({
+    page
+  }) => {
     await page.goto(`/${locale}/`)
 
     const main = page.getByRole('main')
