@@ -44,7 +44,7 @@ test.describe('Site colours', () => {
       await expect(page.locator(':focus-visible')).toHaveCSS('outline-color', focus)
     })
 
-    test(`a link under the pointer in the ${theme} theme › should stand out from the header and the current page`, async ({
+    test(`a link under the pointer in the ${theme} theme › should get the hover fill and leave the current page as it is`, async ({
       isMobile,
       page
     }) => {

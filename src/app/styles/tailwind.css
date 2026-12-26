@@ -257,8 +257,8 @@
     }
 
     & hr {
-      margin: calc(var(--spacing) * 6) 0;
       border-color: canvastext;
+      margin: calc(var(--spacing) * 6) 0;
     }
 
     & table {
