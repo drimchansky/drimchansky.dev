@@ -10,12 +10,18 @@ const PALETTE = {
   dark: {
     background: 'oklch(0.2221 0.004 80)',
     focus: 'oklch(0.767 0.165 163.27)',
+    headerHover: 'oklch(0.2221 0.004 80)',
+    menuHover: 'oklch(0.3211 0.004 80)',
+    selectedFill: 'oklch(0.2221 0.004 80)',
     selectedOutline: 'oklch(0.8163 0.005 80)',
     text: 'oklch(0.95 0 0)'
   },
   light: {
     background: 'oklch(0.9851 0 0)',
     focus: 'oklch(0.5 0.14 163.27)',
+    headerHover: 'oklch(0.9006 0.004 80)',
+    menuHover: 'oklch(0.9006 0.004 80)',
+    selectedFill: 'oklch(1 0 0)',
     selectedOutline: 'oklch(0.5103 0.005 80)',
     text: 'oklch(0.269 0 0)'
   }
@@ -36,6 +42,22 @@ test.describe('Site colours', () => {
 
       await page.keyboard.press('Tab')
       await expect(page.locator(':focus-visible')).toHaveCSS('outline-color', focus)
+    })
+
+    test(`a link under the pointer in the ${theme} theme › should stand out from the header and the current page`, async ({
+      isMobile,
+      page
+    }) => {
+      const { headerHover, menuHover, selectedFill } = PALETTE[theme]
+      await seedTheme(page, theme)
+      await page.goto('/en/resume/')
+      const controls = await getHeaderControls(page, isMobile)
+
+      const link = controls.getByRole('link', { name: en.notes })
+      await link.hover()
+
+      await expect(link).toHaveCSS('background-color', isMobile ? menuHover : headerHover)
+      await expect(controls.getByRole('link', { name: en.resume })).toHaveCSS('background-color', selectedFill)
     })
   }
 })

@@ -20,6 +20,16 @@
     border-block-end: 1px solid light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
   }
 
+  /* The library fills a hovered link and the current one with the same token, and that fill is hard to see around here.
+     The links to other pages therefore get a grey hover. */
+  .site-header nav a:not([aria-current]) {
+    --ui-color-accent-subtle: light-dark(var(--ui-color-surface-muted), var(--ui-color-background));
+  }
+
+  .site-menu nav a:not([aria-current]) {
+    --ui-color-accent-subtle: var(--ui-color-surface-muted);
+  }
+
   .site-header-row {
     /* The Russian labels leave no room for the usual spacing just above the phone width. */
     --ui-navigation-gap: 0.25rem;

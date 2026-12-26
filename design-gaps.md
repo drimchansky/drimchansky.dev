@@ -63,3 +63,23 @@
 - **Next step:** the design-system owner decides how content can fill the overlay. Until then, compare the open menu after
   every `@drimworks/ui` update
 - **Decision needed:** offer a content area that fills the overlay, or document the space its header takes
+
+### A hover colour that differs from the current page
+
+- **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`
+- **Component:** `NavigationLink` from `@drimworks/ui` 0.3.0
+- **Scope:** the links to other pages in the site header and in the phone menu
+- **Reason:** the component fills a hovered link and the current one with the same token, `--ui-color-accent-subtle`. The
+  site's fill for the current page is white or near-black, which a hovered link without an outline hardly shows: white
+  on the light header has a contrast of 1.07:1, and in the dark phone menu the fill equals the background
+- **Need:** a visitor sees which link is under the pointer, in the header and in the phone menu, in both themes
+- **Actual result:** the site sets that public token on every navigation link that is not the current page. The library
+  renders these links, so this departs from its rule to set tokens on the site's own elements only. The selector uses
+  nothing but the documented native link and its `aria-current`
+- **Expected result:** a hovered link has its own public colour token
+- **Evidence:** `tests/e2e/site-colours.spec.ts` checks the hover fill and the fill of the current page in both themes, in
+  the header and in the phone menu
+- **Next step:** the design-system owner decides on a separate hover token. Until then, run this spec after every
+  `@drimworks/ui` update
+- **Decision needed:** add a public hover colour for `NavigationLink`, or document that hover and the current page share
+  one colour
