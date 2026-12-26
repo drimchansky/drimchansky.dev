@@ -1,23 +1,42 @@
-/* The site's older colour names, mapped to the design system's roles. New styles use --ui-color-* directly. */
+/*
+ * The site's palette, set on the design system's colour tokens. Tokens that are not listed keep the library's value.
+ * Brand green #00d395 is oklch(76.7% 0.165 163.27); light mode darkens it for contrast on light surfaces.
+ */
 :root {
+  --ui-color-background: light-dark(oklch(98.51% 0 0), oklch(22.21% 0.004 80));
+  --ui-color-surface: light-dark(oklch(97.52% 0.003 80), oklch(31.32% 0.003 80));
+  --ui-color-surface-muted: light-dark(oklch(90.06% 0.004 80), oklch(32.11% 0.004 80));
+  --ui-color-text: light-dark(oklch(26.9% 0 0), oklch(95% 0 0));
+  --ui-color-text-muted: light-dark(oklch(51.03% 0.005 80), oklch(81.63% 0.005 80));
+  --ui-color-border: light-dark(oklch(85% 0.004 80), oklch(38% 0.004 80));
+  --ui-color-border-strong: light-dark(oklch(61% 0.004 80), oklch(55% 0.004 80));
+  --ui-color-accent: light-dark(oklch(22.21% 0 0), oklch(35% 0 0));
+  --ui-color-on-accent: light-dark(oklch(100% 0 0), oklch(95% 0 0));
+  --ui-color-focus: light-dark(oklch(50% 0.14 163.27), oklch(76.7% 0.165 163.27));
+
+  /* The outline and the fill of selected items stay neutral. Green marks only the keyboard focus. */
+  --ui-color-accent-text: var(--ui-color-text-muted);
+  --ui-color-accent-subtle: light-dark(oklch(100% 0 0), var(--ui-color-background));
+
+  /* Older names for the pages that do not use the design system yet. New styles use --ui-color-* directly. */
   --c-outline: var(--ui-color-focus);
   --c-surface: var(--ui-color-background);
-  --c-highlight: var(--ui-color-accent-subtle);
-  --c-highlight-fg: var(--ui-color-text);
+  --c-highlight: oklch(98.75% 0.0654 107.54);
+  --c-highlight-fg: oklch(51.03% 0 0);
   --c-border: var(--ui-color-border);
   --c-border-strong: var(--ui-color-border-strong);
   --c-fg: var(--ui-color-text);
-  --c-fg-muted: var(--ui-color-text);
+  --c-fg-muted: light-dark(oklch(26.9% 0 0), oklch(90% 0 0));
   --c-fg-subtle: var(--ui-color-text-muted);
   --c-btn: var(--ui-color-accent);
-  --c-btn-hover: color-mix(in oklab, var(--ui-color-accent) 88%, var(--ui-color-text));
-  --c-btn-active: color-mix(in oklab, var(--ui-color-accent) 76%, var(--ui-color-text));
+  --c-btn-hover: light-dark(oklch(52.08% 0 0), oklch(45% 0 0));
+  --c-btn-active: oklch(69.93% 0 0);
   --c-btn-fg: var(--ui-color-on-accent);
-  --c-code: var(--ui-color-surface-muted);
-  --c-code-fg: var(--ui-color-text);
-  --c-alert: var(--ui-color-surface);
-  --c-alert-fg: var(--ui-color-text);
-  --c-alert-border: var(--ui-color-border);
+  --c-code: light-dark(oklch(97% 0.005 80), oklch(26.9% 0.004 80));
+  --c-code-fg: light-dark(oklch(26.9% 0 0), oklch(87% 0 0));
+  --c-alert: light-dark(oklch(99% 0.004 80), oklch(20.5% 0.004 80));
+  --c-alert-fg: light-dark(oklch(14.5% 0 0), oklch(98.5% 0 0));
+  --c-alert-border: light-dark(oklch(91% 0.005 80), oklch(100% 0 0 / 10%));
 }
 
 @media print {

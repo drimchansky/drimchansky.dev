@@ -17,7 +17,7 @@
     --ui-navigation-overlay-padding: var(--ui-space-md);
 
     background-color: var(--ui-color-surface);
-    border-block-end: 1px solid var(--ui-color-border);
+    border-block-end: 1px solid light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
   }
 
   .site-header-row {

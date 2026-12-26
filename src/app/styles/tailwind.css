@@ -23,12 +23,9 @@
   --color-btn-hover: var(--c-btn-hover);
   --color-btn-active: var(--c-btn-active);
   --color-btn-fg: var(--c-btn-fg);
-  --color-code: var(--c-code);
-  --color-code-fg: var(--c-code-fg);
   --color-alert: var(--c-alert);
   --color-alert-fg: var(--c-alert-fg);
   --color-alert-border: var(--c-alert-border);
-  --color-outline: var(--c-outline);
 
   --font-heading: 'EB Garamond SemiBold', Georgia, ui-serif, Cambria, 'Times New Roman', Times, serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
@@ -261,6 +258,7 @@
 
     & hr {
       margin: calc(var(--spacing) * 6) 0;
+      border-color: canvastext;
     }
 
     & table {
@@ -289,7 +287,6 @@
       padding: 0.1rem 0.2rem;
       border-radius: 0.2rem;
       background: var(--c-highlight);
-      color: var(--c-highlight-fg);
     }
 
     & kbd {

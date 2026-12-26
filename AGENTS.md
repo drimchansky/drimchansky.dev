@@ -57,8 +57,10 @@ changing a migrated surface, and record a missing capability or an exception in 
 - **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
   library and utilities such as `print:hidden`, so put host rules in `@layer components` in `design-system.css`
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
-- **Colours:** use `--ui-color-*`. The `--c-*` names in `colors.css` point at the same colours for the pages that are
-  not migrated yet; do not add new ones
+- **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
+  Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. The older `--c-*` names go
+  away with the pages that still use them; do not add new ones. After a colour change, measure the pairs in "Re-verify
+  contrast" of the library's README in both themes
 
 ### Theme
 

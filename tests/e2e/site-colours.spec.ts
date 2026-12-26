@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test'
+
+import { en } from '@/app/i18n/locales/en'
+
+import { getHeaderControls } from './utils/getHeaderControls'
+import { seedTheme } from './utils/seedTheme'
+
+/** The site's own colours. The design system's default ones differ in every value. */
+const PALETTE = {
+  dark: {
+    background: 'oklch(0.2221 0.004 80)',
+    focus: 'oklch(0.767 0.165 163.27)',
+    selectedOutline: 'oklch(0.8163 0.005 80)',
+    text: 'oklch(0.95 0 0)'
+  },
+  light: {
+    background: 'oklch(0.9851 0 0)',
+    focus: 'oklch(0.5 0.14 163.27)',
+    selectedOutline: 'oklch(0.5103 0.005 80)',
+    text: 'oklch(0.269 0 0)'
+  }
+}
+
+test.describe('Site colours', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the ${theme} theme › should use the site palette`, async ({ isMobile, page }) => {
+      const { background, focus, selectedOutline, text } = PALETTE[theme]
+      await seedTheme(page, theme)
+      await page.goto('/en/resume/')
+
+      await expect(page.locator('html')).toHaveCSS('background-color', background)
+      await expect(page.locator('html')).toHaveCSS('color', text)
+
+      const controls = await getHeaderControls(page, isMobile)
+      await expect(controls.getByRole('link', { name: en.resume })).toHaveCSS('border-top-color', selectedOutline)
+
+      await page.keyboard.press('Tab')
+      await expect(page.locator(':focus-visible')).toHaveCSS('outline-color', focus)
+    })
+  }
+})
