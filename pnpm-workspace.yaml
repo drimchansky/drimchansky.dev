@@ -14,3 +14,6 @@ allowBuilds:
   esbuild: false
   sharp: false
   workerd: false
+
+minimumReleaseAgeExclude:
+  - '@drimworks/ui@0.3.0'

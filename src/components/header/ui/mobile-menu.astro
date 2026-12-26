@@ -1,0 +1,78 @@
+---
+import { Button, NavigationOverlay } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+
+import SiteLinks from './site-links.astro'
+import ThemeControl from './theme-control.astro'
+
+const locale = getLocale(Astro.currentLocale)
+---
+
+{/* The script and the dialog come before the button, so the button works as soon as it can be tapped. */}
+<script is:inline>
+  // Opens and closes the phone menu. The listeners sit on the document, so they keep working after a page swap.
+  ;(() => {
+    const TRIGGER = '[data-menu-trigger]'
+    // The library's Close button has no hook of its own. It is the only button in the menu, and a test keeps it so.
+    const CLOSE = '#mobile-menu button'
+
+    const getMenu = () => document.querySelector('#mobile-menu')
+
+    const openMenu = trigger => {
+      // Safari does not focus a tapped button, and the dialog returns focus to whatever had it on opening.
+      trigger.focus({ preventScroll: true })
+      trigger.setAttribute('aria-expanded', 'true')
+      getMenu().showModal()
+    }
+
+    const closeMenu = () => {
+      if (!getMenu()?.open) return
+
+      // Closing moves focus to the button, so screen readers need its new state first.
+      document.querySelector(TRIGGER).setAttribute('aria-expanded', 'false')
+      getMenu().close()
+    }
+
+    document.addEventListener('click', ({ target }) => {
+      const trigger = target.closest(TRIGGER)
+      if (trigger) openMenu(trigger)
+      else if (target.closest(CLOSE)) closeMenu()
+    })
+    // A held Enter presses again whichever button gets the focus, so the menu would keep opening and closing.
+    document.addEventListener('keydown', event => {
+      if (event.repeat && event.key === 'Enter' && event.target.closest(`${TRIGGER}, ${CLOSE}`)) event.preventDefault()
+    })
+    // The dialog's event for Escape, which does not bubble.
+    document.addEventListener('cancel', closeMenu, true)
+
+    window.addEventListener('popstate', closeMenu)
+    document.addEventListener('astro:before-swap', closeMenu)
+    // The `sm` breakpoint, where the desktop row replaces the Menu button and has to take over its focus.
+    matchMedia('(width < 768px)').addEventListener('change', () => {
+      if (!getMenu()?.open) return
+
+      closeMenu()
+      const row = document.querySelector('[data-desktop-row]')
+      const link = row.querySelector('[aria-current]') ?? row.querySelector('a')
+      link.focus({ preventScroll: true })
+    })
+  })()
+</script>
+
+<NavigationOverlay
+  closeLabel={t(locale, 'close')}
+  id="mobile-menu"
+  label={t(locale, 'siteMenu')}
+  onClose={() => {}}
+  open={false}
+>
+  <div class="site-menu">
+    <SiteLinks orientation="vertical" />
+    <ThemeControl name="color-theme-menu" />
+  </div>
+</NavigationOverlay>
+
+<Button aria-controls="mobile-menu" aria-expanded={false} data-menu-trigger variant="ghost">
+  {t(locale, 'menu')}
+</Button>

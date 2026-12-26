@@ -1,0 +1,196 @@
+import type { APIRequestContext, Page, Response } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+import { gzipSync } from 'node:zlib'
+
+import { supportedLocales, t } from '@/app/i18n'
+import { siteInfo } from '@/shared/site-info'
+
+import { getMenuButton } from './utils/getHeaderControls'
+
+/** Gzip bytes of the scripts a first visit to the home page may download, with the inline script of the phone menu. */
+const SCRIPT_BUDGET = 7300
+
+/** React marks its elements with this name, so it stays in every minified copy. */
+const REACT_MARK = /react\.(transitional\.)?element/
+
+const SCROLLBAR_WIDTH = 15
+const ROW_WIDTHS = [320, 767, 768, 800, 849, 850, 900, 1024, 1280]
+
+const getGzipSize = (content: Buffer | string) => gzipSync(content).length
+
+/** Reads every script that the served pages name, and the scripts those import, statically or on demand. */
+const getScripts = async (request: APIRequestContext, pages: { html: string; url: string }[]) => {
+  const queue = pages.flatMap(({ html, url }) =>
+    [...html.matchAll(/="([^"]+\.js)"/g)].map(([, path]) => new URL(path!, url).href)
+  )
+  const scripts = new Map<string, string>()
+  for (let url = queue.pop(); url; url = queue.pop()) {
+    if (scripts.has(url)) continue
+    const source = await (await request.get(url)).text()
+    scripts.set(url, source)
+    for (const [, path] of source.matchAll(/(?:from|import)\s*\(?\s*["'`](\.{0,2}\/[^"'`]+\.js)["'`]/g)) {
+      queue.push(new URL(path!, url).href)
+    }
+  }
+
+  return scripts
+}
+
+const getInlineScripts = (page: Page, html: string) =>
+  page.evaluate(source => {
+    const scripts = new DOMParser().parseFromString(source, 'text/html').querySelectorAll<HTMLScriptElement>('script')
+
+    return [...scripts]
+      .filter(({ src, type }) => !src && (!type || type === 'module' || type === 'text/javascript'))
+      .map(script => script.textContent)
+  }, html)
+
+const getHeaderRow = (page: Page) =>
+  page.evaluate(() => {
+    const header = document.querySelector('#header')!
+    const isVisible = (element: Element) => element.checkVisibility({ visibilityProperty: true })
+    const toBox = (element: Element) => {
+      const { bottom, height, left, right, top } = element.getBoundingClientRect()
+
+      return { bottom, center: top + height / 2, left, right, text: element.textContent.trim(), top }
+    }
+    const countLines = (element: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+
+      return new Set([...range.getClientRects()].map(({ bottom }) => Math.round(bottom))).size
+    }
+    const labels = [...header.querySelectorAll('a [data-nosnippet], [data-menu-trigger], label > span')].filter(
+      isVisible
+    )
+
+    return {
+      controls: [...header.querySelectorAll('a, button, fieldset')].filter(isVisible).map(toBox),
+      height: header.getBoundingClientRect().height,
+      labels: labels.map(label => ({ lines: countLines(label), text: label.textContent.trim() })),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    }
+  })
+
+test('open any page › should load no React', async ({ baseURL, isMobile, request }) => {
+  test.skip(isMobile, 'The served pages are the same at every width')
+
+  const sitemap = await (await request.get('/sitemap-0.xml')).text()
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url!).pathname)
+  expect(paths.length).toBeGreaterThan(supportedLocales.length)
+  const pages = await Promise.all(
+    [...paths, '/missing/'].map(async path => {
+      const url = new URL(path, baseURL).href
+
+      return { html: await (await request.get(url)).text(), url }
+    })
+  )
+
+  expect.soft(pages.filter(({ html }) => html.includes('<astro-island')).map(({ url }) => url)).toEqual([])
+  const scripts = await getScripts(request, pages)
+  expect(scripts.size).toBeGreaterThan(0)
+  expect([...scripts].filter(([, source]) => REACT_MARK.test(source)).map(([url]) => url)).toEqual([])
+})
+
+for (const locale of supportedLocales) {
+  test(`first visit to the home page (${locale}) › should stay within the script budget`, async ({
+    isMobile,
+    page
+  }) => {
+    const scripts: Response[] = []
+    const styles: Response[] = []
+    page.on('response', response => {
+      const type = response.request().resourceType()
+      if (type === 'script') scripts.push(response)
+      if (type === 'stylesheet') styles.push(response)
+    })
+
+    const html = await (await page.goto(`/${locale}/`))!.text()
+    await page.waitForLoadState('networkidle')
+    if (isMobile) {
+      await getMenuButton(page).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await page.waitForLoadState('networkidle')
+    }
+
+    const downloads = await Promise.all(
+      scripts.map(async response => ({ gzip: getGzipSize(await response.body()), url: response.url() }))
+    )
+    const inline = await getInlineScripts(page, html)
+    const menuScripts = inline.filter(content => content.includes('data-menu-trigger'))
+    expect(menuScripts).toHaveLength(1)
+    const menuSize = getGzipSize(menuScripts[0]!)
+    const total = downloads.reduce((sum, { gzip }) => sum + gzip, menuSize)
+    const report = {
+      css: (await Promise.all(styles.map(async style => getGzipSize(await style.body())))).reduce((a, b) => a + b, 0),
+      downloads,
+      menu: menuSize,
+      otherInline: getGzipSize(inline.filter(content => !menuScripts.includes(content)).join('\n')),
+      total
+    }
+    await test.info().attach('page-weight.json', {
+      body: JSON.stringify(report, null, 2),
+      contentType: 'application/json'
+    })
+
+    expect(total, JSON.stringify(report)).toBeLessThanOrEqual(SCRIPT_BUDGET)
+  })
+
+  test(`header row at every width (${locale}) › should keep one line of controls without overflow`, async ({
+    isMobile,
+    page
+  }) => {
+    test.skip(isMobile, 'The widths are set by the test')
+    await page.goto(`/${locale}/resume/`)
+    await page.evaluate(() => document.fonts.ready)
+
+    const cases = [...ROW_WIDTHS.map(width => ({ inset: 0, width })), { inset: SCROLLBAR_WIDTH, width: 768 }]
+    for (const { inset, width } of cases) {
+      await page.setViewportSize({ height: 700, width })
+      // Classic scrollbars narrow the page without changing the width that media queries see.
+      await page.evaluate(value => document.body.style.setProperty('margin-inline-end', `${value}px`), inset)
+
+      const row = await getHeaderRow(page)
+      const details = `${width}px, inset ${inset}px: ${JSON.stringify(row)}`
+      expect(row.height, details).toBe(56)
+      expect(row.overflow, details).toBeLessThanOrEqual(0)
+      expect(row.controls, details).toHaveLength(width < 768 ? 1 : 6)
+      expect(row.labels, details).toHaveLength(width < 768 ? 1 : 8)
+      expect(
+        row.labels.filter(({ lines }) => lines !== 1),
+        details
+      ).toEqual([])
+
+      for (const [index, control] of row.controls.entries()) {
+        expect(control.top, details).toBeGreaterThanOrEqual(0)
+        expect(control.bottom, details).toBeLessThanOrEqual(row.height)
+        expect(Math.abs(control.center - row.controls[0]!.center), details).toBeLessThanOrEqual(1)
+        if (index > 0) expect(control.left, details).toBeGreaterThanOrEqual(row.controls[index - 1]!.right)
+      }
+    }
+  })
+
+  test(`open the home page (${locale}) › should tell screen readers that social links open a new tab`, async ({
+    page
+  }) => {
+    await page.goto(`/${locale}/`)
+
+    const main = page.getByRole('main')
+    const notice = t(locale, 'opensInNewTab')
+    for (const { name } of siteInfo.socialLinks.filter(({ showOnHomePage }) => showOnHomePage)) {
+      await expect(main.getByRole('link', { exact: true, name })).toHaveAccessibleDescription(notice)
+    }
+    await expect(main.getByText(notice)).toBeHidden()
+  })
+
+  test(`print the resume (${locale}) › should leave out the site header`, async ({ page }) => {
+    await page.goto(`/${locale}/resume/`)
+    await expect(page.locator('#header')).toBeVisible()
+
+    await page.emulateMedia({ media: 'print' })
+
+    await expect(page.locator('#header')).toHaveCSS('display', 'none')
+    await expect(page.getByRole('link', { name: t(locale, 'skipLink') })).toBeHidden()
+  })
+}

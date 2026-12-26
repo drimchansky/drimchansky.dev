@@ -1,4 +1,8 @@
+@layer theme, base, ui, components, utilities;
+
 @import 'tailwindcss';
+@import '@drimworks/ui/styles.css';
+@import './design-system.css';
 
 @theme {
   --breakpoint-sm: 768px;
@@ -15,26 +19,13 @@
   --color-highlight-fg: var(--c-highlight-fg);
   --color-border: var(--c-border);
   --color-border-strong: var(--c-border-strong);
-  --color-header: var(--c-header);
-  --color-header-border: var(--c-header-border);
-  --color-resume-separator: var(--c-resume-separator);
-  --color-menu: var(--c-menu);
-  --color-menu-hover-fg: var(--c-menu-hover-fg);
-  --color-menu-hover: var(--c-menu-hover);
-  --color-switcher: var(--c-switcher);
-  --color-switcher-active: var(--c-switcher-active);
-  --color-switcher-fg: var(--c-switcher-fg);
-  --color-switcher-border: var(--c-switcher-border);
   --color-btn: var(--c-btn);
   --color-btn-hover: var(--c-btn-hover);
   --color-btn-active: var(--c-btn-active);
   --color-btn-fg: var(--c-btn-fg);
-  --color-code: var(--c-code);
-  --color-code-fg: var(--c-code-fg);
   --color-alert: var(--c-alert);
   --color-alert-fg: var(--c-alert-fg);
   --color-alert-border: var(--c-alert-border);
-  --color-outline: var(--c-outline);
 
   --font-heading: 'EB Garamond SemiBold', Georgia, ui-serif, Cambria, 'Times New Roman', Times, serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
@@ -70,25 +61,11 @@
   text-decoration-thickness: 2px;
 }
 
-@utility menu--opened {
-  display: grid;
-}
-
-@utility menu--closed {
-  display: none;
-}
-
 @variant hoverable {
   @media (hover: hover) {
     &:hover {
       @slot;
     }
-  }
-}
-
-@variant can-hover {
-  @media (hover: hover) {
-    @slot;
   }
 }
 
@@ -102,6 +79,7 @@
   html {
     --resume-gap: 1.5rem;
     background-color: var(--c-surface);
+    color: var(--c-fg);
   }
 
   @media print {
@@ -117,28 +95,6 @@
       outline: 3px solid var(--c-outline);
       outline-offset: -3px;
     }
-  }
-
-  .clip {
-    overflow: hidden;
-  }
-
-  header:has(.menu--opened) {
-    position: sticky;
-    top: 0;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    margin: -1px;
-    clip-path: inset(50%);
-    clip: rect(0 0 0 0);
-    overflow: hidden;
-    max-width: 1px;
-    max-height: 1px;
-    border: 0;
-    padding: 0;
-    display: block;
   }
 
   .markdown {
@@ -302,6 +258,7 @@
 
     & hr {
       margin: calc(var(--spacing) * 6) 0;
+      border-color: canvastext;
     }
 
     & table {

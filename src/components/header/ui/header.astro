@@ -1,123 +1,28 @@
 ---
-import Container from '@/shared/ui/container.astro'
-import SkipLink from '@/shared/ui/skip-link.astro'
+import { Container, SkipLink } from '@drimworks/ui'
 
-import Hamburger from './hamburger.astro'
-import Menu from './menu.astro'
+import { getLocale, t } from '@/app/i18n'
+
+import MobileMenu from './mobile-menu.astro'
+import SiteLinks from './site-links.astro'
+import ThemeControl from './theme-control.astro'
+
+const locale = getLocale(Astro.currentLocale)
 ---
 
-<SkipLink />
+<div class="flex justify-center bg-(--ui-color-surface)">
+  <SkipLink href="#main">{t(locale, 'skipLink')}</SkipLink>
+</div>
 
-<header
-  class="border-header-border bg-header z-1 h-(--header-height) border-b print:hidden"
-  id="header"
-  transition:animate="none"
->
-  <Container class="flex items-center justify-between sm:gap-8">
-    <Menu id="menu" />
-    <Hamburger aria-expanded="false" id="hamburger-button" />
+<header class="site-header flex h-(--header-height) items-center print:hidden" id="header" transition:animate="none">
+  <Container>
+    <div class="site-header-row max-sm:hidden" data-desktop-row>
+      <SiteLinks />
+      <ThemeControl name="color-theme" size="compact" />
+    </div>
+
+    <div class="flex justify-end sm:hidden" data-nosnippet>
+      <MobileMenu />
+    </div>
   </Container>
 </header>
-
-<script>
-  import type { FocusTrap } from 'focus-trap'
-  ;(() => {
-    let closeMenu: ((returnFocus?: boolean) => void) | undefined
-
-    const isMenuExpanded = () => document.getElementById('hamburger-button')?.getAttribute('aria-expanded') === 'true'
-
-    const menuMedia = matchMedia('(max-width: 767px)')
-    menuMedia.addEventListener('change', event => {
-      if (!event.matches && isMenuExpanded()) {
-        closeMenu?.()
-      }
-    })
-
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && isMenuExpanded()) {
-        closeMenu?.()
-      }
-    })
-
-    const onPageLoaded = () => {
-      let focusTrap: FocusTrap | undefined
-      const page = document.documentElement
-      const header = document.getElementById('header')!
-      const button = document.getElementById('hamburger-button')!
-      const menu = document.getElementById('menu')!
-      const main = document.getElementById('main')
-      const skipLink = document.querySelector('a[href="#main"]')
-
-      let trapPromise: Promise<FocusTrap> | undefined
-      const getFocusTrap = () => {
-        trapPromise ??= import('focus-trap')
-          .then(({ createFocusTrap }) => {
-            focusTrap = createFocusTrap(header, { escapeDeactivates: false, initialFocus: false })
-            return focusTrap
-          })
-          .catch((error: unknown) => {
-            // Clear the memo so a failed chunk load is not kept as a rejected promise, which would leave
-            // every later open untrapped with no retry.
-            trapPromise = undefined
-            throw error
-          })
-        return trapPromise
-      }
-
-      const openMenu = async () => {
-        page.classList.add('clip')
-        main?.setAttribute('inert', '')
-        skipLink?.setAttribute('inert', '')
-
-        button.setAttribute('aria-expanded', 'true')
-
-        menu.classList.remove('menu--closed')
-        menu.classList.add('menu--opened')
-
-        let trap: FocusTrap | undefined
-        try {
-          trap = await getFocusTrap()
-        } catch {
-          // The menu is already open and #main already inert here, so a failed focus-trap import degrades
-          // to an untrapped menu instead of rejecting and stranding the page mid-open.
-        }
-
-        if (trap && isMenuExpanded()) {
-          trap.activate()
-        }
-      }
-
-      closeMenu = (returnFocus = true) => {
-        page.classList.remove('clip')
-        main?.removeAttribute('inert')
-        skipLink?.removeAttribute('inert')
-
-        button.setAttribute('aria-expanded', 'false')
-
-        menu.classList.remove('menu--opened')
-        menu.classList.add('menu--closed')
-
-        if (focusTrap) {
-          focusTrap.deactivate({ returnFocus })
-        } else if (returnFocus) {
-          button.focus()
-        }
-      }
-
-      button.addEventListener('click', () => {
-        isMenuExpanded() ? closeMenu?.() : void openMenu()
-      })
-    }
-
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', onPageLoaded)
-    } else {
-      onPageLoaded()
-    }
-    document.addEventListener('astro:after-swap', onPageLoaded)
-
-    document.addEventListener('astro:before-swap', () => {
-      closeMenu?.(false)
-    })
-  })()
-</script>

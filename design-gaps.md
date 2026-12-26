@@ -1,0 +1,85 @@
+# Design-system gaps
+
+## Open gaps
+
+### Theme choice that works before any script loads
+
+- **Source:** `src/components/header/ui/theme-control.astro`, used in the header row and in the phone menu
+- **Component:** `SegmentedControl` from `@drimworks/ui` 0.3.0
+- **Scope:** the two theme controls of the site header
+- **Reason:** the package documents this component only as a hydrated island, because it receives `onChange`. Hydrating
+  it costs about 69 KB of compressed React code on every page, and a choice made before hydration looks selected
+  without being applied
+- **Need:** a visitor changes the theme as soon as the header is visible, on a page that ships no React
+- **Actual result:** the site renders the control as static HTML with `disabled`, `value="auto"` and an empty
+  `onChange`. The script in `src/shared/ui/head.astro` enables each `[data-theme-control]` fieldset while the page is
+  parsed, checks the matching radio in it and listens for `change`. Without scripts the control stays disabled
+- **Expected result:** the contract covers static rendering, with a stable radio `name`, `value` and checked style, or
+  offers a script-free theme control
+- **Evidence:** `tests/e2e/color-theme-change.spec.ts` covers a choice made before the scripts load, reload, navigation,
+  a second tab and blocked storage; `tests/e2e/theme-bootstrap.spec.ts` covers a page that arrives slowly;
+  `tests/e2e/header-semantics.spec.ts` covers the page without scripts; `tests/e2e/page-output.spec.ts` keeps React off
+  every page
+- **Next step:** the design-system owner decides whether static rendering becomes part of the contract. Until then, check
+  both controls after every `@drimworks/ui` update
+- **Decision needed:** support static rendering of `SegmentedControl`, or provide another script-free theme control
+
+### Phone menu that works without React in the browser
+
+- **Source:** `src/components/header/ui/mobile-menu.astro`
+- **Component:** `NavigationOverlay` and `Button` from `@drimworks/ui` 0.3.0
+- **Scope:** the phone menu and its Menu button
+- **Reason:** the package opens and closes this overlay only through React, which costs a phone about 72 KB of
+  compressed code for one menu, and a tap made before that code arrives does nothing
+- **Need:** a visitor opens the menu as soon as the Menu button is visible, on a page that ships no React
+- **Actual result:** the site renders the closed overlay as static HTML with `open={false}` and an empty `onClose`. An
+  inline script calls `showModal()` and `close()` on the dialog. It also repeats the parts of the component's behaviour
+  that visitors can notice: `aria-expanded`, focus return, and one action for a held Enter key. The Close button has no
+  public hook, so the script treats any button inside the dialog as Close
+- **Expected result:** the contract covers static rendering, with a stable hook for the Close button, or offers a
+  script-free or framework-free way to open and close the overlay
+- **Evidence:** `tests/e2e/mobile-menu.spec.ts` covers the behaviour and fails if the menu does not have exactly one
+  button; `tests/e2e/mobile-menu-loading.spec.ts` covers a tap while the page is still loading;
+  `tests/e2e/page-output.spec.ts` keeps React off every page
+- **Next step:** the design-system owner decides whether the overlay supports static rendering. Until then, run these
+  specs and compare the open menu after every `@drimworks/ui` update
+- **Decision needed:** support `NavigationOverlay` without React in the browser, or document that hosts must provide
+  their own menu
+
+### Overlay content that fills the height below the Close button
+
+- **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu
+- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.3.0
+- **Scope:** the phone menu
+- **Reason:** the component has no public way to let its content fill the rest of the screen, and its contract does not
+  document the space below the Close button
+- **Need:** the language link and the theme control sit at the bottom of the screen, within reach of a thumb
+- **Actual result:** the site calculates the height that is left: the screen without the overlay's padding, border, Close
+  button and the space below that button. The calculation repeats the overlay's internal layout. The site also sets
+  `--ui-navigation-overlay-padding` to the foundation token that the calculation reads, because other styles may set a
+  component token but not read it
+- **Expected result:** the overlay's content can fill the height below the Close button without a calculation
+- **Evidence:** `tests/visual/mobile-menu.spec.ts` shows the open menu in both languages
+- **Next step:** the design-system owner decides how content can fill the overlay. Until then, compare the open menu after
+  every `@drimworks/ui` update
+- **Decision needed:** offer a content area that fills the overlay, or document the space its header takes
+
+### A hover colour that differs from the current page
+
+- **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`
+- **Component:** `NavigationLink` from `@drimworks/ui` 0.3.0
+- **Scope:** the links to other pages in the site header and in the phone menu
+- **Reason:** the component fills a hovered link and the current one with the same token, `--ui-color-accent-subtle`. The
+  site's fill for the current page is white or near-black, which a hovered link without an outline hardly shows: white
+  on the light header has a contrast of 1.07:1, and in the dark phone menu the fill equals the background
+- **Need:** a visitor sees which link is under the pointer, in the header and in the phone menu, in both themes
+- **Actual result:** the site sets that public token on every navigation link that is not the current page. The library
+  renders these links, so this departs from its rule to set tokens on the site's own elements only. The selector uses
+  nothing but the documented native link and its `aria-current`
+- **Expected result:** a hovered link has its own public colour token
+- **Evidence:** `tests/e2e/site-colours.spec.ts` checks the hover fill and the fill of the current page in both themes, in
+  the header and in the phone menu
+- **Next step:** the design-system owner decides on a separate hover token. Until then, run this spec after every
+  `@drimworks/ui` update
+- **Decision needed:** add a public hover colour for `NavigationLink`, or document that hover and the current page share
+  one colour

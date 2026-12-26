@@ -8,6 +8,7 @@
 ## Tech Stack
 
 - Astro 7, TypeScript (strict), Tailwind CSS 4, MDX
+- `@drimworks/ui` (design system) and React 19, used only while building: pages ship static HTML and no React
 - Content collections with Zod validation (resume, notes, books, general)
 - Cloudflare Pages deployment
 
@@ -18,10 +19,11 @@
 - Lint: `pnpm lint` (astro check + ESLint)
 - Format: `pnpm format` (Prettier + ESLint fix)
 - Unit tests: `pnpm test:unit` (Vitest, files in `src/**/*.test.ts` and `scripts/**/*.test.ts`)
-- E2E tests: `pnpm test:e2e` (Playwright, Desktop + Mobile Chrome)
-- Visual tests: `pnpm test:visual` (Playwright visual regression)
-- Update snapshots: `pnpm test:visual:update`
+- E2E tests: `pnpm test:e2e` (Playwright, Desktop + Mobile Chrome; needs Docker)
+- Visual tests: `pnpm test:visual` (Playwright visual regression; needs Docker)
+- Update snapshots: `pnpm test:visual:update` (needs Docker)
 - Full suite: `pnpm test` (lint + unit + e2e + visual)
+- One e2e spec without Docker: see [Local e2e runs](#local-e2e-runs)
 - Icons: `pnpm icons` (regenerates favicons, app icons and the manifest from the brand mark)
 
 ## Project Structure
@@ -37,6 +39,57 @@
 - `public/` – Static assets, Cloudflare `_headers`, `_redirects` and `_routes.json`
 - `functions/` – Cloudflare Pages Functions
 - `scripts/` – Icon generator, the Docker-based Playwright runner and the Pages preview helper
+- `design-gaps.md` – Needs the design system does not cover, and exceptions to its rules
+
+## Design system
+
+The header, the phone menu, the home page and the 404 page are built from `@drimworks/ui`. The resume, notes and
+bookshelf pages still use the components in `src/shared/ui/`. Read `node_modules/@drimworks/ui/design/use.md` before
+changing a migrated surface, and record a missing capability or an exception in `design-gaps.md`.
+
+- **Imports:** ESLint stops the migrated files from importing `src/shared/ui/`, except for `avatar.astro`
+- **Static by default:** render library components in `.astro` files without a `client:` directive, so they ship no
+  JavaScript. `tests/e2e/page-output.spec.ts` limits the scripts of a first visit to the home page and keeps React off
+  every page. The build still writes React's client file to `_astro/`, but no page loads it
+- **Phone menu:** `src/components/header/ui/mobile-menu.astro` renders the library's closed dialog, and the inline
+  script in it opens and closes that dialog. Keep the script inline and before the Menu button, so a tap works while
+  the page is still loading. Any `<button>` inside the menu closes it, so a new one needs a change there
+- **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
+  library and utilities such as `print:hidden`, so put host rules in `@layer components` in `design-system.css`
+- **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
+- **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
+  Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. The older `--c-*` names go
+  away with the pages that still use them; do not add new ones. After a colour change, measure the pairs in "Re-verify
+  contrast" of the library's README in both themes
+
+### Theme
+
+- The inline script in `src/shared/ui/head.astro` is the only owner: it sets `data-ui-theme` on `<html>` before the
+  body is parsed, stores the choice under `color-theme` (`light`, `auto` or `dark`), and follows Astro navigation and
+  other tabs. Auto removes the attribute
+- A theme control is a fieldset of static radios with `data-theme-control`, rendered `disabled` because it does nothing
+  without scripts. The head script enables it and checks the stored option while the page is still being parsed. Give
+  each control on a page its own radio name, because the browser keeps only one checked option per name
+- Print always uses the light colours
+
+## Local e2e runs
+
+Without Docker, run named e2e specs in the installed Chromium (`pnpm exec playwright install chromium`) against a fresh
+test build. Build with the same `SITE_URL` as the run, because it is part of the Markdown links:
+
+```sh
+TESTING=true SITE_URL=http://localhost:4321 pnpm exec astro build
+pnpm exec astro preview --background
+SITE_URL=http://localhost:4321 pnpm exec playwright test tests/e2e/mobile-menu.spec.ts
+pnpm exec astro preview stop
+```
+
+Start the preview yourself as above: in an agent's shell `astro preview` always moves to the background, and Playwright
+then reports that its web server exited early.
+
+The visual baselines are Linux images. When Docker is not available, take changed ones from the `playwright-report`
+artifact of the PR's CI run: use the actual images, never the diffs or local macOS captures, and check each change
+before committing it.
 
 ## Icons
 
@@ -48,11 +101,12 @@ Commit all generated outputs and never edit them by hand.
 - The mark is the near-black (`#051116`) circle followed by the brand green (`#00d395`) EB Garamond SemiBold N,
   converted to an outline and expanded outward by 8 of 512 units so its thin stem stays visible at 16 px
 - The first path's fill is the tile colour: it backs the opaque Apple and maskable icons and becomes `THEME_COLOR`
-  for the `theme-color` meta. Keep the letter inside the maskable safe circle (radius 40% of the canvas)
-- Icon URLs carry `?v=` with the first eight hex digits of each file's SHA-256 so browsers fetch a changed icon;
-  `head.astro` reads them from `src/shared/site-icons.ts`
-- The generator only accepts `svg` and `path` elements, `xmlns`/`viewBox` on the root, `d` and a six-digit hex `fill`
-  on each path, and a square viewBox
+  for the `theme-color` meta. Generation fails when the letter leaves the maskable safe circle (radius 40% of the
+  canvas)
+- Icon and manifest URLs carry `?v=` with the first eight hex digits of each file's SHA-256 so browsers fetch a
+  changed file; `head.astro` reads them from `src/shared/site-icons.ts`
+- `scripts/generate-icons.ts` calls `@drimworks/app-icons`, which only accepts `svg` and `path` elements,
+  `xmlns`/`viewBox` on the root, `d` and a six-digit hex `fill` on each path, and a square viewBox
 
 ## PR previews
 

@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions'
 
 import { getLocale, t } from '@/app/i18n'
-import { colorThemeValues, CUSTOM_COVER_ROUTES, THEME_CLASSES, THEME_STORAGE_KEY } from '@/shared/constants'
+import { colorThemeValues, CUSTOM_COVER_ROUTES, THEME_STORAGE_KEY } from '@/shared/constants'
 import { escapeJsonLd } from '@/shared/functions/escapeJsonLd'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
 import { getSiteOrigin } from '@/shared/functions/getSiteOrigin'
@@ -45,23 +45,63 @@ const schema = escapeJsonLd({
 <link href={SITE_ICON_URLS.favicon} rel="icon" sizes="32x32" />
 <link href={SITE_ICON_URLS.svg} rel="icon" type="image/svg+xml" />
 <link href={SITE_ICON_URLS.appleTouchIcon} rel="apple-touch-icon" />
-<link href="/manifest.webmanifest" rel="manifest" />
+<link href={SITE_ICON_URLS.manifest} rel="manifest" />
 <meta content={THEME_COLOR} name="theme-color" />
 
-<script
-  is:inline
-  define:vars={{ themeClasses: THEME_CLASSES, themeStorageKey: THEME_STORAGE_KEY, themeValues: colorThemeValues }}
->
+<script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY, themeValues: colorThemeValues }}>
+  // The only owner of the theme: it applies the choice before <body> is parsed and keeps every
+  // [data-theme-control] group of radios in step with it.
   ;(() => {
-    function applyPageTheme() {
-      const stored = localStorage.getItem(themeStorageKey)
-      const theme = themeValues.includes(stored) ? stored : 'auto'
-      document.documentElement.classList.toggle(themeClasses.dark, theme === 'dark')
-      document.documentElement.classList.toggle(themeClasses.light, theme === 'light')
+    const toTheme = value => (themeValues.includes(value) ? value : 'auto')
+
+    // Reading or writing storage throws when the browser blocks site data. The choice then lasts until the next
+    // full page load.
+    let theme = 'auto'
+    try {
+      theme = toTheme(localStorage.getItem(storageKey))
+    } catch {}
+
+    const applyTheme = (page = document) => {
+      if (theme === 'auto') {
+        page.documentElement.removeAttribute('data-ui-theme')
+      } else {
+        page.documentElement.setAttribute('data-ui-theme', theme)
+      }
+
+      for (const control of page.querySelectorAll('[data-theme-control]')) {
+        control.disabled = false
+        for (const radio of control.elements) radio.checked = radio.value === theme
+      }
     }
 
-    applyPageTheme()
-    document.addEventListener('astro:after-swap', applyPageTheme)
+    applyTheme()
+    // Repeats that for every part of the page as it is parsed, so no frame shows a control disabled or with another
+    // option, however slowly the page arrives.
+    const parsing = new MutationObserver(() => applyTheme())
+    parsing.observe(document.documentElement, { childList: true, subtree: true })
+    document.addEventListener('DOMContentLoaded', () => parsing.disconnect())
+    // The next page needs the theme before it is shown, or its colours fade from the wrong theme. The second call
+    // covers a theme chosen while the old page is still animating out.
+    document.addEventListener('astro:before-swap', ({ newDocument }) => applyTheme(newDocument))
+    document.addEventListener('astro:after-swap', () => applyTheme())
+
+    document.addEventListener('change', ({ target }) => {
+      if (!target.closest('[data-theme-control]')) return
+
+      theme = toTheme(target.value)
+      applyTheme()
+      try {
+        localStorage.setItem(storageKey, theme)
+      } catch {}
+    })
+
+    window.addEventListener('storage', ({ key, newValue }) => {
+      // Clearing the whole storage reports a null key.
+      if (key !== storageKey && key !== null) return
+
+      theme = toTheme(newValue)
+      applyTheme()
+    })
   })()
 </script>
 

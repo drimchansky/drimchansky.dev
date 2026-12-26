@@ -1,8 +1,6 @@
 :root {
   --header-height: 3.5rem;
-  --page-padding-x: 1rem;
   --max-width: 1440px;
   --max-content-width: 800px;
   --outline-thickness: 4px;
-  --link-hover-duration: 0s;
 }

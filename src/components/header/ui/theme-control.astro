@@ -1,0 +1,29 @@
+---
+import { SegmentedControl } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+import { colorThemeValues } from '@/shared/constants'
+
+interface Props {
+  name: string
+  size?: 'compact' | 'ordinary'
+}
+
+const { name, size } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+---
+
+{/* Static radios: the script in head.astro enables them, checks the stored option and handles choices. */}
+<div data-nosnippet>
+  <SegmentedControl
+    data-theme-control
+    disabled
+    legend={t(locale, 'theme')}
+    legendHidden
+    name={name}
+    onChange={() => {}}
+    options={colorThemeValues.map(value => ({ label: t(locale, value), value }))}
+    size={size}
+    value="auto"
+  />
+</div>
