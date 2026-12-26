@@ -17,6 +17,9 @@ const REACT_MARK = /react\.(transitional\.)?element/
 const SCROLLBAR_WIDTH = 15
 const ROW_WIDTHS = [320, 767, 768, 800, 849, 850, 900, 1024, 1280]
 
+/** Chrome's "Large" and "Very large" font sizes. */
+const LARGE_FONT_SIZES = [20, 24]
+
 const getGzipSize = (content: Buffer | string) => gzipSync(content).length
 
 /** Reads every script that the served pages name, and the scripts those import, statically or on demand. */
@@ -167,6 +170,32 @@ for (const locale of supportedLocales) {
         expect(control.bottom, details).toBeLessThanOrEqual(row.height)
         expect(Math.abs(control.center - row.controls[0]!.center), details).toBeLessThanOrEqual(1)
         if (index > 0) expect(control.left, details).toBeGreaterThanOrEqual(row.controls[index - 1]!.right)
+      }
+    }
+  })
+
+  test(`header with a larger browser font (${locale}) › should grow with its links and cut nothing off`, async ({
+    isMobile,
+    page
+  }) => {
+    test.skip(isMobile, 'The widths are set by the test')
+    await page.goto(`/${locale}/resume/`)
+    await page.evaluate(() => document.fonts.ready)
+
+    for (const fontSize of LARGE_FONT_SIZES) {
+      await page.evaluate(value => document.documentElement.style.setProperty('font-size', `${value}px`), fontSize)
+
+      for (const width of ROW_WIDTHS) {
+        await page.setViewportSize({ height: 700, width })
+
+        const row = await getHeaderRow(page)
+        const details = `${fontSize}px font, ${width}px: ${JSON.stringify(row)}`
+        expect(row.overflow, details).toBeLessThanOrEqual(0)
+        expect(row.controls, details).toHaveLength(width < 768 ? 1 : 6)
+        for (const control of row.controls) {
+          expect(control.top, details).toBeGreaterThanOrEqual(0)
+          expect(control.bottom, details).toBeLessThanOrEqual(row.height)
+        }
       }
     }
   })
