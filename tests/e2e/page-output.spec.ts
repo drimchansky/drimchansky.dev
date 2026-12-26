@@ -190,11 +190,12 @@ for (const locale of supportedLocales) {
 
         const row = await getHeaderRow(page)
         const details = `${fontSize}px font, ${width}px: ${JSON.stringify(row)}`
-        expect(row.overflow, details).toBeLessThanOrEqual(0)
         expect(row.controls, details).toHaveLength(width < 768 ? 1 : 6)
         for (const control of row.controls) {
           expect(control.top, details).toBeGreaterThanOrEqual(0)
           expect(control.bottom, details).toBeLessThanOrEqual(row.height)
+          expect(control.left, details).toBeGreaterThanOrEqual(0)
+          expect(control.right, details).toBeLessThanOrEqual(width)
         }
       }
     }
