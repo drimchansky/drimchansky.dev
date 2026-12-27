@@ -86,7 +86,8 @@
 - **Need:** visitors with a large browser font or a zoomed page read whole words
 - **Actual result:** the site gives the theme options less padding below 19rem, through `--ui-space-md` on its own wrapper.
   On the home page it uses the row for low windows only from 40rem, because the intro has no minimum width there. The
-  name gets smaller where its widest word would not fit, with that word's width written down for each language, because
+  site's own elements around the name and the links turn the package's rule off, so their words stay whole. The name also
+  gets smaller where its widest word would not fit, with that word's width written down for each language, because
   `Heading` has no size that follows the space. In a 320 px window with a 24 px font, the Russian theme labels still
   break
 - **Expected result:** the options give up padding before a label breaks, a heading gets smaller before a word breaks, and

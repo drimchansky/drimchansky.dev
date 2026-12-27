@@ -229,11 +229,14 @@ for (const locale of supportedLocales) {
           await page.setViewportSize(size)
 
           const details = `${fontSize}px font, ${size.width}x${size.height}, inset ${inset}px`
-          expect(await getBrokenWords(page.getByRole('main')), details).toEqual([])
-          expect(
-            await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-            details
-          ).toBe(0)
+          // Letter widths differ between systems, so one run should report every size that fails.
+          expect.soft(await getBrokenWords(page.getByRole('main')), details).toEqual([])
+          expect
+            .soft(
+              await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+              details
+            )
+            .toBe(0)
         }
       }
     }

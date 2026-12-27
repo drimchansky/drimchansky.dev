@@ -81,9 +81,9 @@
     --ui-font-size-4xl: min(4rem, 100cqi / var(--name-width));
     --ui-font-size-md: var(--text-lg);
     --ui-line-height-relaxed: var(--text-lg--line-height);
+
     display: flex;
     flex-direction: column;
-
     container-type: inline-size;
     font-size: var(--text-lg);
     gap: var(--ui-space-xs);
@@ -93,15 +93,16 @@
       --name-width: 3.34;
     }
 
+    /* The library lets words break anywhere. The name and the links must stay whole, also where a system draws letters a
+       little wider than measured. */
+    & span {
+      overflow-wrap: normal;
+    }
+
     /* In a narrower window the row has no room for the intro, which would break into single letters. The limit is in rem
        because the texts in the row grow with the browser's font size. */
     @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
       flex-direction: row;
-
-      /* The library lets long words break anywhere, so the row would shrink the name and links into pieces. */
-      & span {
-        white-space: nowrap;
-      }
     }
   }
 }
