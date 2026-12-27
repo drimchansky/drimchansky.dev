@@ -5,14 +5,28 @@ import { ru } from '@/app/i18n/locales/ru'
 
 import { getHeaderControls } from './utils/getHeaderControls'
 
-test.beforeEach(async ({ isMobile, page }) => {
-  await page.goto('/en/')
-  const controls = await getHeaderControls(page, isMobile)
-  await controls.getByRole('link', { name: en.toLocale }).click()
-  await expect(page).toHaveURL(/\/ru\/$/)
-})
+for (const path of ['/missing/', '/en/missing/', '/ru/missing/']) {
+  test(`click on language switcher at ${path} › should open the home page in Russian`, async ({ isMobile, page }) => {
+    // The site has one 404 page for every missing address, and it is in English.
+    await page.goto(path)
+    await expect(page.getByRole('heading', { name: en['404'] })).toBeVisible()
+
+    const controls = await getHeaderControls(page, isMobile)
+    await controls.getByRole('link', { name: en.toLocale }).click()
+
+    await expect(page).toHaveURL(/\/ru\/$/)
+    await expect(page.getByRole('heading', { name: ru.fullName })).toBeVisible()
+  })
+}
 
 test.describe('Language change', () => {
+  test.beforeEach(async ({ isMobile, page }) => {
+    await page.goto('/en/')
+    const controls = await getHeaderControls(page, isMobile)
+    await controls.getByRole('link', { name: en.toLocale }).click()
+    await expect(page).toHaveURL(/\/ru\/$/)
+  })
+
   test('click on language switcher › should change the site language to Russian', async ({ isMobile, page }) => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
 

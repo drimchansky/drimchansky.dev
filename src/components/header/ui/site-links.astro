@@ -16,6 +16,8 @@ const locale = getLocale(Astro.currentLocale)
 const toLocale = locale === 'en' ? 'ru' : 'en'
 const pathname = Astro.url.pathname.replace(`/${locale}`, '')
 const currentRoute = pathname.slice(0, -1) || '/'
+// The 404 page exists only once, so from there the link opens the home page.
+const pathInOtherLanguage = Astro.routePattern === '/404' ? '/' : pathname
 ---
 
 <Navigation label={t(locale, 'mainNavigation')} orientation={orientation}>
@@ -32,7 +34,7 @@ const currentRoute = pathname.slice(0, -1) || '/'
 
 <Link
   data-prefetch=""
-  href={getRelativeLocaleUrl(toLocale, pathname)}
+  href={getRelativeLocaleUrl(toLocale, pathInOtherLanguage)}
   hrefLang={toLocale}
   lang={toLocale}
   rel="alternate"
