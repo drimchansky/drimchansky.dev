@@ -9,6 +9,16 @@ import { getMenuButton } from './utils/getHeaderControls'
 
 const PATH = '/en/resume/'
 
+const PHONE_SIZES = [
+  { height: 640, width: 320 },
+  { height: 727, width: 393 },
+  { height: 360, width: 700 },
+  { height: 900, width: 767 }
+]
+
+/** Chrome's normal, "Large" and "Very large" font sizes. */
+const FONT_SIZES = [16, 20, 24]
+
 const openMenu = async (page: Page) => {
   await getMenuButton(page).click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -57,6 +67,37 @@ test.describe('Mobile menu', () => {
         'aria-controls',
         (await menu.getAttribute('id'))!
       )
+    })
+  }
+
+  for (const locale of supportedLocales) {
+    test(`open the menu at any phone and font size (${locale}) › should show Close where Menu was`, async ({
+      page
+    }) => {
+      await page.goto(`/${locale}/resume/`)
+
+      for (const fontSize of FONT_SIZES) {
+        await page.evaluate(value => document.documentElement.style.setProperty('font-size', `${value}px`), fontSize)
+
+        for (const size of PHONE_SIZES) {
+          await page.setViewportSize(size)
+          const menuButton = (await getMenuButton(page).boundingBox())!
+          await openMenu(page)
+          const closeButton = (await page.getByRole('button', { name: t(locale, 'close') }).boundingBox())!
+
+          // The labels differ in length, so only the left edge may move.
+          const shift = {
+            height: closeButton.height - menuButton.height,
+            right: closeButton.x + closeButton.width - menuButton.x - menuButton.width,
+            top: closeButton.y - menuButton.y
+          }
+          const details = `${fontSize}px font, ${size.width}x${size.height}: ${JSON.stringify(shift)}`
+          for (const value of Object.values(shift)) expect(Math.abs(value), details).toBeLessThanOrEqual(0.5)
+
+          await page.keyboard.press('Escape')
+          await expectMenuClosed(page)
+        }
+      }
     })
   }
 

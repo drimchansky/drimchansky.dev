@@ -53,16 +53,21 @@
 - **Scope:** the phone menu
 - **Reason:** the component has no public way to let its content fill the rest of the screen, and its contract does not
   document the space below the Close button
-- **Need:** the language link and the theme control sit at the bottom of the screen, within reach of a thumb
+- **Need:** the language link and the theme control sit at the bottom of the screen, within reach of a thumb, and the
+  Close button takes the exact place of the Menu button
 - **Actual result:** the site calculates the height that is left: the screen without the overlay's padding, border, Close
-  button and the space below that button. The calculation repeats the overlay's internal layout. The site also sets
-  `--ui-navigation-overlay-padding` to the foundation token that the calculation reads, because other styles may set a
-  component token but not read it
-- **Expected result:** the overlay's content can fill the height below the Close button without a calculation
-- **Evidence:** `tests/visual/mobile-menu.spec.ts` shows the open menu in both languages
+  button and the space below that button. The calculation repeats the overlay's internal layout. For the place of the
+  Close button the site sets `--ui-navigation-overlay-padding` to separate values for the top, the sides and the bottom,
+  which the contract does not mention. The height calculation reads the top value from a property of the site,
+  `--menu-padding-top`, because other styles may set a component token but not read it
+- **Expected result:** the overlay's content can fill the height below the Close button without a calculation, and the
+  contract covers separate paddings per side
+- **Evidence:** `tests/visual/mobile-menu.spec.ts` shows the open menu in both languages, and
+  `tests/e2e/mobile-menu.spec.ts` compares the places of the two buttons
 - **Next step:** the design-system owner decides how content can fill the overlay. Until then, compare the open menu after
   every `@drimworks/ui` update
-- **Decision needed:** offer a content area that fills the overlay, or document the space its header takes
+- **Decision needed:** offer a content area that fills the overlay, or document the space its header takes. Also document
+  whether the padding may differ per side
 
 ### A hover colour that differs from the current page
 
