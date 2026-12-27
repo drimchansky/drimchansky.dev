@@ -75,6 +75,8 @@ test.describe('Mobile menu', () => {
       page
     }) => {
       await page.goto(`/${locale}/resume/`)
+      // Text that is wider than a small phone at the largest font widens the page, and the open menu with it.
+      await page.getByRole('main').evaluate(main => main.replaceChildren())
 
       for (const fontSize of FONT_SIZES) {
         await page.evaluate(value => document.documentElement.style.setProperty('font-size', `${value}px`), fontSize)
