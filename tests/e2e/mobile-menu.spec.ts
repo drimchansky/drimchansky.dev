@@ -7,7 +7,9 @@ import type { Locale } from '@/app/i18n'
 import { supportedLocales, t } from '@/app/i18n'
 import { en } from '@/app/i18n/locales/en'
 
+import { getBrokenWords } from './utils/getBrokenWords'
 import { getMenuButton } from './utils/getHeaderControls'
+import { setBrowserFontSize } from './utils/setBrowserFontSize'
 
 const PATH = '/en/resume/'
 
@@ -104,6 +106,31 @@ test.describe('Mobile menu', () => {
           await page.setViewportSize(size)
           await expectCloseInPlaceOfMenu(page, locale, `${fontSize}px font, ${size.width}x${size.height}`)
 
+          await page.keyboard.press('Escape')
+          await expectMenuClosed(page)
+        }
+      }
+    })
+  }
+
+  for (const locale of supportedLocales) {
+    test(`open the menu with a large browser font (${locale}) › should keep the theme labels whole`, async ({
+      page
+    }) => {
+      for (const { fontSize, widths } of [
+        { fontSize: 16, widths: [320, 360] },
+        { fontSize: 20, widths: [320, 360, 393] },
+        { fontSize: 24, widths: [360, 393, 430] }
+      ]) {
+        await setBrowserFontSize(page, fontSize)
+        await page.goto(`/${locale}/resume/`)
+        await page.evaluate(() => document.fonts.ready)
+
+        for (const width of widths) {
+          await page.setViewportSize({ height: 727, width })
+          await openMenu(page)
+          const labels = page.getByRole('dialog').getByRole('group')
+          expect(await getBrokenWords(labels), `${fontSize}px font, ${width}px`).toEqual([])
           await page.keyboard.press('Escape')
           await expectMenuClosed(page)
         }

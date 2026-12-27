@@ -6,7 +6,9 @@ import { gzipSync } from 'node:zlib'
 import { supportedLocales, t } from '@/app/i18n'
 import { siteInfo } from '@/shared/site-info'
 
+import { getBrokenWords } from './utils/getBrokenWords'
 import { getMenuButton } from './utils/getHeaderControls'
+import { setBrowserFontSize } from './utils/setBrowserFontSize'
 import { trackNetwork } from './utils/trackNetwork'
 
 /** Gzip bytes of the scripts a first visit to the home page may download, with the inline script of the phone menu. */
@@ -17,6 +19,9 @@ const REACT_MARK = /react\.(transitional\.)?element/
 
 const SCROLLBAR_WIDTH = 15
 const ROW_WIDTHS = [320, 767, 768, 800, 849, 850, 900, 1024, 1280]
+
+/** From a laptop at 300% zoom to a large phone in landscape. */
+const LOW_WINDOW_WIDTHS = [480, 568, 640, 740, 844, 960]
 
 /** Chrome's "Large" and "Very large" font sizes. */
 const LARGE_FONT_SIZES = [20, 24]
@@ -199,6 +204,30 @@ for (const locale of supportedLocales) {
           expect(control.left, details).toBeGreaterThanOrEqual(0)
           expect(control.right, details).toBeLessThanOrEqual(width)
         }
+      }
+    }
+  })
+
+  test(`home page in a low window (${locale}) › should keep words whole and not scroll sideways`, async ({
+    isMobile,
+    page
+  }) => {
+    test.skip(isMobile, 'The sizes are set by the test')
+
+    for (const fontSize of [16, ...LARGE_FONT_SIZES]) {
+      await setBrowserFontSize(page, fontSize)
+      await page.goto(`/${locale}/`)
+      await page.evaluate(() => document.fonts.ready)
+
+      for (const width of LOW_WINDOW_WIDTHS) {
+        await page.setViewportSize({ height: 320, width })
+
+        const details = `${fontSize}px font, ${width}px`
+        expect(await getBrokenWords(page.getByRole('main')), details).toEqual([])
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+          details
+        ).toBe(0)
       }
     }
   })

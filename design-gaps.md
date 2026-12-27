@@ -75,6 +75,26 @@
 - **Decision needed:** offer a content area that fills the overlay, or document the space its header takes. Also document
   whether the padding may differ per side
 
+### Words that stay whole when space is short
+
+- **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`
+- **Component:** `SegmentedControl` and `Text` from `@drimworks/ui` 0.3.0
+- **Scope:** the theme control in the phone menu, and the intro on the home page
+- **Reason:** the package sets `overflow-wrap: anywhere` on both, so a word breaks at any letter before the element takes
+  more space. The contract of `SegmentedControl` asks for labels that fit in one row, but not how to keep that with a
+  larger browser font
+- **Need:** visitors with a large browser font or a zoomed page read whole words
+- **Actual result:** the site gives the theme options less padding below 19rem, through `--ui-space-md` on its own wrapper.
+  On the home page it uses the row for low windows only from 40rem, because the intro has no minimum width there. In a
+  320 px window with a 24 px font, the Russian theme labels still break
+- **Expected result:** the options give up padding before a label breaks, and text keeps its words whole in a flex row
+- **Evidence:** `tests/e2e/mobile-menu.spec.ts` and `tests/e2e/page-output.spec.ts` look for broken words at three font
+  sizes
+- **Next step:** the design-system owner decides whether the components handle this themselves. Until then, run these
+  specs after every `@drimworks/ui` update
+- **Decision needed:** let the ordinary `SegmentedControl` shrink its padding, and break words only where a single word is
+  wider than its container
+
 ### A hover colour that differs from the current page
 
 - **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`

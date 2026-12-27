@@ -66,6 +66,14 @@
     );
   }
 
+  /* A large browser font leaves the phone menu little room for the theme control, and its labels would break inside words.
+     The limit is in rem, so it follows that font size. */
+  .theme-control {
+    @media (width < 19rem) {
+      --ui-space-md: var(--ui-space-2xs);
+    }
+  }
+
   .home-profile {
     --ui-font-size-4xl: 4rem;
     --ui-font-size-md: var(--text-lg);
@@ -77,7 +85,9 @@
     gap: var(--ui-space-xs);
     line-height: var(--text-lg--line-height);
 
-    @media (orientation: landscape) and (max-height: 500px) {
+    /* In a narrower window the row has no room for the intro, which would break into single letters. The limit is in rem
+       because the texts in the row grow with the browser's font size. */
+    @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
       flex-direction: row;
 
       /* The library lets long words break anywhere, so the row would shrink the name and links into pieces. */
