@@ -7,6 +7,7 @@ import { supportedLocales, t } from '@/app/i18n'
 import { siteInfo } from '@/shared/site-info'
 
 import { getMenuButton } from './utils/getHeaderControls'
+import { trackNetwork } from './utils/trackNetwork'
 
 /** Gzip bytes of the scripts a first visit to the home page may download, with the inline script of the phone menu. */
 const SCRIPT_BUDGET = 7300
@@ -108,13 +109,14 @@ for (const locale of supportedLocales) {
       if (type === 'script') scripts.push(response)
       if (type === 'stylesheet') styles.push(response)
     })
+    const waitForQuietNetwork = trackNetwork(page)
 
     const html = await (await page.goto(`/${locale}/`))!.text()
-    await page.waitForLoadState('networkidle')
+    await waitForQuietNetwork()
     if (isMobile) {
       await getMenuButton(page).click()
       await expect(page.getByRole('dialog')).toBeVisible()
-      await page.waitForLoadState('networkidle')
+      await waitForQuietNetwork()
     }
 
     const downloads = await Promise.all(
