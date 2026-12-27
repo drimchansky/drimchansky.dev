@@ -75,15 +75,23 @@
   }
 
   .home-profile {
-    --ui-font-size-4xl: 4rem;
+    /* The width of the name's widest word, in em of the heading. Where a larger browser font makes that word wider than
+       the column, the name gets smaller, because the word would break. */
+    --name-width: 3.56;
+    --ui-font-size-4xl: min(4rem, 100cqi / var(--name-width));
     --ui-font-size-md: var(--text-lg);
     --ui-line-height-relaxed: var(--text-lg--line-height);
-
     display: flex;
     flex-direction: column;
+
+    container-type: inline-size;
     font-size: var(--text-lg);
     gap: var(--ui-space-xs);
     line-height: var(--text-lg--line-height);
+
+    &:lang(ru) {
+      --name-width: 3.34;
+    }
 
     /* In a narrower window the row has no room for the intro, which would break into single letters. The limit is in rem
        because the texts in the row grow with the browser's font size. */

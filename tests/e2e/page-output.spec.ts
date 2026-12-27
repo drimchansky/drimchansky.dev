@@ -20,8 +20,11 @@ const REACT_MARK = /react\.(transitional\.)?element/
 const SCROLLBAR_WIDTH = 15
 const ROW_WIDTHS = [320, 767, 768, 800, 849, 850, 900, 1024, 1280]
 
-/** From a laptop at 300% zoom to a large phone in landscape. */
-const LOW_WINDOW_WIDTHS = [480, 568, 640, 740, 844, 960]
+/** Upright phones, and low windows from a laptop at 400% zoom to a large phone in landscape. */
+const HOME_SIZES = [
+  ...[320, 360, 375, 393].map(width => ({ height: 800, width })),
+  ...[320, 360, 480, 568, 640, 740, 844, 960].map(width => ({ height: 320, width }))
+]
 
 /** Chrome's "Large" and "Very large" font sizes. */
 const LARGE_FONT_SIZES = [20, 24]
@@ -208,7 +211,7 @@ for (const locale of supportedLocales) {
     }
   })
 
-  test(`home page in a low window (${locale}) › should keep words whole and not scroll sideways`, async ({
+  test(`home page in a small window (${locale}) › should keep words whole and not scroll sideways`, async ({
     isMobile,
     page
   }) => {
@@ -219,15 +222,19 @@ for (const locale of supportedLocales) {
       await page.goto(`/${locale}/`)
       await page.evaluate(() => document.fonts.ready)
 
-      for (const width of LOW_WINDOW_WIDTHS) {
-        await page.setViewportSize({ height: 320, width })
+      for (const inset of [0, SCROLLBAR_WIDTH]) {
+        await page.evaluate(value => document.body.style.setProperty('margin-inline-end', `${value}px`), inset)
 
-        const details = `${fontSize}px font, ${width}px`
-        expect(await getBrokenWords(page.getByRole('main')), details).toEqual([])
-        expect(
-          await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-          details
-        ).toBe(0)
+        for (const size of HOME_SIZES) {
+          await page.setViewportSize(size)
+
+          const details = `${fontSize}px font, ${size.width}x${size.height}, inset ${inset}px`
+          expect(await getBrokenWords(page.getByRole('main')), details).toEqual([])
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+            details
+          ).toBe(0)
+        }
       }
     }
   })
