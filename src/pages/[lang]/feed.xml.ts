@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss'
 import { getCollection } from 'astro:content'
 
-import { supportedLocales, type Locale } from '@/app/i18n'
+import { supportedLocales, t, type Locale } from '@/app/i18n'
 import { filterNotes, getNoteUrl, newestNoteFirst } from '@/components/notes'
 import { renderMarkdown } from '@/shared/functions/renderMarkdown'
 import { siteInfo } from '@/shared/site-info'
@@ -25,7 +25,7 @@ export async function GET({ params }: { params: { lang: Locale } }) {
     },
     ru: {
       description: 'Личные заметки и мысли о веб-разработке, технологиях, обучении, и на другие темы',
-      title: 'Заметки – Никита Чернов'
+      title: t('ru', 'feedTitle')
     }
   }
 
