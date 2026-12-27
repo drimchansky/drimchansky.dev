@@ -245,6 +245,13 @@ for (const locale of supportedLocales) {
     await expect(main.getByText(notice)).toBeHidden()
   })
 
+  test(`open the home page (${locale}) › should name the portrait and the feed in its language`, async ({ page }) => {
+    await page.goto(`/${locale}/`)
+
+    await expect(page.getByRole('main').getByRole('img', { name: t(locale, 'portrait') })).toBeVisible()
+    await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute('title', t(locale, 'feedTitle'))
+  })
+
   test(`print the resume (${locale}) › should leave out the site header`, async ({ page }) => {
     await page.goto(`/${locale}/resume/`)
     await expect(page.locator('#header')).toBeVisible()

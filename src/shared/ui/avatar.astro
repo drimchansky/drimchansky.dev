@@ -2,6 +2,7 @@
 import { Avatar } from '@drimworks/ui'
 import { Picture } from 'astro:assets'
 
+import { t } from '@/app/i18n'
 import avatar from '@/shared/assets/images/avatar.jpg'
 import { getPlaceholderStyles } from '@/shared/functions/getPlaceholderStyles'
 
@@ -12,7 +13,7 @@ const placeholderStyles = await getPlaceholderStyles('src/shared/assets/images/a
   <Picture
     src={avatar}
     formats={['avif', 'webp', 'jpg']}
-    alt="Nikita's photo"
+    alt={t(Astro.currentLocale, 'portrait')}
     class="text-transparent"
     style={placeholderStyles}
     width={150}

@@ -15,6 +15,7 @@ export type LocaleCollection = {
   download: string
   education: string
   familyName: string
+  feedTitle: string
   fiction: string
   fullName: string
   givenName: string
@@ -34,6 +35,7 @@ export type LocaleCollection = {
   occupation: string
   'on-site': string
   opensInNewTab: string
+  portrait: string
   present: string
   ratingLabel: string
   remote: string
