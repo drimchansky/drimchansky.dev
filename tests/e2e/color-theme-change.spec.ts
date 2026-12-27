@@ -93,6 +93,7 @@ test.describe('Color theme change', () => {
 
       currentControls = await getHeaderControls(page, isMobile)
       await expect(getOption(currentControls, 'dark')).toBeChecked()
+      await expect(getOption(currentControls, 'dark')).toBeEnabled()
     }
   })
 
