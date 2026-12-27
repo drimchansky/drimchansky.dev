@@ -34,8 +34,10 @@
 - **Need:** a visitor opens the menu as soon as the Menu button is visible, on a page that ships no React
 - **Actual result:** the site renders the closed overlay as static HTML with `open={false}` and an empty `onClose`. An
   inline script calls `showModal()` and `close()` on the dialog. It also repeats the parts of the component's behaviour
-  that visitors can notice: `aria-expanded`, focus return, and one action for a held Enter key. The Close button has no
-  public hook, so the script treats any button inside the dialog as Close
+  that visitors can notice: `aria-expanded`, focus return, and one action for a held Enter key. Safari shows the focus
+  ring on Close after a tap too, also with the package's own component. After a tap or a click, the script therefore
+  focuses the button again without the ring. The Close button has no public hook, so the script treats any button inside
+  the dialog as Close
 - **Expected result:** the contract covers static rendering, with a stable hook for the Close button, or offers a
   script-free or framework-free way to open and close the overlay
 - **Evidence:** `tests/e2e/mobile-menu.spec.ts` covers the behaviour and fails if the menu does not have exactly one
@@ -59,7 +61,11 @@
   button and the space below that button. The calculation repeats the overlay's internal layout. For the place of the
   Close button the site sets `--ui-navigation-overlay-padding` to separate values for the top, the sides and the bottom,
   which the contract does not mention. The height calculation reads the top value from a property of the site,
-  `--menu-padding-top`, because other styles may set a component token but not read it
+  `--menu-padding-top`, because other styles may set a component token but not read it. The page loses its scrollbar while
+  the menu is open. Where the scrollbar took up space, the script keeps that space free, so that the menu does not get
+  wider. Close still misses the place of Menu in two cases. On a phone, a page that scrolls sideways makes the menu as
+  wide as the page, so Close moves right. In a window with a classic scrollbar that is too short for the menu but not for
+  the page, the menu's own scrollbar moves Close left
 - **Expected result:** the overlay's content can fill the height below the Close button without a calculation, and the
   contract covers separate paddings per side
 - **Evidence:** `tests/visual/mobile-menu.spec.ts` shows the open menu in both languages, and

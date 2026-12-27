@@ -1,6 +1,8 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+
+import type { Locale } from '@/app/i18n'
 
 import { supportedLocales, t } from '@/app/i18n'
 import { en } from '@/app/i18n/locales/en'
@@ -22,6 +24,22 @@ const FONT_SIZES = [16, 20, 24]
 const openMenu = async (page: Page) => {
   await getMenuButton(page).click()
   await expect(page.getByRole('dialog')).toBeVisible()
+}
+
+/** Opens the menu and expects its Close button in the place of the Menu button. */
+const expectCloseInPlaceOfMenu = async (page: Page, locale: Locale, details: string) => {
+  const menuButton = (await getMenuButton(page).boundingBox())!
+  await openMenu(page)
+  const closeButton = (await page.getByRole('button', { name: t(locale, 'close') }).boundingBox())!
+
+  // The labels differ in length, so only the left edge may move.
+  const shift = {
+    height: closeButton.height - menuButton.height,
+    right: closeButton.x + closeButton.width - menuButton.x - menuButton.width,
+    top: closeButton.y - menuButton.y
+  }
+  const message = `${details}: ${JSON.stringify(shift)}`
+  for (const value of Object.values(shift)) expect(Math.abs(value), message).toBeLessThanOrEqual(0.5)
 }
 
 const expectMenuClosed = async (page: Page) => {
@@ -71,11 +89,12 @@ test.describe('Mobile menu', () => {
   }
 
   for (const locale of supportedLocales) {
-    test(`open the menu at any phone and font size (${locale}) › should show Close where Menu was`, async ({
+    test(`open the menu on a page that fits any phone and font size (${locale}) › should show Close where Menu was`, async ({
       page
     }) => {
       await page.goto(`/${locale}/resume/`)
-      // Text that is wider than a small phone at the largest font widens the page, and the open menu with it.
+      // On a phone, a page that scrolls sideways also widens the open menu, and Close moves right by the same distance.
+      // With the largest font, some of this page's text is too wide for the smallest phone.
       await page.getByRole('main').evaluate(main => main.replaceChildren())
 
       for (const fontSize of FONT_SIZES) {
@@ -83,18 +102,7 @@ test.describe('Mobile menu', () => {
 
         for (const size of PHONE_SIZES) {
           await page.setViewportSize(size)
-          const menuButton = (await getMenuButton(page).boundingBox())!
-          await openMenu(page)
-          const closeButton = (await page.getByRole('button', { name: t(locale, 'close') }).boundingBox())!
-
-          // The labels differ in length, so only the left edge may move.
-          const shift = {
-            height: closeButton.height - menuButton.height,
-            right: closeButton.x + closeButton.width - menuButton.x - menuButton.width,
-            top: closeButton.y - menuButton.y
-          }
-          const details = `${fontSize}px font, ${size.width}x${size.height}: ${JSON.stringify(shift)}`
-          for (const value of Object.values(shift)) expect(Math.abs(value), details).toBeLessThanOrEqual(0.5)
+          await expectCloseInPlaceOfMenu(page, locale, `${fontSize}px font, ${size.width}x${size.height}`)
 
           await page.keyboard.press('Escape')
           await expectMenuClosed(page)
@@ -102,6 +110,51 @@ test.describe('Mobile menu', () => {
       }
     })
   }
+
+  test('open the menu in a window with a classic scrollbar › should show Close where Menu was', async ({
+    playwright
+  }) => {
+    // Playwright starts Chromium without scrollbars, and a phone's scrollbar takes no space.
+    const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+
+    try {
+      const page = await browser.newPage({ isMobile: false, viewport: { height: 900, width: 767 } })
+      await page.goto(PATH)
+      const scrollbar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
+      expect(scrollbar, 'The page needs a scrollbar that takes space').toBeGreaterThan(0)
+
+      await expectCloseInPlaceOfMenu(page, 'en', `${scrollbar}px scrollbar`)
+
+      await page.keyboard.press('Escape')
+      await expectMenuClosed(page)
+      await expect(page.locator('html'), 'A short page would keep an empty strip').toHaveCSS('scrollbar-gutter', 'auto')
+    } finally {
+      await browser.close()
+    }
+  })
+
+  test('open and close the menu by key and then by tap › should show the focus ring only after a key', async ({
+    page
+  }) => {
+    await page.goto(PATH)
+    const menu = getMenuButton(page)
+    const close = page.getByRole('button', { name: en.close })
+
+    // Safari shows the ring after any tap, but Chromium only after a tap that follows a key press.
+    for (const { act, hasRing } of [
+      { act: (button: Locator) => button.press('Enter'), hasRing: true },
+      { act: (button: Locator) => button.click(), hasRing: false }
+    ]) {
+      for (const [pressed, focused] of [
+        [menu, close],
+        [close, menu]
+      ] as const) {
+        await act(pressed)
+        await expect(focused).toBeFocused()
+        expect(await focused.evaluate(button => button.matches(':focus-visible'))).toBe(hasRing)
+      }
+    }
+  })
 
   for (const key of ['Tab', 'Shift+Tab']) {
     test(`press ${key} through the open menu › should never focus the page behind it`, async ({ page }) => {

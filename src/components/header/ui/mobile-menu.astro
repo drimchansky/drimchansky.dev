@@ -20,10 +20,14 @@ const locale = getLocale(Astro.currentLocale)
     const getMenu = () => document.querySelector('#mobile-menu')
 
     const openMenu = trigger => {
+      const page = document.documentElement
+      const { clientWidth } = page
       // Safari does not focus a tapped button, and the dialog returns focus to whatever had it on opening.
       trigger.focus({ preventScroll: true })
       trigger.setAttribute('aria-expanded', 'true')
       getMenu().showModal()
+      // The page loses its scrollbar now. If that makes the menu wider than the page was, Close would miss Menu's place.
+      if (getMenu().clientWidth > clientWidth) page.style.scrollbarGutter = 'stable'
     }
 
     const closeMenu = () => {
@@ -32,12 +36,20 @@ const locale = getLocale(Astro.currentLocale)
       // Closing moves focus to the button, so screen readers need its new state first.
       document.querySelector(TRIGGER).setAttribute('aria-expanded', 'false')
       getMenu().close()
+      document.documentElement.style.scrollbarGutter = ''
     }
 
-    document.addEventListener('click', ({ target }) => {
+    document.addEventListener('click', ({ detail, target }) => {
       const trigger = target.closest(TRIGGER)
       if (trigger) openMenu(trigger)
       else if (target.closest(CLOSE)) closeMenu()
+      else return
+
+      // Safari shows the keyboard's focus ring after a tap too. A key press has no click count and keeps the ring.
+      if (detail === 0) return
+      const button = document.activeElement
+      button.blur()
+      button.focus({ focusVisible: false, preventScroll: true })
     })
     // A held Enter presses again whichever button gets the focus, so the menu would keep opening and closing.
     document.addEventListener('keydown', event => {
