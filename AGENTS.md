@@ -100,7 +100,7 @@ regenerate `public/icon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png
 `public/icon-512.png`, `public/icon-maskable-512.png`, `public/manifest.webmanifest` and `src/shared/site-icons.ts`.
 Commit all generated outputs and never edit them by hand.
 
-- The mark is the near-black (`#051116`) circle followed by the brand green (`#00d395`) EB Garamond SemiBold N,
+- The mark is the dark circle (`#1c1b19`) followed by the light (`#eeeeee`) EB Garamond SemiBold N,
   converted to an outline and expanded outward by 8 of 512 units so its thin stem stays visible at 16 px
 - The first path's fill is the tile colour: it backs the opaque Apple and maskable icons and becomes `THEME_COLOR`
   for the `theme-color` meta. Generation fails when the letter leaves the maskable safe circle (radius 40% of the

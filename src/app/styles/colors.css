@@ -1,4 +1,4 @@
-/* Brand green #00d395 is oklch(76.7% 0.165 163.27); light mode darkens it for contrast on light surfaces. */
+/* Keyboard focus uses #00d395 in dark mode and a darker green for contrast on light surfaces. */
 :root {
   --ui-color-background: light-dark(oklch(98.51% 0 0), oklch(22.21% 0.004 80));
   --ui-color-surface: light-dark(oklch(97.52% 0.003 80), oklch(31.32% 0.003 80));
