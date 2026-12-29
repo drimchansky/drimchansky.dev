@@ -214,8 +214,8 @@ importers:
         specifier: 3.7.8
         version: 3.7.8
       '@drimworks/ui':
-        specifier: 0.4.0
-        version: 0.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.4.1
+        version: 0.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -728,8 +728,8 @@ packages:
     resolution: {integrity: sha512-sqm60zRwKZj/7Ni/RwY5gQ9TmhNWh5U4tBLuonOJc+Rr1jK8LN9CrJrCL6hDmSS+565LUH8JgNy0QvjeobW5Fg==}
     engines: {node: '>=24'}
 
-  '@drimworks/ui@0.4.0':
-    resolution: {integrity: sha512-bumgBNqXLtawQ2Vr6J4qxliIBcbIcW7zkHqxawds2cn2TovzxoYAGArk8gR/n+/Q0pzh74P+I4Ew6rWRTXGJzA==}
+  '@drimworks/ui@0.4.1':
+    resolution: {integrity: sha512-+E6A4N19L8l86KYA8+EaoA0B7cW3NqwZ3IuYmzBlcAU8z1PEfO/AkYoNaT575fJYPa7Lgmq/DHbOZyabZSIbbA==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -4651,7 +4651,7 @@ snapshots:
     dependencies:
       '@resvg/resvg-js': 2.6.2
 
-  '@drimworks/ui@0.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@drimworks/ui@0.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

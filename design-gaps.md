@@ -5,7 +5,7 @@
 ### Overlay content that fills the height below the Close button
 
 - **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu
-- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.4.0
+- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.4.1
 - **Scope:** the phone menu
 - **Reason:** the component has no public way to let its content fill the rest of the screen, and its contract does not
   document the space below the Close button
@@ -29,14 +29,14 @@
 ### The phone menu next to a visible scrollbar
 
 - **Source:** `navigationOverlayScript()` in `src/shared/ui/head.astro`, used for the phone menu
-- **Component:** the script for `NavigationOverlay` from `@drimworks/ui` 0.4.0
+- **Component:** the script for `NavigationOverlay` from `@drimworks/ui` 0.4.1
 - **Scope:** the phone menu in windows narrower than 768px, on computers where scrollbars take up space
 - **Reason:** while the menu is open, the script always keeps the space of the page's scrollbar free. Where the browser
   cannot do that, it pins the page in place instead, and the page then counts as scrolled to its top
 - **Need:** the Close button takes the exact place of the Menu button, and Back returns to the place where the visitor was
-- **Actual result:** in a window that is too low for the menu, 400px or lower at the normal font size, the menu has a
-  scrollbar of its own next to the free space, so Close stands 15px left of Menu. In Safari before 18.2, Back opens the
-  page at its top after the visitor has scrolled down and followed a link in the menu
+- **Actual result:** when the menu is taller than the window, it gets a scrollbar of its own next to the free space, so
+  Close stands 15px left of Menu. In Safari before 18.2, Back opens the page at its top after the visitor has scrolled
+  down and followed a link in the menu
 - **Expected result:** the script keeps no space free where the menu has its own scrollbar, and Back returns to the same
   place in every browser
 - **Evidence:** both cases were measured in Chromium with visible scrollbars, the second one without support for
@@ -49,7 +49,7 @@
 ### Words that stay whole when space is short
 
 - **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`
-- **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.4.0
+- **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.4.1
 - **Scope:** the theme control in the phone menu, and the name, the intro and the social links on the home page
 - **Reason:** the package sets `overflow-wrap: anywhere` on all four, so a word breaks at any letter before the element takes
   more space. The contract of `SegmentedControl` asks for labels that fit in one row, but not how to keep that with a
@@ -73,7 +73,7 @@
 ### A hover colour that differs from the current page
 
 - **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`
-- **Component:** `NavigationLink` from `@drimworks/ui` 0.4.0
+- **Component:** `NavigationLink` from `@drimworks/ui` 0.4.1
 - **Scope:** the links to other pages in the site header and in the phone menu
 - **Reason:** the component fills a hovered link and the current one with the same token, `--ui-color-accent-subtle`. The
   site's fill for the current page is white or near-black, which a hovered link without an outline hardly shows: white
