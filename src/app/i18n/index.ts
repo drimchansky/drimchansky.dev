@@ -9,11 +9,13 @@ export type LocaleCollection = {
   auto: string
   backToNotes: string
   bookshelf: string
+  close: string
   currentlyReading: string
   dark: string
   download: string
   education: string
   familyName: string
+  feedTitle: string
   fiction: string
   fullName: string
   givenName: string
@@ -25,17 +27,21 @@ export type LocaleCollection = {
   lastUpdated: string
   light: string
   location: string
+  mainNavigation: string
   markdownPointer: string
   menu: string
   nonFiction: string
   notes: string
   occupation: string
   'on-site': string
+  opensInNewTab: string
+  portrait: string
   present: string
   ratingLabel: string
   remote: string
   resume: string
   siteDescription: string
+  siteMenu: string
   skillsAndLanguages: string
   skipLink: string
   skipped: string

@@ -1,0 +1,28 @@
+---
+import { Button, NavigationOverlay } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+
+import SiteLinks from './site-links.astro'
+import ThemeControl from './theme-control.astro'
+
+const locale = getLocale(Astro.currentLocale)
+---
+
+{/* The overlay comes before the button, so the button works as soon as it can be tapped. head.astro has the script. */}
+<NavigationOverlay
+  closeLabel={t(locale, 'close')}
+  id="mobile-menu"
+  label={t(locale, 'siteMenu')}
+  onClose={() => {}}
+  open={false}
+>
+  <div class="site-menu">
+    <SiteLinks orientation="vertical" />
+    <ThemeControl name="color-theme-menu" />
+  </div>
+</NavigationOverlay>
+
+<Button aria-controls="mobile-menu" aria-expanded={false} data-overlay-trigger variant="ghost">
+  {t(locale, 'menu')}
+</Button>

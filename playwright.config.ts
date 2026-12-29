@@ -12,6 +12,8 @@ dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true })
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  // The default of 0.2 lets a visible change of a light grey pass.
+  expect: { toHaveScreenshot: { threshold: 0.05 } },
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
   projects: [

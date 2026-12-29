@@ -1,0 +1,49 @@
+---
+import { Link, Navigation, NavigationLink } from '@drimworks/ui'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import { getLocale, t } from '@/app/i18n'
+import GlobeIcon from '@/shared/assets/icons/globe.svg'
+import { siteInfo } from '@/shared/site-info'
+
+interface Props {
+  orientation?: 'horizontal' | 'vertical'
+}
+
+const { orientation } = Astro.props
+
+const locale = getLocale(Astro.currentLocale)
+const toLocale = locale === 'en' ? 'ru' : 'en'
+const pathname = Astro.url.pathname.replace(`/${locale}`, '')
+const currentRoute = pathname.slice(0, -1) || '/'
+// The 404 page exists only once, so from there the link opens the home page.
+const pathInOtherLanguage = Astro.routePattern === '/404' ? '/' : pathname
+---
+
+<div class="site-navigation">
+  <Navigation label={t(locale, 'mainNavigation')} orientation={orientation}>
+    {
+      siteInfo.navigation.map(({ id, route }) => (
+        <NavigationLink current={currentRoute === route} data-prefetch="" href={getRelativeLocaleUrl(locale, route)}>
+          <span class="mx-auto" data-nosnippet>
+            {t(locale, id)}
+          </span>
+        </NavigationLink>
+      ))
+    }
+  </Navigation>
+</div>
+
+<Link
+  data-prefetch=""
+  href={getRelativeLocaleUrl(toLocale, pathInOtherLanguage)}
+  hrefLang={toLocale}
+  lang={toLocale}
+  rel="alternate"
+  tone="neutral"
+>
+  <span class="flex min-h-11 items-center gap-2 [text-decoration:inherit]">
+    <GlobeIcon class="h-4 w-4" aria-hidden="true" />
+    <span data-nosnippet>{t(locale, 'toLocale')}</span>
+  </span>
+</Link>

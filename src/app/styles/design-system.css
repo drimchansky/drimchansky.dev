@@ -1,0 +1,106 @@
+@layer components {
+  :root {
+    --ui-font-body: var(--font-sans);
+    --ui-font-heading: var(--font-heading);
+  }
+
+  .site-header {
+    --ui-width-wide: 88rem;
+
+    /* Subtract both the header and overlay borders to align Close with Menu. */
+    --menu-padding-top: calc(
+      (var(--header-height) - var(--ui-border-width) - var(--ui-control-size-ordinary)) / 2 - var(--ui-border-width)
+    );
+    --ui-navigation-overlay-padding: var(--menu-padding-top) calc(var(--ui-gutter) - var(--ui-border-width))
+      var(--ui-space-md);
+
+    background-color: var(--ui-color-surface);
+    border-block-end: var(--ui-border-width) solid light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
+  }
+
+  .site-navigation {
+    --ui-color-accent-text: var(--ui-color-border-strong);
+
+    display: contents;
+  }
+
+  .site-header-row .site-navigation {
+    --ui-color-accent-text: light-dark(var(--ui-color-border-strong), oklch(59% 0.004 80));
+  }
+
+  /* Other links need a grey hover because the current page's fill can blend into the background. */
+  .site-header nav a:not([aria-current]) {
+    --ui-color-accent-subtle: light-dark(var(--ui-color-surface-muted), var(--ui-color-background));
+  }
+
+  .site-menu nav a:not([aria-current]) {
+    --ui-color-accent-subtle: var(--ui-color-surface-muted);
+  }
+
+  .site-header-row {
+    /* The Russian labels leave no room for the usual spacing just above the phone width. */
+    --ui-navigation-gap: 0.25rem;
+    --ui-space-sm: 0.5rem;
+
+    display: grid;
+    align-items: center;
+    gap: 1rem;
+    grid-template-columns: 1fr repeat(2, max-content);
+
+    @media (width >= 850px) {
+      --ui-navigation-gap: 0.375rem;
+      --ui-space-sm: 0.75rem;
+
+      gap: 1.5rem;
+    }
+  }
+
+  .site-menu {
+    display: grid;
+    align-items: start;
+    gap: var(--ui-space-md);
+    grid-template-rows: 1fr;
+    justify-items: center;
+    min-block-size: calc(
+      100dvh - var(--menu-padding-top) - var(--ui-control-size-ordinary) - 2 *
+        (var(--ui-space-md) + var(--ui-border-width))
+    );
+  }
+
+  /* A breakpoint in rem reduces padding before larger theme labels wrap. */
+  .theme-control {
+    @media (width < 19rem) {
+      --ui-space-md: var(--ui-space-2xs);
+    }
+  }
+
+  .home-profile {
+    /* Measure the widest word in em so the name can shrink before it gets clipped. */
+    --name-width: 3.56;
+    --ui-font-size-4xl: min(4rem, 100cqi / var(--name-width));
+    --ui-font-size-md: var(--text-lg);
+    --ui-line-height-relaxed: var(--text-lg--line-height);
+
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+    font-size: var(--text-lg);
+    gap: var(--ui-space-xs);
+    line-height: var(--text-lg--line-height);
+
+    &:lang(ru) {
+      --name-width: 3.34;
+    }
+
+    & span {
+      overflow-wrap: normal;
+    }
+
+    /* Below 40rem the row squeezes the intro until words break into single letters. */
+    @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
+      flex-direction: row;
+      max-inline-size: 48rem;
+      margin-inline: auto;
+    }
+  }
+}

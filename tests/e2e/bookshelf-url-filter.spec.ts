@@ -2,6 +2,10 @@ import type { ConsoleMessage, Locator } from '@playwright/test'
 
 import { expect, test as base } from '@playwright/test'
 
+import { en } from '@/app/i18n/locales/en'
+
+import { getHeaderControls } from './utils/getHeaderControls'
+
 type Fixtures = {
   consoleErrors: string[]
   selectors: {
@@ -137,10 +141,8 @@ test.describe('Bookshelf URL filter', () => {
     await nonFictionButton.click()
     await expect(page).toHaveURL(/\?type=non-fiction$/)
 
-    if (isMobile) {
-      await page.getByTestId('open-mobile-menu-button').click()
-    }
-    await page.getByTestId('menu').getByTestId('open-resume-link').click()
+    const controls = await getHeaderControls(page, isMobile)
+    await controls.getByRole('link', { name: en.resume }).click()
     await expect(page).toHaveURL(/\/en\/resume\/?$/)
 
     await page.goBack()
