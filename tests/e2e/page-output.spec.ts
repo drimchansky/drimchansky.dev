@@ -11,7 +11,7 @@ import { getMenuButton } from './utils/getHeaderControls'
 import { setBrowserFontSize } from './utils/setBrowserFontSize'
 import { trackNetwork } from './utils/trackNetwork'
 
-/** Gzip bytes of the scripts a first visit to the home page may download, with the inline script of the phone menu. */
+/** The budget counts gzip bytes, including the inline menu script. */
 const SCRIPT_BUDGET = 7200
 
 /** React marks its elements with this name, so it stays in every minified copy. */
@@ -20,18 +20,15 @@ const REACT_MARK = /react\.(transitional\.)?element/
 const SCROLLBAR_WIDTH = 15
 const ROW_WIDTHS = [320, 767, 768, 800, 849, 850, 900, 1024, 1280]
 
-/** Upright phones, and low windows from a laptop at 400% zoom to a large phone in landscape. */
 const HOME_SIZES = [
   ...[320, 360, 375, 393].map(width => ({ height: 800, width })),
   ...[320, 360, 480, 568, 640, 740, 844, 960].map(width => ({ height: 320, width }))
 ]
 
-/** Chrome's "Large" and "Very large" font sizes. */
 const LARGE_FONT_SIZES = [20, 24]
 
 const getGzipSize = (content: Buffer | string) => gzipSync(content).length
 
-/** Reads every script that the served pages name, and the scripts those import, statically or on demand. */
 const getScripts = async (request: APIRequestContext, pages: { html: string; url: string }[]) => {
   const queue = pages.flatMap(({ html, url }) =>
     [...html.matchAll(/="([^"]+\.js)"/g)].map(([, path]) => new URL(path!, url).href)
@@ -217,7 +214,6 @@ for (const locale of supportedLocales) {
       page
     }) => {
       test.skip(isMobile, 'The sizes are set by the test')
-      // The page looks like this until the font has loaded. The system's fonts then decide how wide the name is.
       if (!hasHeadingFont) await page.route('**/fonts/EBGaramond-*', route => route.abort())
 
       for (const fontSize of [16, ...LARGE_FONT_SIZES]) {
@@ -232,11 +228,10 @@ for (const locale of supportedLocales) {
             await page.setViewportSize(size)
 
             const details = `${fontSize}px font, ${size.width}x${size.height}, inset ${inset}px`
-            // Letter widths differ between systems, so one run should report every size that fails.
             expect.soft(await getBrokenWords(page.getByRole('main')), details).toEqual([])
             expect
               .soft(
-                // The page cuts off what sticks out of the first element in <main>, so its own scroll width would hide it.
+                // Clipping can hide overflow from the document's scroll width.
                 await page.evaluate(() =>
                   [document.documentElement, document.querySelector('main > *')!].map(
                     ({ clientWidth, scrollWidth }) => scrollWidth - clientWidth

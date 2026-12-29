@@ -16,7 +16,7 @@ export const getStaticPaths = (async () =>
 <BaseLayout title={t(Astro.currentLocale, 'fullName')}>
   <Header slot="header" />
 
-  {/* Until the heading font has loaded, Firefox shows a wider one, which could make the page scroll sideways. */}
+  {/* Clip the wider fallback while Firefox loads the heading font or when Georgia is unavailable. */}
   <div class="flex min-h-[calc(100dvh-var(--header-height))] flex-col justify-center overflow-x-clip">
     <Container width="readable">
       <div class="home-profile" itemtype="https://schema.org/Person" itemscope>

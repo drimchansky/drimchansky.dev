@@ -125,7 +125,7 @@ base('follow a link with a stored theme › should not fade the header from anot
   await page.emulateMedia({ colorScheme: 'light' })
   await seedTheme(page, 'dark')
   await page.goto('/en/notes/')
-  // Attached after the load on purpose: a full page load instead of a swap would lose it and fail the test.
+  // A full reload must lose the listener so the test detects a missed swap.
   await page.evaluate(() => {
     const fades: string[] = []
     Object.assign(window, { __fades: fades })

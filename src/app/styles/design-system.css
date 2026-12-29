@@ -5,11 +5,9 @@
   }
 
   .site-header {
-    /* The header row stays 1408px wide at most, one gutter on each side inside the page's 1440px. */
     --ui-width-wide: 88rem;
 
-    /* Puts the phone menu's Close button exactly where the Menu button is. The header centres that button above its
-       bottom border, and the menu has a border of its own around the padding. */
+    /* Subtract both the header and overlay borders to align Close with Menu. */
     --menu-padding-top: calc(
       (var(--header-height) - var(--ui-border-width) - var(--ui-control-size-ordinary)) / 2 - var(--ui-border-width)
     );
@@ -20,8 +18,7 @@
     border-block-end: var(--ui-border-width) solid light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
   }
 
-  /* The library fills a hovered link and the current one with the same token, and that fill is hard to see around here.
-     The links to other pages therefore get a grey hover. */
+  /* Other links need a grey hover because the current page's fill can blend into the background. */
   .site-header nav a:not([aria-current]) {
     --ui-color-accent-subtle: light-dark(var(--ui-color-surface-muted), var(--ui-color-background));
   }
@@ -48,7 +45,6 @@
     }
   }
 
-  /* Fills the overlay below its Close button, so the language and theme stay within reach of a thumb. */
   .site-menu {
     display: grid;
     align-items: start;
@@ -61,8 +57,7 @@
     );
   }
 
-  /* A large browser font leaves the phone menu little room for the theme control, and its labels would break inside words.
-     The limit is in rem, so it follows that font size. */
+  /* A breakpoint in rem reduces padding before larger theme labels wrap. */
   .theme-control {
     @media (width < 19rem) {
       --ui-space-md: var(--ui-space-2xs);
@@ -70,9 +65,7 @@
   }
 
   .home-profile {
-    /* The width of the name's widest word, in em of the heading. Where a larger browser font makes that word wider than
-       the column, the name gets smaller. The word does not break, so it would stick out and the page would scroll
-       sideways. */
+    /* Measure the widest word in em so the name can shrink before it gets clipped. */
     --name-width: 3.56;
     --ui-font-size-4xl: min(4rem, 100cqi / var(--name-width));
     --ui-font-size-md: var(--text-lg);
@@ -89,14 +82,11 @@
       --name-width: 3.34;
     }
 
-    /* The library lets words break anywhere. The name and the links must stay whole, also where a system draws letters a
-       little wider than measured. */
     & span {
       overflow-wrap: normal;
     }
 
-    /* In a narrower window the row has no room for the intro, which would break into single letters. The limit is in rem
-       because the texts in the row grow with the browser's font size. */
+    /* Below 40rem the row squeezes the intro until words break into single letters. */
     @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
       flex-direction: row;
     }

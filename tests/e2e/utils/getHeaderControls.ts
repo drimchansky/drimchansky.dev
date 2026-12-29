@@ -5,7 +5,6 @@ import { ru } from '@/app/i18n/locales/ru'
 
 export const getMenuButton = (page: Page) => page.getByRole('button', { name: new RegExp(`^(${en.menu}|${ru.menu})$`) })
 
-/** Returns the part of the header a visitor can use: the desktop row, or the phone menu after opening it. */
 export const getHeaderControls = async (page: Page, isMobile: boolean) => {
   if (!isMobile) return page.locator('#header')
 

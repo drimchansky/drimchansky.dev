@@ -20,7 +20,6 @@ const PHONE_SIZES = [
   { height: 900, width: 767 }
 ]
 
-/** Chrome's normal, "Large" and "Very large" font sizes. */
 const FONT_SIZES = [16, 20, 24]
 
 const openMenu = async (page: Page) => {
@@ -28,7 +27,6 @@ const openMenu = async (page: Page) => {
   await expect(page.getByRole('dialog')).toBeVisible()
 }
 
-/** Opens the menu and expects its Close button in the place of the Menu button. */
 const expectCloseInPlaceOfMenu = async (page: Page, locale: Locale, details: string) => {
   const menuButton = (await getMenuButton(page).boundingBox())!
   await openMenu(page)
@@ -94,8 +92,7 @@ test.describe('Mobile menu', () => {
       page
     }) => {
       await page.goto(`/${locale}/resume/`)
-      // On a phone, a page that scrolls sideways also widens the open menu, and Close moves right by the same distance.
-      // With the largest font, some of this page's text is too wide for the smallest phone.
+      // Remove wide text because horizontal overflow also widens the menu on phones.
       await page.getByRole('main').evaluate(main => main.replaceChildren())
 
       for (const fontSize of FONT_SIZES) {
@@ -271,7 +268,6 @@ test.describe('Mobile menu', () => {
     await getMenuButton(page).focus()
 
     for (const isOpen of [true, false]) {
-      // Playwright repeats a key that is already down, like a keyboard does.
       for (let i = 0; i < 4; i += 1) {
         await page.keyboard.down('Enter')
         await expect(page.locator('dialog')).toHaveJSProperty('open', isOpen)
@@ -281,7 +277,7 @@ test.describe('Mobile menu', () => {
   })
 
   test('follow links from the menu › should release the page before each swap and stay usable', async ({ page }) => {
-    // The swap replaces the whole document, so only the moment before it can show that the old page was released.
+    // Check the scroll lock before the swap replaces the old page.
     await page.addInitScript(() => {
       const releases: unknown[] = []
       Object.assign(window, { __releases: releases })

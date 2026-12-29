@@ -7,7 +7,6 @@ import { getHeaderControls } from './utils/getHeaderControls'
 
 for (const path of ['/missing/', '/en/missing/', '/ru/missing/']) {
   test(`click on language switcher at ${path} › should open the home page in Russian`, async ({ isMobile, page }) => {
-    // The site has one 404 page for every missing address, and it is in English.
     await page.goto(path)
     await expect(page.getByRole('heading', { name: en['404'] })).toBeVisible()
 

@@ -1,7 +1,4 @@
-/*
- * The site's palette, set on the design system's colour tokens. Tokens that are not listed keep the library's value.
- * Brand green #00d395 is oklch(76.7% 0.165 163.27); light mode darkens it for contrast on light surfaces.
- */
+/* Brand green #00d395 is oklch(76.7% 0.165 163.27); light mode darkens it for contrast on light surfaces. */
 :root {
   --ui-color-background: light-dark(oklch(98.51% 0 0), oklch(22.21% 0.004 80));
   --ui-color-surface: light-dark(oklch(97.52% 0.003 80), oklch(31.32% 0.003 80));
@@ -14,11 +11,9 @@
   --ui-color-on-accent: light-dark(oklch(100% 0 0), oklch(95% 0 0));
   --ui-color-focus: light-dark(oklch(50% 0.14 163.27), oklch(76.7% 0.165 163.27));
 
-  /* The outline and the fill of selected items stay neutral. Green marks only the keyboard focus. */
   --ui-color-accent-text: var(--ui-color-text-muted);
   --ui-color-accent-subtle: light-dark(oklch(100% 0 0), var(--ui-color-background));
 
-  /* Older names for the pages that do not use the design system yet. New styles use --ui-color-* directly. */
   --c-outline: var(--ui-color-focus);
   --c-surface: var(--ui-color-background);
   --c-highlight: oklch(98.75% 0.0654 107.54);

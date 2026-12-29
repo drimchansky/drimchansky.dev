@@ -83,7 +83,6 @@ test.describe('Theme bootstrap', () => {
     await page.goto('/en/')
     await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark')
 
-    // false means <body> was still unparsed at the first theme change, i.e. the script ran in <head>.
     const record = await page.evaluate(
       () => (window as unknown as { __themeBootstrap: BootstrapRecord }).__themeBootstrap
     )

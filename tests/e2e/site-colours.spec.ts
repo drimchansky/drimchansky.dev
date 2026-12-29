@@ -5,7 +5,6 @@ import { en } from '@/app/i18n/locales/en'
 import { getHeaderControls } from './utils/getHeaderControls'
 import { seedTheme } from './utils/seedTheme'
 
-/** The site's own colours. The design system's default ones differ in every value. */
 const PALETTE = {
   dark: {
     background: 'oklch(0.2221 0.004 80)',

@@ -1,6 +1,5 @@
 import type { Locator } from '@playwright/test'
 
-/** Returns the visible words of an element that start on one line and end on another. */
 export const getBrokenWords = (locator: Locator) =>
   locator.evaluate(element => {
     const broken: string[] = []
