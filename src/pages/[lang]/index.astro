@@ -27,7 +27,9 @@ export const getStaticPaths = (async () =>
           <span itemprop="familyName">{t(Astro.currentLocale, 'familyName')}</span>
         </Heading>
 
-        <Text>{t(Astro.currentLocale, 'intro')}</Text>
+        <p class="max-w-150 text-balance">
+          <Text element="span">{t(Astro.currentLocale, 'intro')}</Text>
+        </p>
 
         <Inline data-nosnippet>
           {

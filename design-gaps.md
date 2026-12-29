@@ -81,7 +81,9 @@
 - **Need:** a visitor sees which link is under the pointer, in the header and in the phone menu, in both themes
 - **Actual result:** the site sets that public token on every navigation link that is not the current page. The library
   renders these links, so this departs from its rule to set tokens on the site's own elements only. The selector uses
-  nothing but the documented native link and its `aria-current`
+  nothing but the documented native link and its `aria-current`. The current link keeps a quiet grey border. The site
+  sets `--ui-color-accent-text` around the navigation alone so the active theme keeps its stronger border. In the dark
+  header the border needs a slightly lighter grey than `--ui-color-border-strong` to reach 3:1 against the header
 - **Expected result:** a hovered link has its own public colour token
 - **Evidence:** `tests/e2e/site-colours.spec.ts` checks the hover fill and the fill of the current page in both themes, in
   the header and in the phone menu

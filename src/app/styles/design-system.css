@@ -18,6 +18,16 @@
     border-block-end: var(--ui-border-width) solid light-dark(oklch(95% 0.004 80), oklch(61.67% 0 0));
   }
 
+  .site-navigation {
+    --ui-color-accent-text: var(--ui-color-border-strong);
+
+    display: contents;
+  }
+
+  .site-header-row .site-navigation {
+    --ui-color-accent-text: light-dark(var(--ui-color-border-strong), oklch(59% 0.004 80));
+  }
+
   /* Other links need a grey hover because the current page's fill can blend into the background. */
   .site-header nav a:not([aria-current]) {
     --ui-color-accent-subtle: light-dark(var(--ui-color-surface-muted), var(--ui-color-background));
@@ -89,6 +99,8 @@
     /* Below 40rem the row squeezes the intro until words break into single letters. */
     @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
       flex-direction: row;
+      max-inline-size: 48rem;
+      margin-inline: auto;
     }
   }
 }

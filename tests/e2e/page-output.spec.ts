@@ -208,6 +208,13 @@ for (const locale of supportedLocales) {
     }
   })
 
+  test(`home page intro (${locale}) › should balance lines within 37.5rem`, async ({ page }) => {
+    await page.goto(`/${locale}/`)
+    const intro = page.getByRole('main').getByRole('paragraph').filter({ hasText: t(locale, 'intro') })
+    await expect(intro).toHaveCSS('max-width', '600px')
+    await expect(intro).toHaveCSS('text-wrap', 'balance')
+  })
+
   for (const hasHeadingFont of [true, false]) {
     test(`home page in a small window ${hasHeadingFont ? 'with' : 'without'} its heading font (${locale}) › should keep words whole and not scroll sideways`, async ({
       isMobile,
