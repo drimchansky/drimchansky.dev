@@ -211,36 +211,45 @@ for (const locale of supportedLocales) {
     }
   })
 
-  test(`home page in a small window (${locale}) › should keep words whole and not scroll sideways`, async ({
-    isMobile,
-    page
-  }) => {
-    test.skip(isMobile, 'The sizes are set by the test')
+  for (const hasHeadingFont of [true, false]) {
+    test(`home page in a small window ${hasHeadingFont ? 'with' : 'without'} its heading font (${locale}) › should keep words whole and not scroll sideways`, async ({
+      isMobile,
+      page
+    }) => {
+      test.skip(isMobile, 'The sizes are set by the test')
+      // The page looks like this until the font has loaded. The system's fonts then decide how wide the name is.
+      if (!hasHeadingFont) await page.route('**/fonts/EBGaramond-*', route => route.abort())
 
-    for (const fontSize of [16, ...LARGE_FONT_SIZES]) {
-      await setBrowserFontSize(page, fontSize)
-      await page.goto(`/${locale}/`)
-      await page.evaluate(() => document.fonts.ready)
+      for (const fontSize of [16, ...LARGE_FONT_SIZES]) {
+        await setBrowserFontSize(page, fontSize)
+        await page.goto(`/${locale}/`)
+        await page.evaluate(() => document.fonts.ready)
 
-      for (const inset of [0, SCROLLBAR_WIDTH]) {
-        await page.evaluate(value => document.body.style.setProperty('margin-inline-end', `${value}px`), inset)
+        for (const inset of [0, SCROLLBAR_WIDTH]) {
+          await page.evaluate(value => document.body.style.setProperty('margin-inline-end', `${value}px`), inset)
 
-        for (const size of HOME_SIZES) {
-          await page.setViewportSize(size)
+          for (const size of HOME_SIZES) {
+            await page.setViewportSize(size)
 
-          const details = `${fontSize}px font, ${size.width}x${size.height}, inset ${inset}px`
-          // Letter widths differ between systems, so one run should report every size that fails.
-          expect.soft(await getBrokenWords(page.getByRole('main')), details).toEqual([])
-          expect
-            .soft(
-              await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-              details
-            )
-            .toBe(0)
+            const details = `${fontSize}px font, ${size.width}x${size.height}, inset ${inset}px`
+            // Letter widths differ between systems, so one run should report every size that fails.
+            expect.soft(await getBrokenWords(page.getByRole('main')), details).toEqual([])
+            expect
+              .soft(
+                // The page cuts off what sticks out of the first element in <main>, so its own scroll width would hide it.
+                await page.evaluate(() =>
+                  [document.documentElement, document.querySelector('main > *')!].map(
+                    ({ clientWidth, scrollWidth }) => scrollWidth - clientWidth
+                  )
+                ),
+                details
+              )
+              .toEqual([0, 0])
+          }
         }
       }
-    }
-  })
+    })
+  }
 
   test(`open the home page (${locale}) › should tell screen readers that social links open a new tab`, async ({
     page
