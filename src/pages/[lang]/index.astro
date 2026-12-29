@@ -20,7 +20,7 @@ export const getStaticPaths = (async () =>
   <div class="flex min-h-[calc(100dvh-var(--header-height))] flex-col justify-center overflow-x-clip">
     <Container width="readable">
       <div class="home-profile" itemtype="https://schema.org/Person" itemscope>
-        <Avatar />
+        <Avatar aria-describedby="new-tab-notice" />
 
         <Heading level={1} size="display">
           <span itemprop="givenName">{t(Astro.currentLocale, 'givenName')}</span>{' '}

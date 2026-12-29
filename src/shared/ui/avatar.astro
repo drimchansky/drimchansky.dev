@@ -6,10 +6,20 @@ import { t } from '@/app/i18n'
 import avatar from '@/shared/assets/images/avatar.jpg'
 import { getPlaceholderStyles } from '@/shared/functions/getPlaceholderStyles'
 
+interface Props {
+  'aria-describedby'?: string
+}
+
 const placeholderStyles = await getPlaceholderStyles('src/shared/assets/images/avatar.jpg')
 ---
 
-<Avatar href={avatar.src} itemProp="image" rel="noopener noreferrer" target="_blank">
+<Avatar
+  aria-describedby={Astro.props['aria-describedby']}
+  href={avatar.src}
+  itemProp="image"
+  rel="noopener noreferrer"
+  target="_blank"
+>
   <Picture
     src={avatar}
     formats={['avif', 'webp', 'jpg']}

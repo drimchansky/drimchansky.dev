@@ -251,14 +251,15 @@ for (const locale of supportedLocales) {
     })
   }
 
-  test(`open the home page (${locale}) › should tell screen readers that social links open a new tab`, async ({
-    page
-  }) => {
+  test(`open the home page (${locale}) › should tell screen readers which links open a new tab`, async ({ page }) => {
     await page.goto(`/${locale}/`)
 
     const main = page.getByRole('main')
     const notice = t(locale, 'opensInNewTab')
-    for (const { name } of siteInfo.socialLinks.filter(({ showOnHomePage }) => showOnHomePage)) {
+    const socialLinks = siteInfo.socialLinks.filter(({ showOnHomePage }) => showOnHomePage)
+    const names = [t(locale, 'portrait'), ...socialLinks.map(({ name }) => name)]
+    await expect(main.locator('a[target="_blank"]')).toHaveCount(names.length)
+    for (const name of names) {
       await expect(main.getByRole('link', { exact: true, name })).toHaveAccessibleDescription(notice)
     }
     await expect(main.getByText(notice)).toBeHidden()
