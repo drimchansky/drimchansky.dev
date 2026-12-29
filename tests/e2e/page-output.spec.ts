@@ -12,7 +12,7 @@ import { setBrowserFontSize } from './utils/setBrowserFontSize'
 import { trackNetwork } from './utils/trackNetwork'
 
 /** Gzip bytes of the scripts a first visit to the home page may download, with the inline script of the phone menu. */
-const SCRIPT_BUDGET = 7300
+const SCRIPT_BUDGET = 7200
 
 /** React marks its elements with this name, so it stays in every minified copy. */
 const REACT_MARK = /react\.(transitional\.)?element/
@@ -73,7 +73,7 @@ const getHeaderRow = (page: Page) =>
 
       return new Set([...range.getClientRects()].map(({ bottom }) => Math.round(bottom))).size
     }
-    const labels = [...header.querySelectorAll('a [data-nosnippet], [data-menu-trigger], label > span')].filter(
+    const labels = [...header.querySelectorAll('a [data-nosnippet], [data-overlay-trigger], label > span')].filter(
       isVisible
     )
 
@@ -131,7 +131,7 @@ for (const locale of supportedLocales) {
       scripts.map(async response => ({ gzip: getGzipSize(await response.body()), url: response.url() }))
     )
     const inline = await getInlineScripts(page, html)
-    const menuScripts = inline.filter(content => content.includes('data-menu-trigger'))
+    const menuScripts = inline.filter(content => content.includes('data-overlay-trigger'))
     expect(menuScripts).toHaveLength(1)
     const menuSize = getGzipSize(menuScripts[0]!)
     const total = downloads.reduce((sum, { gzip }) => sum + gzip, menuSize)

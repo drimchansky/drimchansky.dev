@@ -81,9 +81,8 @@ test.describe('Mobile menu', () => {
       const menu = page.getByRole('dialog', { name: t(locale, 'siteMenu') })
       await expect(menu).toBeVisible()
       await expect(menu.getByRole('button', { name: t(locale, 'close') })).toBeFocused()
-      await expect(menu.locator('button'), 'The site closes the menu from any button in it').toHaveCount(1)
-      await expect(page.locator('[data-menu-trigger]')).toHaveAttribute('aria-expanded', 'true')
-      await expect(page.locator('[data-menu-trigger]')).toHaveAttribute(
+      await expect(page.locator('[data-overlay-trigger]')).toHaveAttribute('aria-expanded', 'true')
+      await expect(page.locator('[data-overlay-trigger]')).toHaveAttribute(
         'aria-controls',
         (await menu.getAttribute('id'))!
       )

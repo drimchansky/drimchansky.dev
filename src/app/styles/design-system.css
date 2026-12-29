@@ -4,11 +4,6 @@
     --ui-font-heading: var(--font-heading);
   }
 
-  /* An open dialog blocks the page behind it, but not its scrolling. */
-  :root:has(#mobile-menu[open]) {
-    overflow: hidden;
-  }
-
   .site-header {
     /* The header row stays 1408px wide at most, one gutter on each side inside the page's 1440px. */
     --ui-width-wide: 88rem;
@@ -76,7 +71,8 @@
 
   .home-profile {
     /* The width of the name's widest word, in em of the heading. Where a larger browser font makes that word wider than
-       the column, the name gets smaller, because the word would break. */
+       the column, the name gets smaller. The word does not break, so it would stick out and the page would scroll
+       sideways. */
     --name-width: 3.56;
     --ui-font-size-4xl: min(4rem, 100cqi / var(--name-width));
     --ui-font-size-md: var(--text-lg);

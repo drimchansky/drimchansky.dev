@@ -51,9 +51,11 @@ changing a migrated surface, and record a missing capability or an exception in 
 - **Static by default:** render library components in `.astro` files without a `client:` directive, so they ship no
   JavaScript. `tests/e2e/page-output.spec.ts` limits the scripts of a first visit to the home page and keeps React off
   every page. The build still writes React's client file to `_astro/`, but no page loads it
-- **Phone menu:** `src/components/header/ui/mobile-menu.astro` renders the library's closed dialog, and the inline
-  script in it opens and closes that dialog. Keep the script inline and before the Menu button, so a tap works while
-  the page is still loading. Any `<button>` inside the menu closes it, so a new one needs a change there
+- **Scripts:** `src/shared/ui/head.astro` puts the library's own scripts for the phone menu and the theme into the
+  `<head>` of every page. Keep them inline and add no second script for the same work
+- **Phone menu:** `src/components/header/ui/mobile-menu.astro` renders the library's closed dialog and the Menu button,
+  marked with `data-overlay-trigger`. Keep the dialog before the button, so a tap works while the page is still loading.
+  The menu closes when CSS hides the button, and focus moves to the row marked with `data-desktop-navigation`
 - **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
   library and utilities such as `print:hidden`, so put host rules in `@layer components` in `design-system.css`
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
@@ -64,11 +66,11 @@ changing a migrated surface, and record a missing capability or an exception in 
 
 ### Theme
 
-- The inline script in `src/shared/ui/head.astro` is the only owner: it sets `data-ui-theme` on `<html>` before the
-  body is parsed, stores the choice under `color-theme` (`light`, `auto` or `dark`), and follows Astro navigation and
-  other tabs. Auto removes the attribute
+- The library's theme script is the only owner: it sets `data-ui-theme` on `<html>` before the body is parsed, stores the
+  choice under `color-theme` (`light`, `auto` or `dark`), and follows Astro navigation and other tabs. Auto removes the
+  attribute
 - A theme control is a fieldset of static radios with `data-theme-control`, rendered `disabled` because it does nothing
-  without scripts. The head script enables it and checks the stored option while the page is still being parsed. Give
+  without scripts. The script enables it and checks the stored option while the page is still being parsed. Give
   each control on a page its own radio name, because the browser keeps only one checked option per name
 - Print always uses the light colours
 

@@ -2,56 +2,10 @@
 
 ## Open gaps
 
-### Theme choice that works before any script loads
-
-- **Source:** `src/components/header/ui/theme-control.astro`, used in the header row and in the phone menu
-- **Component:** `SegmentedControl` from `@drimworks/ui` 0.3.0
-- **Scope:** the two theme controls of the site header
-- **Reason:** the package documents this component only as a hydrated island, because it receives `onChange`. Hydrating
-  it costs about 69 KB of compressed React code on every page, and a choice made before hydration looks selected
-  without being applied
-- **Need:** a visitor changes the theme as soon as the header is visible, on a page that ships no React
-- **Actual result:** the site renders the control as static HTML with `disabled`, `value="auto"` and an empty
-  `onChange`. The script in `src/shared/ui/head.astro` enables each `[data-theme-control]` fieldset while the page is
-  parsed, checks the matching radio in it and listens for `change`. Without scripts the control stays disabled
-- **Expected result:** the contract covers static rendering, with a stable radio `name`, `value` and checked style, or
-  offers a script-free theme control
-- **Evidence:** `tests/e2e/color-theme-change.spec.ts` covers a choice made before the scripts load, reload, navigation,
-  a second tab and blocked storage; `tests/e2e/theme-bootstrap.spec.ts` covers a page that arrives slowly;
-  `tests/e2e/header-semantics.spec.ts` covers the page without scripts; `tests/e2e/page-output.spec.ts` keeps React off
-  every page
-- **Next step:** the design-system owner decides whether static rendering becomes part of the contract. Until then, check
-  both controls after every `@drimworks/ui` update
-- **Decision needed:** support static rendering of `SegmentedControl`, or provide another script-free theme control
-
-### Phone menu that works without React in the browser
-
-- **Source:** `src/components/header/ui/mobile-menu.astro`
-- **Component:** `NavigationOverlay` and `Button` from `@drimworks/ui` 0.3.0
-- **Scope:** the phone menu and its Menu button
-- **Reason:** the package opens and closes this overlay only through React, which costs a phone about 72 KB of
-  compressed code for one menu, and a tap made before that code arrives does nothing
-- **Need:** a visitor opens the menu as soon as the Menu button is visible, on a page that ships no React
-- **Actual result:** the site renders the closed overlay as static HTML with `open={false}` and an empty `onClose`. An
-  inline script calls `showModal()` and `close()` on the dialog. It also repeats the parts of the component's behaviour
-  that visitors can notice: `aria-expanded`, focus return, and one action for a held Enter key. Safari shows the focus
-  ring on Close after a tap too, also with the package's own component. After a tap or a click, the script therefore
-  focuses the button again without the ring. The Close button has no public hook, so the script treats any button inside
-  the dialog as Close
-- **Expected result:** the contract covers static rendering, with a stable hook for the Close button, or offers a
-  script-free or framework-free way to open and close the overlay
-- **Evidence:** `tests/e2e/mobile-menu.spec.ts` covers the behaviour and fails if the menu does not have exactly one
-  button; `tests/e2e/mobile-menu-loading.spec.ts` covers a tap while the page is still loading;
-  `tests/e2e/page-output.spec.ts` keeps React off every page
-- **Next step:** the design-system owner decides whether the overlay supports static rendering. Until then, run these
-  specs and compare the open menu after every `@drimworks/ui` update
-- **Decision needed:** support `NavigationOverlay` without React in the browser, or document that hosts must provide
-  their own menu
-
 ### Overlay content that fills the height below the Close button
 
 - **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu
-- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.3.0
+- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.4.0
 - **Scope:** the phone menu
 - **Reason:** the component has no public way to let its content fill the rest of the screen, and its contract does not
   document the space below the Close button
@@ -61,11 +15,8 @@
   button and the space below that button. The calculation repeats the overlay's internal layout. For the place of the
   Close button the site sets `--ui-navigation-overlay-padding` to separate values for the top, the sides and the bottom,
   which the contract does not mention. The height calculation reads the top value from a property of the site,
-  `--menu-padding-top`, because other styles may set a component token but not read it. The page loses its scrollbar while
-  the menu is open. Where the scrollbar took up space, the script keeps that space free, so that the menu does not get
-  wider. Close still misses the place of Menu in two cases. On a phone, a page that scrolls sideways makes the menu as
-  wide as the page, so Close moves right. In a window with a classic scrollbar that is too short for the menu but not for
-  the page, the menu's own scrollbar moves Close left
+  `--menu-padding-top`, because other styles may set a component token but not read it. On a phone, a page that
+  scrolls sideways makes the menu as wide as the page, so Close stands further right than Menu
 - **Expected result:** the overlay's content can fill the height below the Close button without a calculation, and the
   contract covers separate paddings per side
 - **Evidence:** `tests/visual/mobile-menu.spec.ts` shows the open menu in both languages, and
@@ -75,12 +26,32 @@
 - **Decision needed:** offer a content area that fills the overlay, or document the space its header takes. Also document
   whether the padding may differ per side
 
+### The phone menu next to a visible scrollbar
+
+- **Source:** `navigationOverlayScript()` in `src/shared/ui/head.astro`, used for the phone menu
+- **Component:** the script for `NavigationOverlay` from `@drimworks/ui` 0.4.0
+- **Scope:** the phone menu in windows narrower than 768px, on computers where scrollbars take up space
+- **Reason:** while the menu is open, the script always keeps the space of the page's scrollbar free. Where the browser
+  cannot do that, it pins the page in place instead, and the page then counts as scrolled to its top
+- **Need:** the Close button takes the exact place of the Menu button, and Back returns to the place where the visitor was
+- **Actual result:** in a window that is too low for the menu, 400px or lower at the normal font size, the menu has a
+  scrollbar of its own next to the free space, so Close stands 15px left of Menu. In Safari before 18.2, Back opens the
+  page at its top after the visitor has scrolled down and followed a link in the menu
+- **Expected result:** the script keeps no space free where the menu has its own scrollbar, and Back returns to the same
+  place in every browser
+- **Evidence:** both cases were measured in Chromium with visible scrollbars, the second one without support for
+  `scrollbar-gutter`. The README of the package describes the second one. `tests/e2e/mobile-menu.spec.ts` covers a window
+  that is high enough for the menu
+- **Next step:** the design-system owner decides on the first case. Until then, measure both after every `@drimworks/ui`
+  update
+- **Decision needed:** compare the width of the open menu with the page before the script keeps the space free
+
 ### Words that stay whole when space is short
 
 - **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`
-- **Component:** `SegmentedControl`, `Text` and `Heading` from `@drimworks/ui` 0.3.0
-- **Scope:** the theme control in the phone menu, and the name and the intro on the home page
-- **Reason:** the package sets `overflow-wrap: anywhere` on all three, so a word breaks at any letter before the element takes
+- **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.4.0
+- **Scope:** the theme control in the phone menu, and the name, the intro and the social links on the home page
+- **Reason:** the package sets `overflow-wrap: anywhere` on all four, so a word breaks at any letter before the element takes
   more space. The contract of `SegmentedControl` asks for labels that fit in one row, but not how to keep that with a
   larger browser font
 - **Need:** visitors with a large browser font or a zoomed page read whole words
@@ -102,7 +73,7 @@
 ### A hover colour that differs from the current page
 
 - **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`
-- **Component:** `NavigationLink` from `@drimworks/ui` 0.3.0
+- **Component:** `NavigationLink` from `@drimworks/ui` 0.4.0
 - **Scope:** the links to other pages in the site header and in the phone menu
 - **Reason:** the component fills a hovered link and the current one with the same token, `--ui-color-accent-subtle`. The
   site's fill for the current page is white or near-black, which a hovered link without an outline hardly shows: white
