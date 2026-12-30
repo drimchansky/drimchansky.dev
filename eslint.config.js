@@ -10,9 +10,9 @@ const compat = new FlatCompat({
 
 const message = 'The site uses the design system. Import the component from @drimworks/ui.'
 
-const sharedUiImports = { message, regex: '(^|/)shared/ui/(?!(avatar|head)\\.astro$)' }
+const sharedUiImports = { message, regex: '(^|/)shared/ui(?!/(avatar|head)\\.astro$)(/|$)' }
 
-const siblingUiImports = { message, regex: '^(\\.|\\.\\./ui)/(?!(avatar|head)\\.astro$)' }
+const siblingUiImports = { message, regex: '^(\\.|\\.\\./ui)(?!/(avatar|head)\\.astro$)(/|$)' }
 
 export default [
   {
