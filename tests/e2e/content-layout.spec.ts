@@ -46,6 +46,13 @@ for (const locale of supportedLocales) {
     })
   }
 
+  test(`tap near the edge of a note title (${locale}) › should open the note`, async ({ page }) => {
+    await page.goto(`/${locale}/notes/`)
+    const row = page.getByRole('main').getByRole('listitem').first()
+    await row.click({ position: { x: 8, y: 2 } })
+    await expect(page.getByRole('article')).toBeVisible()
+  })
+
   test(`browse notes by keyboard (${locale}) › should reach a named list and skip to the article after navigation`, async ({
     page
   }) => {

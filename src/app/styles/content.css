@@ -30,7 +30,14 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--ui-space-md);
+  }
+
+  /* A block inside the inline link hides its focus outline in Chromium. */
+  .note-title {
+    display: inline-block;
     padding-block: 0.375rem;
+    text-decoration: inherit;
+    vertical-align: top;
   }
 
   .note-updated {
