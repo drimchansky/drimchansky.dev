@@ -1,21 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content'
-import type { HTMLAttributes } from 'astro/types'
 
+import { Heading, Link, Text } from '@drimworks/ui'
 import { Icon } from 'astro-icon/components'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { getLocale, t } from '@/app/i18n'
-import TypographyH1 from '@/shared/ui/typography/typography-h1.astro'
-import TypographySpan from '@/shared/ui/typography/typography-span.astro'
 
 import AlertNoteUntranslated from './alert-note-untranslated.astro'
 
-interface Props extends HTMLAttributes<'header'> {
+interface Props {
   note: CollectionEntry<'notes'>
 }
 
-const { class: className, note, ...props } = Astro.props
+const { note } = Astro.props
 
 const locale = getLocale(Astro.currentLocale)
 const dateFormatter = new Intl.DateTimeFormat(locale, {
@@ -26,25 +24,24 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
 })
 ---
 
-<header class:list={['flex flex-col items-start gap-1', className]} {...props}>
-  <a class="text-fg focus-ring flex items-center gap-0.75 no-underline" href={getRelativeLocaleUrl(locale, '/notes')}>
-    <Icon name="arrow-left" aria-hidden="true" />
-    <TypographySpan>{t(Astro.currentLocale, 'backToNotes')}</TypographySpan>
-  </a>
+<header class="flex flex-col items-start gap-1">
+  <Link href={getRelativeLocaleUrl(locale, '/notes')} tone="neutral">
+    <Icon name="arrow-left" class="mr-0.75 inline align-middle" aria-hidden="true" />{t(locale, 'backToNotes')}
+  </Link>
 
-  <TypographyH1>{note.data.title}</TypographyH1>
-  <TypographySpan class="text-fg-subtle text-sm">
+  <Heading level={1} size="page">{note.data.title}</Heading>
+  <Text element="span" size="small" tone="muted">
     <time datetime={note.data.publishingDate.toISOString()}>{dateFormatter.format(note.data.publishingDate)}</time>{' '}
     {
       note.data.lastModified && (
-        <span class="bg-highlight text-highlight-fg">
-          {'(' + t(Astro.currentLocale, 'lastUpdated')}{' '}
+        <span class="note-updated">
+          {'(' + t(locale, 'lastUpdated')}{' '}
           <time datetime={note.data.lastModified.toISOString()}>
             {dateFormatter.format(note.data.lastModified) + ')'}
           </time>
         </span>
       )
     }
-  </TypographySpan>
-  {note.data.isUntranslated && <AlertNoteUntranslated class="mt-2" />}
+  </Text>
+  {note.data.isUntranslated && <AlertNoteUntranslated />}
 </header>

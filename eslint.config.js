@@ -95,8 +95,11 @@ export default [
   {
     files: [
       'src/components/header/**/*.astro',
+      'src/components/notes/**/*.astro',
       'src/pages/404.astro',
       'src/pages/\\[lang\\]/index.astro',
+      'src/pages/\\[lang\\]/notes.astro',
+      'src/pages/\\[lang\\]/notes/\\[note\\].astro',
       'src/pages/ru/404.astro'
     ],
     rules: {

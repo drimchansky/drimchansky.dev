@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test'
+
+import { supportedLocales, t } from '@/app/i18n'
+
+import { getBrokenWords } from './utils/getBrokenWords'
+import { getMenuButton } from './utils/getHeaderControls'
+import { setBrowserFontSize } from './utils/setBrowserFontSize'
+
+for (const locale of supportedLocales) {
+  for (const path of [`/${locale}/notes/`, `/${locale}/notes/content-test/`]) {
+    test(`read ${path} › should fit narrow windows and larger browser fonts`, async ({ isMobile, page }) => {
+      test.skip(isMobile, 'The sizes are set by the test')
+      const main = page.getByRole('main')
+
+      for (const fontSize of [16, 20, 24]) {
+        await setBrowserFontSize(page, fontSize)
+        await page.goto(path)
+        await page.evaluate(() => document.fonts.ready)
+
+        const widths = [320, 360, 390, 22 * fontSize - 1, 22 * fontSize]
+        if (fontSize === 16) widths.push(160)
+        for (const width of widths) {
+          await page.setViewportSize({ height: 800, width })
+          const details = `${fontSize}px font, ${width}px window`
+          expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), details).toBe(width)
+          if (fontSize === 16 && width >= 360) {
+            expect.soft(await getBrokenWords(main), details).toEqual([])
+          }
+          const outside = await main.evaluate(element =>
+            Array.from(element.querySelectorAll('h1, h2, h3, h4, p, li, time, pre, img, figcaption'))
+              .filter(child => {
+                const { left, right } = child.getBoundingClientRect()
+                return left < 0 || right > window.innerWidth
+              })
+              .map(child => child.tagName)
+          )
+          expect.soft(outside, details).toEqual([])
+        }
+      }
+
+      await page.setViewportSize({ height: 800, width: 320 })
+      await getMenuButton(page).click()
+      const close = page.getByRole('button', { name: t(locale, 'close') })
+      await expect(close).toBeInViewport({ ratio: 1 })
+      await close.click()
+    })
+  }
+
+  test(`tap near the edge of a note title (${locale}) › should open the note`, async ({ page }) => {
+    await page.goto(`/${locale}/notes/`)
+    const row = page.getByRole('main').getByRole('listitem').first()
+    await row.click({ position: { x: 8, y: 2 } })
+    await expect(page.getByRole('article')).toBeVisible()
+  })
+
+  test(`browse notes by keyboard (${locale}) › should reach a named list and skip to the article after navigation`, async ({
+    baseURL,
+    page
+  }) => {
+    await page.goto(`/${locale}/notes/`)
+    const main = page.getByRole('main')
+    const rss = main.getByRole('link', { exact: true, name: 'RSS' })
+    await expect(rss).toHaveAccessibleDescription(t(locale, 'opensInNewTab'))
+    await expect(rss).toHaveAttribute('target', '_blank')
+    await expect(rss).toHaveAttribute('href', `${baseURL}/${locale}/feed.xml`)
+
+    const year = await main.getByRole('heading', { level: 2 }).innerText()
+    const list = main.getByRole('list', { name: year })
+    const note = list.getByRole('heading', { level: 3 }).getByRole('link')
+    await page.evaluate(() => {
+      document.addEventListener('astro:after-swap', () => document.body.setAttribute('data-swapped', ''), {
+        once: true
+      })
+    })
+    await note.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('body')).toHaveAttribute('data-swapped', '')
+    await expect(page.getByRole('article')).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: t(locale, 'skipLink') })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(main).toBeFocused()
+
+    const article = main.getByRole('article')
+    await expect(article.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(article.locator('pre').first()).toHaveAttribute('tabindex', '0')
+    await article.getByRole('link', { name: t(locale, 'backToNotes') }).click()
+    await expect(list).toBeVisible()
+  })
+}

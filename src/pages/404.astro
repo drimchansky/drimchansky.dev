@@ -11,13 +11,22 @@ const locale = getLocale(Astro.currentLocale)
 <BaseLayout title=`${t(Astro.currentLocale, 'fullName')} – 404`>
   <Header slot="header" />
 
-  <div class="flex min-h-[calc(100dvh-var(--header-height))] flex-col justify-center text-center">
+  <div
+    class:list={[
+      'flex min-h-[calc(100dvh-var(--header-height))] flex-col justify-center text-center',
+      locale === 'ru' && '[--ui-font-size-4xl:min(2.25rem,22vw)]'
+    ]}
+  >
     <Container width="readable">
       <Stack align="center" gap="xl">
         <Stack align="center" gap="none">
-          <p class="font-heading text-[8rem] leading-none font-semibold select-none" aria-hidden="true">404</p>
+          <p class="font-heading text-[min(8rem,60vw)] leading-none font-semibold select-none" aria-hidden="true">
+            404
+          </p>
 
-          <Heading level={1} size="display">{t(Astro.currentLocale, 404)}</Heading>
+          <Heading level={1} size="display">
+            <span class="wrap-normal">{t(Astro.currentLocale, 404)}</span>
+          </Heading>
         </Stack>
 
         <ActionLink href={`/${locale}/`} variant="primary">

@@ -115,19 +115,22 @@ test('give any page to a feed reader › should offer the feed of its language u
   test.skip(isMobile, 'The served pages are the same at every width')
 
   const pages = await getPages(request, baseURL!)
+  const checkedPages = new Set<string>()
   for (const locale of supportedLocales) {
     const href = `${baseURL}/${locale}/feed.xml`
     const feed = await (await request.get(href)).text()
     const [, title] = feed.match(/<channel><title>([^<]+)<\/title>/)!
-    const localePages = pages.filter(({ html }) => html.includes(` lang="${locale}">`))
+    const localePages = pages.filter(({ html }) => html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] === locale)
     expect(localePages.length).toBeGreaterThan(1)
 
     for (const { html, url } of localePages) {
+      checkedPages.add(url)
       const [link] = html.match(/<link [^>]*type="application\/rss\+xml"[^>]*>/) ?? []
       expect.soft(link, url).toContain(` title="${title}"`)
       expect.soft(link, url).toContain(` href="${href}"`)
     }
   }
+  expect(pages.filter(({ url }) => !checkedPages.has(url)).map(({ url }) => url)).toEqual([])
 })
 
 for (const locale of supportedLocales) {
@@ -247,6 +250,36 @@ for (const locale of supportedLocales) {
   })
 
   for (const hasHeadingFont of [true, false]) {
+    test(`404 page in a small window ${hasHeadingFont ? 'with' : 'without'} its heading font (${locale}) › should keep words whole and fit the window`, async ({
+      isMobile,
+      page
+    }) => {
+      test.skip(isMobile, 'The sizes are set by the test')
+      if (!hasHeadingFont) await page.route('**/fonts/EBGaramond-*', route => route.abort())
+
+      const heading = page.getByRole('heading', { level: 1, name: t(locale, 404) })
+      for (const fontSize of [16, ...LARGE_FONT_SIZES, 28, 32]) {
+        await setBrowserFontSize(page, fontSize)
+        await page.goto(locale === 'ru' ? '/ru/404.html' : '/missing/')
+        await page.evaluate(() => document.fonts.ready)
+
+        for (const width of fontSize === 16 ? [160, 320, 360, 393] : [320, 360, 393]) {
+          await page.setViewportSize({ height: 800, width })
+          const details = `${fontSize}px font, ${width}px window`
+          expect.soft(await getBrokenWords(page.getByRole('main')), details).toEqual([])
+          expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), details).toBe(width)
+          const bounds = await heading.evaluate(element => {
+            const range = document.createRange()
+            range.selectNodeContents(element)
+            const { left, right } = range.getBoundingClientRect()
+            return { left, right }
+          })
+          expect.soft(bounds.left, details).toBeGreaterThanOrEqual(0)
+          expect.soft(bounds.right, details).toBeLessThanOrEqual(width)
+        }
+      }
+    })
+
     test(`home page in a small window ${hasHeadingFont ? 'with' : 'without'} its heading font (${locale}) › should keep words whole and not scroll sideways`, async ({
       isMobile,
       page
