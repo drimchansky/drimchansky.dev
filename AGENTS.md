@@ -156,5 +156,6 @@ and deletes the PR's preview deployments when it closes (`.github/workflows/prev
   existing ESLint/Prettier/Stylelint config
 - Agents leave the full runs to the PR's required checks: `pnpm lint` and `pnpm test:unit` to `Lint`; `pnpm test:e2e`
   and `pnpm test:visual` to `Test`. Locally, run only the e2e specs that cover the change
-  ([Local e2e runs](#local-e2e-runs))
+  ([Local e2e runs](#local-e2e-runs)). Leave `pnpm build` to `Test` too, but run it locally after changing the resume,
+  notes, books, packages, `astro.config.ts` or `src/plugins/`, because `Test` builds no PDFs and only test content
 - ⚠️ Ask first: Adding dependencies, modifying content collection schemas, changing i18n routing
