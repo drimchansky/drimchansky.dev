@@ -16,17 +16,12 @@
   --color-fg-muted: var(--c-fg-muted);
   --color-fg-subtle: var(--c-fg-subtle);
   --color-surface: var(--c-surface);
-  --color-highlight: var(--c-highlight);
-  --color-highlight-fg: var(--c-highlight-fg);
   --color-border: var(--c-border);
   --color-border-strong: var(--c-border-strong);
   --color-btn: var(--c-btn);
   --color-btn-hover: var(--c-btn-hover);
   --color-btn-active: var(--c-btn-active);
   --color-btn-fg: var(--c-btn-fg);
-  --color-alert: var(--c-alert);
-  --color-alert-fg: var(--c-alert-fg);
-  --color-alert-border: var(--c-alert-border);
 
   --font-heading:
     'EB Garamond SemiBold', 'EB Garamond Fallback', Georgia, ui-serif, Cambria, 'Times New Roman', Times, serif;
