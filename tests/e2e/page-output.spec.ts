@@ -4,12 +4,12 @@ import { expect, test } from '@playwright/test'
 import { gzipSync } from 'node:zlib'
 
 import { supportedLocales, t } from '@/app/i18n'
+import { trackNetwork } from '@/shared/functions/trackNetwork'
 import { siteInfo } from '@/shared/site-info'
 
 import { getBrokenWords } from './utils/getBrokenWords'
 import { getMenuButton } from './utils/getHeaderControls'
 import { setBrowserFontSize } from './utils/setBrowserFontSize'
-import { trackNetwork } from './utils/trackNetwork'
 
 /** The budget counts gzip bytes, including the inline menu script. */
 const SCRIPT_BUDGET = 7200
@@ -44,6 +44,21 @@ const getScripts = async (request: APIRequestContext, pages: { html: string; url
   }
 
   return scripts
+}
+
+/** Returns the pages of the sitemap and both 404 pages, which it leaves out. */
+const getPages = async (request: APIRequestContext, baseURL: string) => {
+  const sitemap = await (await request.get('/sitemap-0.xml')).text()
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url!).pathname)
+  expect(paths.length).toBeGreaterThan(supportedLocales.length)
+
+  return Promise.all(
+    [...paths, '/missing/', '/ru/404.html'].map(async path => {
+      const url = new URL(path, baseURL).href
+
+      return { html: await (await request.get(url)).text(), url }
+    })
+  )
 }
 
 const getInlineScripts = (page: Page, html: string) =>
@@ -85,21 +100,34 @@ const getHeaderRow = (page: Page) =>
 test('open any page › should load no React', async ({ baseURL, isMobile, request }) => {
   test.skip(isMobile, 'The served pages are the same at every width')
 
-  const sitemap = await (await request.get('/sitemap-0.xml')).text()
-  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url!).pathname)
-  expect(paths.length).toBeGreaterThan(supportedLocales.length)
-  const pages = await Promise.all(
-    [...paths, '/missing/'].map(async path => {
-      const url = new URL(path, baseURL).href
-
-      return { html: await (await request.get(url)).text(), url }
-    })
-  )
-
+  const pages = await getPages(request, baseURL!)
   expect.soft(pages.filter(({ html }) => html.includes('<astro-island')).map(({ url }) => url)).toEqual([])
   const scripts = await getScripts(request, pages)
   expect(scripts.size).toBeGreaterThan(0)
   expect([...scripts].filter(([, source]) => REACT_MARK.test(source)).map(([url]) => url)).toEqual([])
+})
+
+test('give any page to a feed reader › should offer the feed of its language under the name of that feed', async ({
+  baseURL,
+  isMobile,
+  request
+}) => {
+  test.skip(isMobile, 'The served pages are the same at every width')
+
+  const pages = await getPages(request, baseURL!)
+  for (const locale of supportedLocales) {
+    const href = `${baseURL}/${locale}/feed.xml`
+    const feed = await (await request.get(href)).text()
+    const [, title] = feed.match(/<channel><title>([^<]+)<\/title>/)!
+    const localePages = pages.filter(({ html }) => html.includes(` lang="${locale}">`))
+    expect(localePages.length).toBeGreaterThan(1)
+
+    for (const { html, url } of localePages) {
+      const [link] = html.match(/<link [^>]*type="application\/rss\+xml"[^>]*>/) ?? []
+      expect.soft(link, url).toContain(` title="${title}"`)
+      expect.soft(link, url).toContain(` href="${href}"`)
+    }
+  }
 })
 
 for (const locale of supportedLocales) {
@@ -210,7 +238,10 @@ for (const locale of supportedLocales) {
 
   test(`home page intro (${locale}) › should balance lines within 37.5rem`, async ({ page }) => {
     await page.goto(`/${locale}/`)
-    const intro = page.getByRole('main').getByRole('paragraph').filter({ hasText: t(locale, 'intro') })
+    const intro = page
+      .getByRole('main')
+      .getByRole('paragraph')
+      .filter({ hasText: t(locale, 'intro') })
     await expect(intro).toHaveCSS('max-width', '600px')
     await expect(intro).toHaveCSS('text-wrap', 'balance')
   })
@@ -253,6 +284,21 @@ for (const locale of supportedLocales) {
     })
   }
 
+  test(`home page with a name wider than the page (${locale}) › should cut the name off and not scroll sideways`, async ({
+    page
+  }) => {
+    await page.goto(`/${locale}/`)
+    await page.getByRole('heading', { level: 1 }).evaluate(name => name.style.setProperty('font-size', '100vw'))
+
+    const [documentOverflow, contentOverflow] = await page.evaluate(() =>
+      [document.documentElement, document.querySelector('main > :first-child')!].map(
+        ({ clientWidth, scrollWidth }) => scrollWidth - clientWidth
+      )
+    )
+    expect(contentOverflow).toBeGreaterThan(0)
+    expect(documentOverflow).toBe(0)
+  })
+
   test(`open the home page (${locale}) › should tell screen readers which links open a new tab`, async ({ page }) => {
     await page.goto(`/${locale}/`)
 
@@ -267,11 +313,10 @@ for (const locale of supportedLocales) {
     await expect(main.getByText(notice)).toBeHidden()
   })
 
-  test(`open the home page (${locale}) › should name the portrait and the feed in its language`, async ({ page }) => {
+  test(`open the home page (${locale}) › should name the portrait in its language`, async ({ page }) => {
     await page.goto(`/${locale}/`)
 
     await expect(page.getByRole('main').getByRole('img', { name: t(locale, 'portrait') })).toBeVisible()
-    await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute('title', t(locale, 'feedTitle'))
   })
 
   test(`print the resume (${locale}) › should leave out the site header`, async ({ page }) => {

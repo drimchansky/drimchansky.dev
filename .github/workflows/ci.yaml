@@ -118,6 +118,27 @@ jobs:
           test "$status" = 406
           grep -qi '^x-frame-options: DENY' "$smoke_dir/rejected"
           grep -qi '^x-content-type-options: nosniff' "$smoke_dir/rejected"
+          # Pages answers a missing address with the closest 404.html up the directory tree.
+          check_missing() {
+            for accept in text/html text/markdown; do
+              status=$(curl -sS -o "$smoke_dir/missing" -w '%{http_code}' -H "Accept: $accept" "$base$1")
+              test "$status" = 404
+              grep -q "<html[^>]* lang=\"$2\"" "$smoke_dir/missing"
+              grep -q "<h1[^>]*>$3</h1>" "$smoke_dir/missing"
+            done
+          }
+          for path in /ru/missing/ /ru/notes/missing/ /ru/missing.md /ru/404.md; do check_missing "$path" ru 'Страница не найдена'; done
+          for path in /missing /en/missing/; do check_missing "$path" en 'Page not found'; done
+          # The Russian 404 page has no Markdown version, also when its own address is opened.
+          for path in /ru/404.html /ru/404/; do
+            for accept in text/html text/markdown; do
+              result=$(curl -sS -L -D "$smoke_dir/own" -o "$smoke_dir/own-body" -w '%{http_code} %{num_redirects} %{url_effective}' -H "Accept: $accept" "$base$path")
+              test "$result" = "200 1 $base/ru/404"
+              grep -q '<html[^>]* lang="ru"' "$smoke_dir/own-body"
+              if grep -qi 'text/markdown' "$smoke_dir/own"; then exit 1; fi
+              if grep -Eq 'text/markdown|/ru/404\.md' "$smoke_dir/own-body"; then exit 1; fi
+            done
+          done
 
       - name: Run Playwright e2e tests
         run: pnpm exec playwright test tests/e2e

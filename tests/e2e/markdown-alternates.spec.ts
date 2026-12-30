@@ -28,12 +28,18 @@ test.describe('Markdown alternates', () => {
     }
   })
 
-  test('open the 404 page › should not advertise a Markdown twin', async ({ page }) => {
-    await page.goto('/en/missing/')
+  for (const [locale, path] of [
+    ['en', '/en/missing/'],
+    ['ru', '/ru/404.html']
+  ] as const) {
+    test(`open the 404 page (${locale}) › should not advertise a Markdown twin`, async ({ page }) => {
+      await page.goto(path)
 
-    await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveCount(0)
-    await expect(page.locator('body > div.sr-only[aria-hidden="true"]')).toHaveCount(0)
-  })
+      await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveCount(0)
+      await expect(page.locator('body > div.sr-only[aria-hidden="true"]')).toHaveCount(0)
+    })
+  }
 
   test('fetch a note as Markdown › should carry the metadata, clean headings and built image URLs', async ({
     baseURL,

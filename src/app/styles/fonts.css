@@ -1,23 +1,23 @@
 @font-face {
-  font-weight: 100 900;
+  font-display: swap;
   font-family: 'Inter Variable';
   font-style: oblique 0deg 10deg;
-  font-display: swap;
+  font-weight: 100 900;
   src: url('/fonts/Inter-Variable.woff2') format('woff2');
 }
 
 /* Stands in for EB Garamond until it has loaded. Georgia alone is much wider, so a heading would change its size and could
    make a narrow page scroll sideways. */
 @font-face {
-  font-weight: 600;
   font-family: 'EB Garamond Fallback';
+  font-weight: 600;
   size-adjust: 79%;
   src: local('Georgia Bold'), local('Georgia-Bold');
 }
 
 @font-face {
-  font-weight: 600;
-  font-family: 'EB Garamond SemiBold';
   font-display: swap;
+  font-family: 'EB Garamond SemiBold';
+  font-weight: 600;
   src: url('/fonts/EBGaramond-SemiBold.woff2') format('woff2');
 }

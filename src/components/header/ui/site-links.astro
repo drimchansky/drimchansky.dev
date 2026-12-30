@@ -16,8 +16,8 @@ const locale = getLocale(Astro.currentLocale)
 const toLocale = locale === 'en' ? 'ru' : 'en'
 const pathname = Astro.url.pathname.replace(`/${locale}`, '')
 const currentRoute = pathname.slice(0, -1) || '/'
-// The 404 page exists only once, so from there the link opens the home page.
-const pathInOtherLanguage = Astro.routePattern === '/404' ? '/' : pathname
+// A missing address has no page in the other language, so from a 404 page the link opens the home page.
+const pathInOtherLanguage = Astro.routePattern.endsWith('/404') ? '/' : pathname
 ---
 
 <div class="site-navigation">

@@ -10,6 +10,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeExternalLinks from 'rehype-external-links'
 import rehypeSlug from 'rehype-slug'
 
+import localized404 from './src/plugins/localized-404'
 import rehypeFigureCaption from './src/plugins/rehype-figure-caption'
 import rehypeHeadingId from './src/plugins/rehype-heading-id'
 import resumePdf from './src/plugins/resume-pdf'
@@ -61,6 +62,7 @@ export default defineConfig({
       syntaxHighlight: 'shiki'
     }),
     react(),
+    localized404(),
     resumePdf()
   ],
   redirects: {
