@@ -15,6 +15,9 @@ allowBuilds:
   sharp: false
   workerd: false
 
+minimumReleaseAgeStrict: true
+
 minimumReleaseAgeExclude:
-  # The site owner's own package, so its new releases do not have to wait
+  # The site owner's own packages, so their new releases do not have to wait
+  - '@drimworks/app-icons'
   - '@drimworks/ui'
