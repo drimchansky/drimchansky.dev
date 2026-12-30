@@ -50,7 +50,7 @@ const locale = getLocale(Astro.currentLocale)
     <Text element="div" size="caption" tone="muted">
       <time datetime={dateStart.toISOString()}>{dateStartText}</time>
       {' - '}
-      <time datetime={dateEnd?.toISOString()}>{dateEndText}</time>{' '}
+      {dateEnd ? <time datetime={dateEnd.toISOString()}>{dateEndText}</time> : dateEndText}{' '}
       <span class="print:hidden" data-testid={getTestId('resume-item-duration')}>
         ({getTotalDurationText(dateStart, dateEnd, locale)})
       </span>

@@ -70,6 +70,29 @@ for (const locale of supportedLocales) {
     expect(rows.size).toBe(2)
   })
 
+  test(`header of the resume (${locale}) › should keep words whole with very large text`, async ({
+    isMobile,
+    page
+  }) => {
+    test.skip(isMobile, 'The sizes are set by the test')
+    const header = page.getByRole('main').locator('header')
+
+    for (const [fontSize, width] of [
+      [16, 160],
+      [24, 320],
+      [32, 320]
+    ]) {
+      await setBrowserFontSize(page, fontSize)
+      await page.setViewportSize({ height: 800, width })
+      await page.goto(`/${locale}/resume/`)
+      await page.evaluate(() => document.fonts.ready)
+
+      const details = `${fontSize}px font, ${width}px window`
+      expect.soft(await getBrokenWords(header), details).toEqual([])
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), details).toBe(width)
+    }
+  })
+
   test(`tap near the edge of a note title (${locale}) › should open the note`, async ({ page }) => {
     await page.goto(`/${locale}/notes/`)
     const row = page.getByRole('main').getByRole('listitem').first()

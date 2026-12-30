@@ -88,11 +88,13 @@
 - **Need:** a compact resume that reads well on screen and fits two A4 pages in print
 - **Actual result:** the page sets public tokens on the site's own elements: the heading sizes of the other content
   pages, positions in the text font, and smaller text and gaps in print. The lists of a position keep their markers inside
-  the text column, through a rule for the native `ul` in `Prose`
-- **Expected result:** a compact document can keep these sizes on screen and in print through public inputs
+  the text column, through a rule for the native `ul` in `Prose`. The list of positions is the site's own `ul` instead of
+  `Stack`, because Safari cuts lines of text when it splits grids between two printed pages
+- **Expected result:** a compact document can keep these sizes on screen and in print through public inputs, and a long
+  `Stack` prints without cut lines
 - **Evidence:** `tests/visual/resume-page.spec.ts`, and `tests/e2e/content-layout.spec.ts` for narrow windows and larger
   browser fonts
-- **Next step:** compare the page and both PDFs after each library update
+- **Next step:** compare the page, both PDFs and a print from Safari after each library update
 - **Decision needed:** none. The site owns the typography of its resume
 
 ### Printed links without an underline
@@ -159,9 +161,10 @@
 
 ### Words that stay whole when space is short
 
-- **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`, and `src/pages/404.astro`
+- **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`, `src/pages/404.astro`, and
+  `src/components/resume/ui/resume-header.astro`
 - **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.4.1
-- **Scope:** the phone theme control, the home name, intro and social links, and both 404 headings
+- **Scope:** the phone theme control, the home name, intro and social links, both 404 headings, and the name on the resume
 - **Reason:** the package sets `overflow-wrap: anywhere` on all four, so a word breaks at any letter before the element takes
   more space. The contract of `SegmentedControl` asks for labels that fit in one row, but not how to keep that with a
   larger browser font
@@ -172,7 +175,8 @@
   gets smaller where its widest word would not fit, with that word's width written down for each language, because
   `Heading` has no size that follows the space. In a 320 px window with a 24 px font, the Russian theme labels still
   break. On the 404 pages a span keeps the heading words whole, and the digits stop growing at 60vw so they fit.
-  The Russian heading also stops growing at 22vw because the fallback font needs more room for «Страница»
+  The Russian heading also stops growing at 22vw because the fallback font needs more room for «Страница». The
+  name on the resume has such a span too and stops growing at 20vw
 - **Expected result:** the options give up padding before a label breaks, a heading gets smaller before a word breaks, and
   text keeps its words whole in a flex row
 - **Evidence:** `tests/e2e/mobile-menu.spec.ts` and `tests/e2e/page-output.spec.ts` look for broken words at three font

@@ -302,14 +302,20 @@
     --ui-line-height-relaxed: 1.5;
 
     @media print {
-      /* The gap between positions. */
-      --ui-space-lg: 0.25rem;
-
       font-size: 0.875rem;
 
       & a {
         text-decoration: none;
       }
+    }
+  }
+
+  /* Not a `Stack`: Safari cuts lines of text when it splits a grid between two printed pages. */
+  .resume-positions > li + li {
+    margin-top: 1.5rem;
+
+    @media print {
+      margin-top: 0.25rem;
     }
   }
 

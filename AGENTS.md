@@ -70,7 +70,8 @@ record a missing capability or an exception in `design-gaps.md`.
   only Chromium
 - **Resume:** one page serves the screen and both PDFs, which the build prints from it. Print uses smaller text and gaps,
   no underlines, and leaves out the header, the download button and the durations. After a change, compare both PDFs of
-  a normal build: two A4 pages each, with the same text and links. A test build makes no PDFs
+  a normal build: two A4 pages each, with the same text and links. A test build makes no PDFs. Print the page from Safari
+  too, because it cuts lines of text when it splits grids between two pages
 - **Package updates:** after an update of `@drimworks/ui`, compare `design/components/filter-chip.md` § Use without
   React with that script, and look at every changed Linux picture before you accept it
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class

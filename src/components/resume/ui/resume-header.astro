@@ -10,8 +10,14 @@ const contacts = siteInfo.socialLinks
   .map(contact => ({ ...contact, isEmail: contact.url.startsWith('mailto:') }))
 ---
 
-<header class="pb-4 text-center" itemtype="https://schema.org/Person" itemscope>
-  <Heading level={1} size="page" itemProp="name">{t(Astro.currentLocale, 'fullName')}</Heading>
+<header
+  class="pb-4 text-center [--ui-font-size-2xl:min(var(--text-4xl),20vw)]"
+  itemtype="https://schema.org/Person"
+  itemscope
+>
+  <Heading level={1} size="page" itemProp="name">
+    <span class="wrap-normal">{t(Astro.currentLocale, 'fullName')}</span>
+  </Heading>
   <Text element="div">{t(Astro.currentLocale, 'location')}</Text>
 
   {/* A hyphen at a line break would read as a part of the address. */}
@@ -20,7 +26,7 @@ const contacts = siteInfo.socialLinks
       {
         contacts.map(({ content, id, isEmail, url }) => (
           <li class="flex items-center gap-1 text-[0.8125rem] leading-6 print:leading-5">
-            <Icon name={id} class="size-3 shrink-0" aria-hidden="true" />
+            <Icon name={id} class="size-3 shrink-0 text-(--running-text)" aria-hidden="true" />
             <Link
               aria-describedby={isEmail ? undefined : 'new-tab-notice'}
               href={url}
@@ -29,7 +35,7 @@ const contacts = siteInfo.socialLinks
               target="_blank"
               tone="neutral"
             >
-              {content}
+              {content.split(/(?<=[/@])/).map((part, index) => [index > 0 && <wbr />, part])}
             </Link>
           </li>
         ))
