@@ -183,6 +183,11 @@ const getPressed = (page: Page) =>
     .locator('[data-filter][aria-pressed="true"]')
     .evaluateAll(buttons => buttons.map(button => (button as HTMLElement).dataset.filter))
 
+const waitForTwoFrames = (page: Page) =>
+  page.evaluate(async () => {
+    for (let frame = 0; frame < 2; frame++) await new Promise(window.requestAnimationFrame)
+  })
+
 /** Scrolls to a book far down in the list, so that a wrong place on Back cannot go unnoticed. */
 const scrollToBook = async (page: Page, position: number) => {
   const book = page.locator('[data-index]:visible').nth(position)
@@ -191,11 +196,12 @@ const scrollToBook = async (page: Page, position: number) => {
     const { top } = element.getBoundingClientRect()
     window.scrollTo({ behavior: 'instant', top: top + window.scrollY - 200 })
   })
-  const { scrollY, top } = await book.evaluate(async element => {
-    // The `scroll` event, from which the router can take the place, comes with the next frame.
-    for (let frame = 0; frame < 2; frame++) await new Promise(window.requestAnimationFrame)
-    return { scrollY: window.scrollY, top: element.getBoundingClientRect().top }
-  })
+  // The `scroll` event, from which the router can take the place, comes with the next frame.
+  await waitForTwoFrames(page)
+  const { scrollY, top } = await book.evaluate(element => ({
+    scrollY: window.scrollY,
+    top: element.getBoundingClientRect().top
+  }))
   expect(scrollY).toBeGreaterThan(1000)
   // Covers that load meanwhile can move the book a little.
   expect(Math.abs(top - 200)).toBeLessThan(5)
@@ -208,6 +214,15 @@ const expectAtSamePlace = async (book: Locator) => {
   await expect
     .poll(async () => Math.abs((await book.evaluate(element => element.getBoundingClientRect().top)) - 200))
     .toBeLessThan(20)
+  // The router has to know this place before the next Back or Forward, as in `scrollToBook`.
+  await waitForTwoFrames(book.page())
+}
+
+/** Waits for the new page, because the book can already be at the same place in the old list. */
+const moveBetweenLists = async (page: Page, move: 'goBack' | 'goForward') => {
+  await page.evaluate(() => document.body.toggleAttribute('data-old', true))
+  await page[move]()
+  await expect(page.locator('body')).not.toHaveAttribute('data-old')
 }
 
 /** Follows a link of the header without the scroll to the top that a real click on it needs. */
@@ -283,17 +298,17 @@ test.describe('Back to a filtered bookshelf', () => {
       await page.locator('[data-filter="fiction"]').click()
       const fiction = await scrollToBook(page, 25)
 
-      await page.goBack()
+      await moveBetweenLists(page, 'goBack')
       await expectAtSamePlace(nonFiction)
       expect(await getPressed(page)).toEqual(['non-fiction'])
       expect(await getVisibleTypes(page)).toEqual(['non-fiction'])
 
-      await page.goForward()
+      await moveBetweenLists(page, 'goForward')
       await expectAtSamePlace(fiction)
       expect(await getPressed(page)).toEqual(['fiction'])
       expect(await getVisibleTypes(page)).toEqual(['fiction'])
 
-      await page.goBack()
+      await moveBetweenLists(page, 'goBack')
       await expectAtSamePlace(nonFiction)
     })
   }
@@ -392,15 +407,16 @@ test.describe('Bookshelf filter buttons', () => {
       }
       window.requestAnimationFrame(look)
     })
-    const takeSeen = () =>
-      page.evaluate(async () => {
-        // The state on screen now has to be among the frames.
-        for (let frame = 0; frame < 2; frame++) await new Promise(window.requestAnimationFrame)
+    const takeSeen = async () => {
+      // The state on screen now has to be among the frames.
+      await waitForTwoFrames(page)
+      return page.evaluate(() => {
         const { seen } = window as unknown as { seen: Set<string> }
         const types = [...seen].sort()
         seen.clear()
         return types
       })
+    }
 
     try {
       await page.goto(`${url}?type=non-fiction`, { waitUntil: 'commit' })
