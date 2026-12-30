@@ -13,6 +13,8 @@ export const getMarkdownPath = (pathname: string): string | null => {
 
   const [, locale, rest = ''] = match
   const stem = rest.replace(/\/+$/, '')
+  // The 404 pages have no Markdown version.
+  if (stem === '/404') return null
 
   return stem ? `/${locale}${stem}.md` : `/${locale}/index.md`
 }

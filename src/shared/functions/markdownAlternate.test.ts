@@ -23,6 +23,14 @@ describe('getMarkdownPath', () => {
     expect(getMarkdownPath('/english/')).toBeNull()
     expect(getMarkdownPath('/files/resume.pdf')).toBeNull()
   })
+
+  it.each(['/ru/404', '/ru/404/', '/en/404', '/en/404/'])('returns null for the 404 page at %s', path => {
+    expect(getMarkdownPath(path)).toBeNull()
+  })
+
+  it('maps a note whose address ends with 404', () => {
+    expect(getMarkdownPath('/ru/notes/404/')).toBe('/ru/notes/404.md')
+  })
 })
 
 describe('getHtmlPath', () => {
@@ -107,6 +115,22 @@ describe('Markdown middleware responses', () => {
     })
 
     expect(response).toBe(downstream)
+    expect(fetchAsset).not.toHaveBeenCalled()
+    expect(next).toHaveBeenCalledOnce()
+  })
+
+  it.each(['text/html', 'text/markdown'])('passes the 404 page through for %s', async accept => {
+    const downstream = new Response('<html>404</html>')
+    const fetchAsset = vi.fn()
+    const next = vi.fn(async () => downstream)
+    const response = await onRequest({
+      env: { ASSETS: { fetch: fetchAsset } },
+      next,
+      request: new Request('https://example.com/ru/404', { headers: { Accept: accept } })
+    })
+
+    expect(response).toBe(downstream)
+    expect(response.headers.get('Link')).toBeNull()
     expect(fetchAsset).not.toHaveBeenCalled()
     expect(next).toHaveBeenCalledOnce()
   })

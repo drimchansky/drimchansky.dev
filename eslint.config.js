@@ -93,7 +93,12 @@ export default [
     }
   },
   {
-    files: ['src/components/header/**/*.astro', 'src/pages/404.astro', 'src/pages/\\[lang\\]/index.astro'],
+    files: [
+      'src/components/header/**/*.astro',
+      'src/pages/404.astro',
+      'src/pages/\\[lang\\]/index.astro',
+      'src/pages/ru/404.astro'
+    ],
     rules: {
       'no-restricted-imports': [
         'error',

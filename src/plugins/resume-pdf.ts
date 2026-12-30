@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { supportedLocales } from '../app/i18n'
 import { RESUME_FILENAMES_BY_LOCALE } from '../components/resume/constants'
 import { IS_TESTING } from '../shared/functions/env'
+import { trackNetwork } from '../shared/functions/trackNetwork'
 
 const MIME_TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -80,12 +81,12 @@ export default function resumePdf(): AstroIntegration {
             for (const locale of supportedLocales) {
               const filename = RESUME_FILENAMES_BY_LOCALE[locale]
               const page = await browser.newPage()
-              const response = await page.goto(`http://localhost:${port}/${locale}/resume/`, {
-                waitUntil: 'networkidle'
-              })
+              const waitForQuietNetwork = trackNetwork(page)
+              const response = await page.goto(`http://localhost:${port}/${locale}/resume/`)
               if (!response?.ok()) {
                 throw new Error(`Failed to load /${locale}/resume/ (status ${response?.status() ?? 'unknown'})`)
               }
+              await waitForQuietNetwork()
               await page.pdf({
                 format: 'A4',
                 path: join(filesDir, `${filename}.pdf`),

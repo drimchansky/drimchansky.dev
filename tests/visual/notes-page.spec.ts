@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test'
 import { supportedLocales } from '@/app/i18n'
 
 import { enableDarkTheme } from './utils/enableDarkTheme'
+import { openPage } from './utils/openPage'
 
 for (const locale of supportedLocales) {
   test(`Notes page (${locale})`, async ({ page }) => {
-    await page.goto(`/${locale}/notes`)
-    await page.waitForLoadState('networkidle')
+    await openPage(page, `/${locale}/notes`)
 
     await expect(page).toHaveScreenshot({
       fullPage: true
@@ -16,8 +16,7 @@ for (const locale of supportedLocales) {
 }
 
 test('Notes page (dark theme)', async ({ page }) => {
-  await page.goto('/en/notes')
-  await page.waitForLoadState('networkidle')
+  await openPage(page, '/en/notes')
 
   await enableDarkTheme(page)
 

@@ -33,13 +33,14 @@
 - `src/components/` – Feature components (resume, bookshelf, notes, header)
 - `src/shared/` – Shared UI, utilities, assets, icons
 - `src/content/` – Content collections and Zod schemas
-- `src/plugins/` – Custom Astro/rehype plugins (figure-caption, resume-pdf)
+- `src/plugins/` – Custom Astro/rehype plugins (figure-caption, localized-404, resume-pdf)
 - `tests/e2e/` – Playwright end-to-end tests
 - `tests/visual/` – Playwright visual regression tests
 - `public/` – Static assets, Cloudflare `_headers`, `_redirects` and `_routes.json`
 - `functions/` – Cloudflare Pages Functions
 - `scripts/` – Icon generator, the Docker-based Playwright runner and the Pages preview helper
 - `design-gaps.md` – Needs the design system does not cover, and exceptions to its rules
+- `design-gaps-archive.md` – Closed entries of that journal, each with its status, date and basis
 
 ## Design system
 

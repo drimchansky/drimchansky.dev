@@ -12,7 +12,7 @@ export const en: LocaleCollection = {
   download: 'Download PDF',
   education: 'Education',
   familyName: 'Chernov',
-  feedTitle: "Nikita's notes",
+  feedTitle: 'Notes – Nikita Chernov',
   fiction: 'Fiction',
   fullName: 'Nikita Chernov',
   givenName: 'Nikita',

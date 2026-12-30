@@ -18,22 +18,14 @@ export async function GET({ params }: { params: { lang: Locale } }) {
 
   const sortedNotes = filterNotes(notes).sort(newestNoteFirst)
 
-  const feedConfig = {
-    en: {
-      description: 'Personal notes and thoughts on web development, technology, learning, and other topics',
-      title: 'Notes – Nikita Chernov'
-    },
-    ru: {
-      description: 'Личные заметки и мысли о веб-разработке, технологиях, обучении, и на другие темы',
-      title: t('ru', 'feedTitle')
-    }
+  const descriptions: Record<Locale, string> = {
+    en: 'Personal notes and thoughts on web development, technology, learning, and other topics',
+    ru: 'Личные заметки и мысли о веб-разработке, технологиях, обучении, и на другие темы'
   }
-
-  const config = feedConfig[lang]
 
   return rss({
     customData: `<language>${lang}</language>`,
-    description: config.description,
+    description: descriptions[lang],
     items: sortedNotes.map(note => ({
       content: renderMarkdown(note.body),
       description: note.data.description,
@@ -42,6 +34,6 @@ export async function GET({ params }: { params: { lang: Locale } }) {
       title: note.data.title
     })),
     site: `https://${siteInfo.url}`,
-    title: config.title
+    title: t(lang, 'feedTitle')
   })
 }
