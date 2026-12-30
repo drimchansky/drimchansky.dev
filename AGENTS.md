@@ -154,7 +154,7 @@ and deletes the PR's preview deployments when it closes (`.github/workflows/prev
 
 - ✅ Always: Before commits, run Prettier and ESLint on the changed files and the unit tests that cover them; follow
   existing ESLint/Prettier/Stylelint config
-- Agents leave the full runs to the PR's required checks: `pnpm lint` and `pnpm test:unit` to `Lint`; `pnpm build`,
-  `pnpm test:e2e` and `pnpm test:visual` to `Test`. Locally, run only the e2e specs that cover the change
+- Agents leave the full runs to the PR's required checks: `pnpm lint` and `pnpm test:unit` to `Lint`; `pnpm test:e2e`
+  and `pnpm test:visual` to `Test`. Locally, run only the e2e specs that cover the change
   ([Local e2e runs](#local-e2e-runs))
 - ⚠️ Ask first: Adding dependencies, modifying content collection schemas, changing i18n routing
