@@ -11,6 +11,8 @@
  * - The next page needs its filter before the swap, because the router scrolls it right after. It is set again after
  *   the swap, because a click or a second Back can come in between.
  * - Firefox restores a wrong place on Back unless the filtered list is measured at once.
+ * - Safari before 26.2 and Firefox before 147 have no Navigation API. There the router stores the place of the page
+ *   it leaves only after this script has changed the list. A `scroll` event makes the router store it before that.
  */
 ---
 
@@ -36,6 +38,7 @@
 
     const showAgain = () => {
       if (isLeaving()) return
+      window.dispatchEvent(new Event('scroll'))
       showBooks()
       document.body.getBoundingClientRect()
     }

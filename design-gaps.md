@@ -37,9 +37,9 @@
 - **Scope:** the three filter buttons on the English and Russian bookshelf
 - **Reason:** the contract asks a group to release a pressed chip when it is pressed again, and to keep `count` equal to
   the number of items the filter shows. `SegmentedControl` always keeps one option, but has no counts
-- **Need:** the visitor sees the number of all read books, and "All" is an obvious way back from a filter
+- **Need:** the visitor sees how many books are read or being read now, and "All" is an obvious way back from a filter
 - **Actual result:** the group has a third chip, "All", and exactly one chip is pressed. Pressing it again changes nothing.
-  The counts leave out books that were not finished, while the list still shows them with the badge "Skipped"
+  The counts leave out books that the owner gave up on, while the list still shows them with the badge "Did not finish"
 - **Expected result:** a group of chips can have a chip for the whole list, and a count can describe a documented part of
   the list
 - **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` checks the buttons, the counts and the visible books in both
@@ -55,10 +55,14 @@
 - **Need:** a shared link such as `?type=fiction` never shows the other books first, also on a slow connection, and Back
   returns to the same book
 - **Actual result:** the script writes the filter to `data-type-filter` on `<html>`, and rules in `content.css` hide the
-  other books and the years without a match. The package's example starts with such a mark, but then sets `hidden` on
-  every item and removes the mark. The site keeps the mark, so a book that arrives later is hidden from its first frame
-  and the script does not have to visit every row
-- **Expected result:** the example describes a list that is long enough to arrive in parts
+  other books and the years without a match. The README's example sets `hidden` on every item. For a long list on a slow
+  connection the README only advises a temporary mark, removed once `hidden` is set. The site keeps the mark, so a book
+  that arrives later is hidden from its first frame and the script does not have to visit every row. On `popstate` the
+  site also sends a `scroll` event first. Without the Navigation API, in Safari before 26.2 and Firefox before 147,
+  Astro's router otherwise stores the place of the entry it leaves after the list has changed, and a later Back or
+  Forward between two filters lands at another book. The example has the same order
+- **Expected result:** the example can keep the mark and hide items by CSS alone, and it keeps the place between two
+  filters in browsers without the Navigation API
 - **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` holds back a part of the page and checks every frame, and
   returns to a filtered list with Back and Forward
 - **Next step:** compare the script with the example after every `@drimworks/ui` update
@@ -69,8 +73,9 @@
 - **Source:** `src/components/bookshelf/ui/book-item.astro` and the `.book-*` rules in `src/app/styles/content.css`
 - **Need:** a dense list of covers with a title, an author, a rating, badges and a short description
 - **Actual result:** the rows set public tokens on the site's own elements: lower line heights, square and lighter
-  badges, smaller stars, and smaller text in `Prose`. `Text` wraps with `text-wrap: pretty`, which moves words of a title
-  to the next line on phones, so a span inside it restores the normal wrapping
+  badges, smaller stars, and smaller text in `Prose`. `Text` and `Prose` wrap with `text-wrap: pretty`, which moves words
+  to the next line on phones. A span inside each `Text` and a rule for the paragraphs of a description restore the normal
+  wrapping
 - **Expected result:** a dense row can keep these sizes through public inputs
 - **Evidence:** `tests/visual/bookshelf-page.spec.ts`, and `tests/e2e/content-layout.spec.ts` for narrow windows and
   larger browser fonts

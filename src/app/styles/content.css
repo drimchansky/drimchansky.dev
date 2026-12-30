@@ -289,6 +289,10 @@
     max-width: 65ch;
     margin-top: 0.5rem;
     font-size: 0.875rem;
+
+    & :is(p, li) {
+      text-wrap: wrap;
+    }
   }
 
   /* Same layer as the rows, so their display cannot win over these rules. */

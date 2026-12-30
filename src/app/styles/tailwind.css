@@ -14,10 +14,6 @@
 
   --color-fg: var(--c-fg);
   --color-fg-muted: var(--c-fg-muted);
-  --color-fg-subtle: var(--c-fg-subtle);
-  --color-surface: var(--c-surface);
-  --color-border: var(--c-border);
-  --color-border-strong: var(--c-border-strong);
   --color-btn: var(--c-btn);
   --color-btn-hover: var(--c-btn-hover);
   --color-btn-active: var(--c-btn-active);

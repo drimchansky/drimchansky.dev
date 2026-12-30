@@ -45,7 +45,9 @@ const langLabels = { en: 'langEn', ru: 'langRu' } as const
     <Text element="span" weight="emphasized">
       <span class="block text-wrap">{displayTitle}</span>
     </Text>
-    <Text element="span" size="small" tone="muted">{displayAuthor}</Text>
+    <Text element="span" size="small" tone="muted">
+      <span class="block text-wrap">{displayAuthor}</span>
+    </Text>
     <div class="book-details">
       {
         !skipped && rating !== null && rating > 0 && (

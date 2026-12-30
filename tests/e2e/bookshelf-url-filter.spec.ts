@@ -191,10 +191,11 @@ const scrollToBook = async (page: Page, position: number) => {
     const { top } = element.getBoundingClientRect()
     window.scrollTo({ behavior: 'instant', top: top + window.scrollY - 200 })
   })
-  const { scrollY, top } = await book.evaluate(element => ({
-    scrollY: window.scrollY,
-    top: element.getBoundingClientRect().top
-  }))
+  const { scrollY, top } = await book.evaluate(async element => {
+    // The `scroll` event, from which the router can take the place, comes with the next frame.
+    for (let frame = 0; frame < 2; frame++) await new Promise(window.requestAnimationFrame)
+    return { scrollY: window.scrollY, top: element.getBoundingClientRect().top }
+  })
   expect(scrollY).toBeGreaterThan(1000)
   // Covers that load meanwhile can move the book a little.
   expect(Math.abs(top - 200)).toBeLessThan(5)
@@ -268,25 +269,34 @@ test.describe('Back to a filtered bookshelf', () => {
     expect(getRequestCount()).toBe(countBefore + 1)
   })
 
-  test('Back and Forward between two filters › should show the filter and the book of each entry', async ({ page }) => {
-    await serveLongList(page)
-    await page.goto(`${SHELF}?type=non-fiction`)
-    const nonFiction = await scrollToBook(page, 12)
-    await followHeaderLink(page, 'bookshelf')
-    expect(await getPressed(page)).toEqual(['all'])
-    await page.locator('[data-filter="fiction"]').click()
-    const fiction = await scrollToBook(page, 25)
+  for (const api of ['Navigation API', 'History API']) {
+    test(`Back and Forward between two filters (${api}) › should show the filter and the book of each entry`, async ({
+      page
+    }) => {
+      // Safari before 26.2 and Firefox before 147 have only the History API.
+      if (api === 'History API') await page.addInitScript(() => Reflect.deleteProperty(window, 'navigation'))
+      await serveLongList(page)
+      await page.goto(`${SHELF}?type=non-fiction`)
+      const nonFiction = await scrollToBook(page, 12)
+      await followHeaderLink(page, 'bookshelf')
+      expect(await getPressed(page)).toEqual(['all'])
+      await page.locator('[data-filter="fiction"]').click()
+      const fiction = await scrollToBook(page, 25)
 
-    await page.goBack()
-    await expectAtSamePlace(nonFiction)
-    expect(await getPressed(page)).toEqual(['non-fiction'])
-    expect(await getVisibleTypes(page)).toEqual(['non-fiction'])
+      await page.goBack()
+      await expectAtSamePlace(nonFiction)
+      expect(await getPressed(page)).toEqual(['non-fiction'])
+      expect(await getVisibleTypes(page)).toEqual(['non-fiction'])
 
-    await page.goForward()
-    await expectAtSamePlace(fiction)
-    expect(await getPressed(page)).toEqual(['fiction'])
-    expect(await getVisibleTypes(page)).toEqual(['fiction'])
-  })
+      await page.goForward()
+      await expectAtSamePlace(fiction)
+      expect(await getPressed(page)).toEqual(['fiction'])
+      expect(await getVisibleTypes(page)).toEqual(['fiction'])
+
+      await page.goBack()
+      await expectAtSamePlace(nonFiction)
+    })
+  }
 
   test('use the old list while Back loads another page › should change neither page', async ({ page }) => {
     await page.goto('/en/notes/')
