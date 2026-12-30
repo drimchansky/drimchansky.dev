@@ -362,13 +362,9 @@ test.describe('Bookshelf filter buttons', () => {
     expect(await page.evaluate(() => [window.history.length, JSON.stringify(window.history.state)])).toEqual(before)
   })
 
-  test('open a shared link while the list still loads › should never show another type', async ({
-    baseURL,
-    page,
-    request
-  }) => {
+  test('open a shared link while the list still loads › should never show another type', async ({ page, request }) => {
     const html = repeatBooks(await (await request.get(SHELF)).text())
-    const { finish, stop, url } = await serveFirstPart(html, 'data-index="20"', { path: SHELF, site: baseURL })
+    const { finish, stop, url } = await serveFirstPart(html, 'data-index="20"', { path: SHELF, request })
     await page.addInitScript(() => {
       const seen = new Set<string>()
       Object.assign(window, { seen })
@@ -382,14 +378,14 @@ test.describe('Bookshelf filter buttons', () => {
           for (const type of types) seen.add(type)
           for (const button of pressed) seen.add(`${button.dataset.filter} is on`)
         }
-        requestAnimationFrame(look)
+        window.requestAnimationFrame(look)
       }
-      requestAnimationFrame(look)
+      window.requestAnimationFrame(look)
     })
     const takeSeen = () =>
       page.evaluate(async () => {
         // The state on screen now has to be among the frames.
-        for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame)
+        for (let frame = 0; frame < 2; frame++) await new Promise(window.requestAnimationFrame)
         const { seen } = window as unknown as { seen: Set<string> }
         const types = [...seen].sort()
         seen.clear()
