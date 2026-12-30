@@ -3,6 +3,7 @@ import { navigationOverlayScript, themeScript } from '@drimworks/ui/scripts'
 import { ClientRouter } from 'astro:transitions'
 
 import { getLocale, t } from '@/app/i18n'
+import BookListScript from '@/components/bookshelf/ui/book-list-script.astro'
 import { CUSTOM_COVER_ROUTES, THEME_STORAGE_KEY } from '@/shared/constants'
 import { escapeJsonLd } from '@/shared/functions/escapeJsonLd'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
@@ -49,9 +50,12 @@ const schema = escapeJsonLd({
 <link href={SITE_ICON_URLS.manifest} rel="manifest" />
 <meta content={THEME_COLOR} name="theme-color" />
 
-{/* Before <body>, so the first frame has the right theme and the controls work as soon as they are visible. */}
+{
+  /* Before <body>, so the first frame has the right theme and books, and the controls work as soon as they are visible. */
+}
 <script is:inline set:html={themeScript({ storageKey: THEME_STORAGE_KEY })} />
 <script is:inline set:html={navigationOverlayScript()} />
+<BookListScript />
 
 <link href={cleanUrl} rel="canonical" />
 <link

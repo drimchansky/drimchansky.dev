@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro'
 
+import { Badge, Prose, Rating, Text } from '@drimworks/ui'
 import { Picture } from 'astro:assets'
 
 import type { Locale } from '@/app/i18n'
@@ -8,7 +9,6 @@ import type { Locale } from '@/app/i18n'
 import { t } from '@/app/i18n'
 
 import { getBookText } from '../functions/getBookText'
-import StarRating from './star-rating.astro'
 
 interface Props {
   author: { en: string; ru: string }
@@ -29,12 +29,12 @@ const displayAuthor = getBookText(author, locale)
 const langLabels = { en: 'langEn', ru: 'langRu' } as const
 ---
 
-<li class="flex items-start gap-4 py-3" data-type={type}>
+<li class="book-row" data-type={type}>
   <Picture
     src={cover}
     formats={['avif', 'webp']}
     alt={displayTitle}
-    class="border-border-strong h-auto w-16 shrink-0 rounded-sm border object-cover"
+    class="book-cover"
     width={64}
     densities={[1.5, 2]}
     loading="lazy"
@@ -42,31 +42,33 @@ const langLabels = { en: 'langEn', ru: 'langRu' } as const
   />
 
   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span class="text-fg font-sans text-base leading-snug font-medium">
-      {displayTitle}
-    </span>
-    <span class="text-fg-subtle text-sm">
-      {displayAuthor}
-    </span>
-    <div class="mt-0.5 flex items-center gap-2">
-      {!skipped && <StarRating rating={rating} />}
-      <span class="text-fg-subtle bg-surface border-border-strong rounded border px-1.5 py-0 text-xs leading-relaxed">
-        {t(locale, langLabels[language])}
-      </span>
+    <Text element="span" weight="emphasized">
+      <span class="block text-wrap">{displayTitle}</span>
+    </Text>
+    <Text element="span" size="small" tone="muted">
+      <span class="block text-wrap">{displayAuthor}</span>
+    </Text>
+    <div class="book-details">
       {
-        skipped && (
-          <span class="text-fg-subtle bg-surface border-border-strong rounded border px-1.5 py-0 text-xs leading-relaxed">
-            {t(locale, 'skipped')}
+        !skipped && rating !== null && rating > 0 && (
+          <span class="book-rating">
+            <Rating
+              value={rating}
+              label={t(locale, 'ratingLabel').replace('{rating}', new Intl.NumberFormat(locale).format(rating))}
+            />
           </span>
         )
       }
+      <Badge appearance="outline">{t(locale, langLabels[language])}</Badge>
+      {skipped && <Badge appearance="outline">{t(locale, 'skipped')}</Badge>}
     </div>
     {
       descriptionHtml && (
-        <div
-          class="text-fg-muted mt-2 max-w-prose text-sm leading-relaxed [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&>*:first-child]:mt-0"
-          set:html={descriptionHtml}
-        />
+        <div class="book-description">
+          <Prose>
+            <Fragment set:html={descriptionHtml} />
+          </Prose>
+        </div>
       )
     }
   </div>

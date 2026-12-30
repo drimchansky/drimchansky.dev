@@ -29,6 +29,59 @@
 - **Next step:** check the native element rules and the Callout border mix after each library update
 - **Decision needed:** none. The site owns the typography of its notes
 
+### Filter buttons with one always on
+
+- **Source:** `src/components/bookshelf/ui/book-filter.astro` and `book-list-script.astro`, against
+  `design/components/filter-chip.md` § Consumer obligations in `@drimworks/ui` 0.4.1
+- **Component:** `FilterChip`
+- **Scope:** the three filter buttons on the English and Russian bookshelf
+- **Reason:** the contract asks a group to release a pressed chip when it is pressed again, and to keep `count` equal to
+  the number of items the filter shows. `SegmentedControl` always keeps one option, but has no counts
+- **Need:** the visitor sees how many books are read or being read now, and "All" is an obvious way back from a filter
+- **Actual result:** the group has a third chip, "All", and exactly one chip is pressed. Pressing it again changes nothing.
+  The counts leave out books that the owner gave up on, while the list still shows them with the badge "Did not finish"
+- **Expected result:** a group of chips can have a chip for the whole list, and a count can describe a documented part of
+  the list
+- **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` checks the buttons, the counts and the visible books in both
+  languages. `prepareBooksList.test.ts` covers the counts
+- **Next step:** the design-system owner decides on both cases. After every `@drimworks/ui` update, compare
+  `filter-chip.md` § Use without React with the site's script
+- **Decision needed:** none for this site. Its owner chose three buttons with one always on. The counts are as before
+
+### Books hidden by CSS alone
+
+- **Source:** the README of `@drimworks/ui` 0.4.1 § Filter a list without React, against
+  `src/components/bookshelf/ui/book-list-script.astro`
+- **Need:** a shared link such as `?type=fiction` never shows the other books first, also on a slow connection, and Back
+  returns to the same book
+- **Actual result:** the script writes the filter to `data-type-filter` on `<html>`, and rules in `content.css` hide the
+  other books and the years without a match. The README's example sets `hidden` on every item. For a long list on a slow
+  connection the README only advises a temporary mark, removed once `hidden` is set. The site keeps the mark, so a book
+  that arrives later is hidden from its first frame and the script does not have to visit every row. On `popstate` the
+  site also sends a `scroll` event first. Without the Navigation API, in Safari before 26.2 and Firefox before 147,
+  Astro's router otherwise stores the place of the entry it leaves after the list has changed, and a later Back or
+  Forward between two filters lands at another book. The example has the same order
+- **Expected result:** the example can keep the mark and hide items by CSS alone, and it keeps the place between two
+  filters in browsers without the Navigation API
+- **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` holds back a part of the page and checks every frame, and
+  returns to a filtered list with Back and Forward
+- **Next step:** compare the script with the example after every `@drimworks/ui` update
+- **Decision needed:** none
+
+### Typography and spacing on the bookshelf
+
+- **Source:** `src/components/bookshelf/ui/book-item.astro` and the `.book-*` rules in `src/app/styles/content.css`
+- **Need:** a dense list of covers with a title, an author, a rating, badges and a short description
+- **Actual result:** the rows set public tokens on the site's own elements: lower line heights, square and lighter
+  badges, smaller stars, and smaller text in `Prose`. `Text` and `Prose` wrap with `text-wrap: pretty`, which moves words
+  to the next line on phones. A span inside each `Text` and a rule for the paragraphs of a description restore the normal
+  wrapping
+- **Expected result:** a dense row can keep these sizes through public inputs
+- **Evidence:** `tests/visual/bookshelf-page.spec.ts`, and `tests/e2e/content-layout.spec.ts` for narrow windows and
+  larger browser fonts
+- **Next step:** check the rows after each library update
+- **Decision needed:** none. The site owns the typography of its list
+
 ### Overlay content that fills the height below the Close button
 
 - **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu

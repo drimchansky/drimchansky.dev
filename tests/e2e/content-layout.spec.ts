@@ -7,7 +7,8 @@ import { getMenuButton } from './utils/getHeaderControls'
 import { setBrowserFontSize } from './utils/setBrowserFontSize'
 
 for (const locale of supportedLocales) {
-  for (const path of [`/${locale}/notes/`, `/${locale}/notes/content-test/`]) {
+  const bookshelf = `/${locale}/bookshelf/`
+  for (const path of [`/${locale}/notes/`, `/${locale}/notes/content-test/`, bookshelf]) {
     test(`read ${path} › should fit narrow windows and larger browser fonts`, async ({ isMobile, page }) => {
       test.skip(isMobile, 'The sizes are set by the test')
       const main = page.getByRole('main')
@@ -18,7 +19,8 @@ for (const locale of supportedLocales) {
         await page.evaluate(() => document.fonts.ready)
 
         const widths = [320, 360, 390, 22 * fontSize - 1, 22 * fontSize]
-        if (fontSize === 16) widths.push(160)
+        // Five rating stars next to a cover need more than 160px.
+        if (fontSize === 16 && path !== bookshelf) widths.push(160)
         for (const width of widths) {
           await page.setViewportSize({ height: 800, width })
           const details = `${fontSize}px font, ${width}px window`

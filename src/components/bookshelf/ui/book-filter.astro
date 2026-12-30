@@ -1,7 +1,11 @@
 ---
+import { FilterChip, Inline } from '@drimworks/ui'
+
 import type { Locale } from '@/app/i18n'
 
 import { t } from '@/app/i18n'
+
+import BookListScript from './book-list-script.astro'
 
 interface Props {
   counts: { all: number; fiction: number; nonFiction: number }
@@ -17,94 +21,16 @@ const filters = [
 ] as const
 ---
 
-<div class="flex flex-wrap gap-1" role="group" id="book-filter">
-  {
-    filters.map(({ count, label, value }) => (
-      <button
-        class:list={[
-          'focus-ring cursor-pointer rounded-full border px-3 py-1 text-sm whitespace-nowrap transition-colors',
-          'border-border-strong text-fg-subtle',
-          'hoverable:not-aria-pressed:text-fg hoverable:not-aria-pressed:border-fg',
-          'aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-surface aria-pressed:cursor-default'
-        ]}
-        type="button"
-        data-filter={value}
-        aria-pressed={value === 'all' ? 'true' : 'false'}
-      >
-        {label} ({count})
-      </button>
-    ))
-  }
+<div class="book-filter">
+  <Inline gap="2xs" role="group" aria-label={t(locale, 'bookType')}>
+    {
+      filters.map(({ count, label, value }) => (
+        <FilterChip count={count} data-filter={value} disabled pressed={value === 'all'} size="compact">
+          {label}
+        </FilterChip>
+      ))
+    }
+  </Inline>
 </div>
 
-<script is:inline>
-  // Hydrate the filter from the URL before first paint, so a shared
-  // ?type= link renders already filtered with no flash of the full list.
-  // Item/section hiding is pure CSS keyed off html[data-type-filter]; this only
-  // sets that attribute (+ aria-pressed). Apply it synchronously at parse, and
-  // again on astro:after-swap (the pre-paint hook ClientRouter fires on
-  // view-transition navs). All filter writes use replaceState, so no popstate
-  // listener is needed.
-  ;(() => {
-    function applyBookFilter() {
-      const raw = new URLSearchParams(window.location.search).get('type')
-      const filter = raw === 'fiction' || raw === 'non-fiction' ? raw : 'all'
-      const root = document.documentElement
-
-      if (filter === 'all') {
-        delete root.dataset.typeFilter
-      } else {
-        root.dataset.typeFilter = filter
-      }
-
-      const group = document.getElementById('book-filter')
-      if (!group) return
-      for (const btn of group.querySelectorAll('[data-filter]')) {
-        btn.setAttribute('aria-pressed', btn.dataset.filter === filter ? 'true' : 'false')
-      }
-    }
-
-    applyBookFilter()
-    document.addEventListener('astro:after-swap', applyBookFilter)
-  })()
-</script>
-
-<script>
-  // Click interactivity. Re-bound on every astro:page-load because ClientRouter
-  // swaps #book-filter on navigation. The pre-paint hydration above owns the
-  // initial/visual state; this reacts to user clicks and keeps the URL in sync.
-  document.addEventListener('astro:page-load', () => {
-    const group = document.getElementById('book-filter')
-    if (!group) return
-
-    const buttons = group.querySelectorAll<HTMLButtonElement>('[data-filter]')
-
-    function apply(filter: string) {
-      const root = document.documentElement
-      if (filter === 'all') {
-        delete root.dataset.typeFilter
-      } else {
-        root.dataset.typeFilter = filter
-      }
-      for (const btn of buttons) {
-        btn.setAttribute('aria-pressed', btn.dataset.filter === filter ? 'true' : 'false')
-      }
-
-      // Sync to the URL without adding history entries (Back stays page-level);
-      // omit the param for "all" so the canonical URL stays clean, and preserve
-      // any other existing query params.
-      const url = new URL(window.location.href)
-      if (filter === 'all') {
-        url.searchParams.delete('type')
-      } else {
-        url.searchParams.set('type', filter)
-      }
-      history.replaceState(history.state, '', url)
-    }
-
-    group.addEventListener('click', e => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]')
-      if (btn?.dataset.filter) apply(btn.dataset.filter)
-    })
-  })
-</script>
+<BookListScript />

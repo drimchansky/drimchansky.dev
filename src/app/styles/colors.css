@@ -18,7 +18,6 @@
   --c-surface: var(--ui-color-background);
   --c-highlight: oklch(98.75% 0.0654 107.54);
   --c-border: var(--ui-color-border);
-  --c-border-strong: var(--ui-color-border-strong);
   --c-fg: var(--ui-color-text);
   --c-fg-muted: light-dark(oklch(26.9% 0 0), oklch(90% 0 0));
   --c-fg-subtle: var(--ui-color-text-muted);

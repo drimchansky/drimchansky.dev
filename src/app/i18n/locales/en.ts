@@ -6,6 +6,7 @@ export const en: LocaleCollection = {
   auto: 'Auto',
   backToNotes: 'Back to Notes',
   bookshelf: 'Bookshelf',
+  bookType: 'Book type',
   close: 'Close',
   currentlyReading: 'Currently reading',
   dark: 'Dark',

@@ -6,6 +6,7 @@ export const ru: LocaleCollection = {
   auto: 'Авто',
   backToNotes: 'Назад к заметкам',
   bookshelf: 'Книжная полка',
+  bookType: 'Тип книги',
   close: 'Закрыть',
   currentlyReading: 'Сейчас читаю',
   dark: 'Темная',
