@@ -35,7 +35,7 @@ const contacts = siteInfo.socialLinks
               target="_blank"
               tone="neutral"
             >
-              {content.split(/(?<=[/@])/).map((part, index) => [index > 0 && <wbr />, part])}
+              {content.split(/(?<=[/@])/).map((part, index) => [index > 0 && <wbr aria-hidden="true" />, part])}
             </Link>
           </li>
         ))

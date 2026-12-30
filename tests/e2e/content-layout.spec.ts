@@ -59,10 +59,15 @@ for (const locale of supportedLocales) {
     const main = page.getByRole('main')
     const contacts = siteInfo.socialLinks.filter(({ showOnResumePage }) => showOnResumePage)
     const rows = new Set<number>()
+    const session = await page.context().newCDPSession(page)
+    const { root } = await session.send('DOM.getDocument')
     for (const { content, url } of contacts) {
       const link = main.getByRole('link', { exact: true, name: content })
       await expect(link).toHaveAttribute('href', url)
       await expect(link).toHaveAccessibleDescription(url.startsWith('https:') ? t(locale, 'opensInNewTab') : '')
+      // Chromium adds a space to the name at a `<wbr>`. Playwright works out names itself and misses it.
+      const query = { accessibleName: content, nodeId: root.nodeId, role: 'link' }
+      expect((await session.send('Accessibility.queryAXTree', query)).nodes, content).toHaveLength(1)
       // A hyphen at a line break would read as a part of the address.
       await expect(link).toHaveCSS('hyphens', 'none')
       rows.add((await link.boundingBox())!.y)
