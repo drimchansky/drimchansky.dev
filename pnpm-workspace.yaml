@@ -14,3 +14,7 @@ allowBuilds:
   esbuild: false
   sharp: false
   workerd: false
+
+minimumReleaseAgeExclude:
+  # The site owner's own package, so its new releases do not have to wait
+  - '@drimworks/ui'
