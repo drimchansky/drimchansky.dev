@@ -9,6 +9,7 @@ export type LocaleCollection = {
   auto: string
   backToNotes: string
   bookshelf: string
+  bookType: string
   close: string
   currentlyReading: string
   dark: string

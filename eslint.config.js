@@ -94,9 +94,11 @@ export default [
   },
   {
     files: [
+      'src/components/bookshelf/**/*.astro',
       'src/components/header/**/*.astro',
       'src/components/notes/**/*.astro',
       'src/pages/404.astro',
+      'src/pages/\\[lang\\]/bookshelf.astro',
       'src/pages/\\[lang\\]/index.astro',
       'src/pages/\\[lang\\]/notes.astro',
       'src/pages/\\[lang\\]/notes/\\[note\\].astro',

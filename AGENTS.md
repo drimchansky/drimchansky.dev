@@ -44,9 +44,9 @@
 
 ## Design system
 
-The header, phone menu, home page, 404 pages and notes use `@drimworks/ui`. The resume and
-bookshelf pages still use the components in `src/shared/ui/`. Read `node_modules/@drimworks/ui/design/use.md` before
-changing a migrated surface, and record a missing capability or an exception in `design-gaps.md`.
+The header, phone menu, home page, 404 pages, notes and bookshelf use `@drimworks/ui`. Only the resume page still uses
+the components in `src/shared/ui/`. Read `node_modules/@drimworks/ui/design/use.md` before changing a migrated surface,
+and record a missing capability or an exception in `design-gaps.md`.
 
 - **Imports:** ESLint stops the migrated files from importing `src/shared/ui/`, except for `avatar.astro`
 - **Static by default:** render library components in `.astro` files without a `client:` directive, so they ship no
@@ -63,6 +63,13 @@ changing a migrated surface, and record a missing capability or an exception in 
 - **Notes:** the archive uses a `Stack` list named by each year. Keep the title link inside the level 3 heading.
   The note body uses `Prose`, with native Markdown elements styled under `.note-body`. Verify the text language of
   untranslated entries. The test note in Russian is in Russian even though it shows the untranslated notice
+- **Bookshelf:** one script, `book-list-script.astro`, owns the filter. It sets `data-type-filter` on `<html>`, and only
+  CSS hides books. Every page renders it in the `<head>` before Astro's router, so Back finds the list already filtered,
+  and the bookshelf renders it once more right after the buttons, so they work while the page is still loading. Exactly
+  one button is pressed, and the counts leave out skipped books. Test Back in Firefox and WebKit too, because CI runs
+  only Chromium
+- **Package updates:** after an update of `@drimworks/ui`, compare `design/components/filter-chip.md` § Use without
+  React with that script, and look at every changed Linux picture before you accept it
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
 - **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
   Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. The older `--c-*` names go

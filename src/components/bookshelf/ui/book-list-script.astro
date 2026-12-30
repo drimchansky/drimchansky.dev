@@ -1,0 +1,71 @@
+---
+/**
+ * Filters the books by `?type=`. Follows "Filter a list without React" in the README of `@drimworks/ui`, except that
+ * only a mark on <html> hides books: it is there before the first paint and also covers books that arrive later.
+ * The rules for the mark are in `content.css`.
+ *
+ * Runs twice. In the <head> of every page, before Astro's router, so Back finds the listeners on the page it leaves.
+ * Then right after the buttons, so they work while the list is still loading.
+ *
+ * - `popstate` and `pageshow` can come when the address already belongs to another page. The list must not change then.
+ * - The next page needs its filter before the swap, because the router scrolls it right after. It is set again after
+ *   the swap, because a click or a second Back can come in between.
+ * - Firefox restores a wrong place on Back unless the filtered list is measured at once.
+ */
+---
+
+<script is:inline>
+  ;(() => {
+    if (window.showBooks) return window.showBooks()
+
+    let path = ''
+    const isLeaving = () => location.pathname !== path
+
+    const showBooks = (page = document, address = location) => {
+      if (page === document) path = address.pathname
+      const type = new URLSearchParams(address.search).get('type')
+      const isFiltered = /\/bookshelf\/?$/.test(address.pathname) && ['fiction', 'non-fiction'].includes(type)
+      if (isFiltered) page.documentElement.dataset.typeFilter = type
+      else delete page.documentElement.dataset.typeFilter
+
+      for (const button of page.querySelectorAll('[data-filter]')) {
+        button.setAttribute('aria-pressed', button.dataset.filter === (isFiltered ? type : 'all'))
+        button.disabled = false
+      }
+    }
+
+    const showAgain = () => {
+      if (isLeaving()) return
+      showBooks()
+      document.body.getBoundingClientRect()
+    }
+
+    document.addEventListener('click', ({ target }) => {
+      const type = target.closest?.('[data-filter]')?.dataset.filter
+      if (!type || isLeaving()) return
+      // `searchParams` would encode the other fields anew.
+      const query = location.search.slice(1).split('&')
+      const fields = query.filter(field => field && !new URLSearchParams(field).has('type'))
+      if (type !== 'all') fields.push(`type=${type}`)
+      const search = fields.length ? `?${fields.join('&')}` : ''
+      history.replaceState(history.state, '', location.pathname + search + location.hash)
+      showBooks()
+    })
+    window.addEventListener('popstate', showAgain)
+    window.addEventListener('pageshow', showAgain)
+    document.addEventListener('astro:before-swap', ({ newDocument, signal, to }) => {
+      showBooks(newDocument, to)
+      document.addEventListener(
+        'astro:after-swap',
+        () => {
+          path = signal.aborted ? to.pathname : location.pathname
+          if (!isLeaving()) showBooks()
+        },
+        { once: true }
+      )
+    })
+
+    window.showBooks = showBooks
+    showBooks()
+  })()
+</script>

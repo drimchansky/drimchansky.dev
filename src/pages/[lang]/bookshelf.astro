@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, ImageMetadata } from 'astro'
 
+import { Container, Heading, Stack } from '@drimworks/ui'
 import { getCollection } from 'astro:content'
 
 import { getLocale, supportedLocales, t } from '@/app/i18n'
@@ -8,9 +9,6 @@ import BaseLayout from '@/app/layouts/base-layout.astro'
 import { BookFilter, BookItem, filterBooks, prepareBooksList } from '@/components/bookshelf'
 import { Header } from '@/components/header'
 import { renderMarkdown } from '@/shared/functions/renderMarkdown'
-import Container from '@/shared/ui/container.astro'
-import TypographyH1 from '@/shared/ui/typography/typography-h1.astro'
-import TypographyH2 from '@/shared/ui/typography/typography-h2.astro'
 
 export const getStaticPaths = (async () =>
   supportedLocales.map(lang => ({ params: { lang } }))) satisfies GetStaticPaths
@@ -18,6 +16,11 @@ export const getStaticPaths = (async () =>
 const locale = getLocale(Astro.currentLocale)
 const books = filterBooks(await getCollection('books'))
 const { counts, currentlyReading, readByYear } = prepareBooksList(books)
+
+const groups = [
+  { books: currentlyReading, count: undefined, id: 'books-current', title: t(locale, 'currentlyReading') },
+  ...readByYear.map(([year, books]) => ({ books, count: books.length, id: `books-${year}`, title: year }))
+].filter(({ books }) => books.length > 0)
 
 const covers = import.meta.glob<{ default: ImageMetadata }>('/src/assets/covers/*.jpg', {
   eager: true
@@ -34,60 +37,40 @@ function getCover(filename: string): ImageMetadata {
 <BaseLayout title=`${t(Astro.currentLocale, 'bookshelf')} – ${t(Astro.currentLocale, 'fullName')}`>
   <Header slot="header" />
 
-  <div>
-    <Container content class="py-12">
-      <TypographyH1>{t(Astro.currentLocale, 'bookshelf')}</TypographyH1>
+  <div class="content-page py-12">
+    <Container width="readable">
+      <Heading level={1} size="page">{t(locale, 'bookshelf')}</Heading>
 
-      <div class="mt-6">
-        <BookFilter locale={locale} counts={counts} />
-      </div>
+      <BookFilter locale={locale} counts={counts} />
 
       {
-        currentlyReading.length > 0 && (
-          <section data-book-group class="mt-6">
-            <TypographyH2 class="bg-surface border-border sticky top-0 border-b-2 pt-2 pb-2">
-              {t(Astro.currentLocale, 'currentlyReading')}
-            </TypographyH2>
-            <ul class="mt-2 list-none" role="list">
-              {currentlyReading.map(book => (
+        groups.map(({ books, count, id, title }) => (
+          <section aria-labelledby={id} data-book-group>
+            <div class="content-year book-year">
+              <Heading level={2} size="section">
+                <span id={id}>{title}</span>
+                {count && (
+                  <>
+                    &nbsp;<span class="text-sm font-normal">({count})</span>
+                  </>
+                )}
+              </Heading>
+            </div>
+            <Stack element="ul" gap="none" aria-labelledby={id}>
+              {books.map(({ data }) => (
                 <BookItem
-                  title={book.data.title}
-                  author={book.data.author}
-                  cover={getCover(book.data.cover)}
-                  rating={book.data.rating}
-                  language={book.data.language}
-                  type={book.data.type}
-                  skipped={book.data.skipped}
+                  title={data.title}
+                  author={data.author}
+                  cover={getCover(data.cover)}
+                  rating={data.rating}
+                  language={data.language}
+                  type={data.type}
+                  skipped={data.skipped}
                   locale={locale}
-                  descriptionHtml={renderMarkdown(book.data.description?.[locale])}
+                  descriptionHtml={renderMarkdown(data.description?.[locale])}
                 />
               ))}
-            </ul>
-          </section>
-        )
-      }
-
-      {
-        readByYear.map(([year, books]) => (
-          <section data-book-group class="mt-6">
-            <TypographyH2 class="bg-surface border-border sticky top-0 border-b-2 pt-2 pb-2">
-              {year}&nbsp;<span class="text-sm font-normal">({books.length})</span>
-            </TypographyH2>
-            <ul class="mt-2 list-none" role="list">
-              {books.map(book => (
-                <BookItem
-                  title={book.data.title}
-                  author={book.data.author}
-                  cover={getCover(book.data.cover)}
-                  rating={book.data.rating}
-                  language={book.data.language}
-                  type={book.data.type}
-                  skipped={book.data.skipped}
-                  locale={locale}
-                  descriptionHtml={renderMarkdown(book.data.description?.[locale])}
-                />
-              ))}
-            </ul>
+            </Stack>
           </section>
         ))
       }
