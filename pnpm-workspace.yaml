@@ -15,6 +15,9 @@ allowBuilds:
   sharp: false
   workerd: false
 
+# Refuse a version that is too new or ask first, instead of adding it to the exceptions below unasked
+minimumReleaseAgeStrict: true
+
 minimumReleaseAgeExclude:
   # The site owner's own package, so its new releases do not have to wait
   - '@drimworks/ui'
