@@ -16,4 +16,5 @@ allowBuilds:
   workerd: false
 
 minimumReleaseAgeExclude:
-  - '@drimworks/ui@0.4.1'
+  # The site owner's own package, so its new releases do not have to wait
+  - '@drimworks/ui'
