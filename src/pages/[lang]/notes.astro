@@ -1,17 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro'
 
+import { Container, Heading, Link, Stack, Text } from '@drimworks/ui'
 import { getCollection } from 'astro:content'
 
 import { getLocale, supportedLocales, t } from '@/app/i18n'
 import BaseLayout from '@/app/layouts/base-layout.astro'
 import { Header } from '@/components/header'
 import { filterNotes, prepareNotesList, RssLink } from '@/components/notes'
-import Container from '@/shared/ui/container.astro'
-import TypographyH1 from '@/shared/ui/typography/typography-h1.astro'
-import TypographyH2 from '@/shared/ui/typography/typography-h2.astro'
-import TypographyH3 from '@/shared/ui/typography/typography-h3.astro'
-import TypographySpan from '@/shared/ui/typography/typography-span.astro'
 
 export const getStaticPaths = (async () =>
   supportedLocales.map(lang => ({ params: { lang } }))) satisfies GetStaticPaths
@@ -26,42 +22,41 @@ const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', mont
 <BaseLayout title=`${t(Astro.currentLocale, 'notes')} – ${t(Astro.currentLocale, 'fullName')}`>
   <Header slot="header" />
 
-  <div>
-    <Container content class="py-12">
-      <TypographyH1>
-        {t(Astro.currentLocale, 'notes')}
-        <sup>
-          {' '}<RssLink class="ml-0.5" />
-        </sup>
-      </TypographyH1>
+  <div class="content-page py-12">
+    <Container width="readable">
+      <Heading level={1} size="page">
+        {t(locale, 'notes')}
+        <sup>{' '}<RssLink /></sup>
+      </Heading>
 
       {
-        notesGrouped.map(([year, notes]) => {
-          return (
-            <>
-              <TypographyH2 class="border-border border-b-2 pt-8 pb-2">{year}</TypographyH2>
-
-              <ul class="mt-2 list-none" role="list">
-                {notes.map(({ data, url }) => {
-                  return (
-                    <li class="flex items-center justify-between gap-4">
-                      <a class="text-fg focus-ring link-underline block py-1.5" href={url}>
-                        <TypographyH3>
-                          <TypographySpan>{data.title}</TypographySpan>
-                        </TypographyH3>
-                      </a>
-                      <TypographySpan class="text-fg-subtle text-sm text-nowrap no-underline">
-                        <time datetime={data.publishingDate.toISOString()}>
-                          {monthDayFormatter.format(data.publishingDate)}
-                        </time>
-                      </TypographySpan>
-                    </li>
-                  )
-                })}
-              </ul>
-            </>
-          )
-        })
+        notesGrouped.map(([year, notes]) => (
+          <section aria-labelledby={`notes-${year}`}>
+            <div class="content-year">
+              <Heading level={2} size="section" id={`notes-${year}`}>
+                {year}
+              </Heading>
+            </div>
+            <Stack element="ul" gap="none" aria-labelledby={`notes-${year}`}>
+              {notes.map(({ data, url }) => (
+                <li class="note-row">
+                  <Heading level={3} size="item">
+                    <span class="font-sans text-base font-normal">
+                      <Link href={url} tone="neutral">
+                        {data.title}
+                      </Link>
+                    </span>
+                  </Heading>
+                  <Text element="span" size="small" tone="muted">
+                    <time class="whitespace-nowrap" datetime={data.publishingDate.toISOString()}>
+                      {monthDayFormatter.format(data.publishingDate)}
+                    </time>
+                  </Text>
+                </li>
+              ))}
+            </Stack>
+          </section>
+        ))
       }
     </Container>
   </div>

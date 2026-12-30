@@ -124,7 +124,7 @@ jobs:
               status=$(curl -sS -o "$smoke_dir/missing" -w '%{http_code}' -H "Accept: $accept" "$base$1")
               test "$status" = 404
               grep -q "<html[^>]* lang=\"$2\"" "$smoke_dir/missing"
-              grep -q "<h1[^>]*>$3</h1>" "$smoke_dir/missing"
+              grep -q "<h1[^>]*><span[^>]*>$3</span></h1>" "$smoke_dir/missing"
             done
           }
           for path in /ru/missing/ /ru/notes/missing/ /ru/missing.md /ru/404.md; do check_missing "$path" ru 'Страница не найдена'; done

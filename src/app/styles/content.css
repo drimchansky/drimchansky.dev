@@ -1,0 +1,209 @@
+@layer components {
+  .content-page {
+    --ui-width-readable: calc(800px - 2rem);
+    --ui-gutter: 1rem;
+    --ui-font-size-2xl: var(--text-4xl);
+    --ui-line-height-tight: var(--text-4xl--line-height);
+    --ui-line-height-normal: var(--text-sm--line-height);
+    --running-text: light-dark(oklch(26.9% 0 0), oklch(90% 0 0));
+
+    @media (width < 22rem) {
+      hyphenate-limit-chars: 12 4 4;
+      hyphens: auto;
+    }
+  }
+
+  .content-year {
+    --ui-font-size-xl: var(--text-3xl);
+    --ui-line-height-tight: var(--text-3xl--line-height);
+
+    padding-block: 2rem 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 2px solid var(--ui-color-border);
+  }
+
+  .note-row {
+    --ui-font-size-md: var(--text-2xl);
+    --ui-line-height-tight: var(--text-2xl--line-height);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-md);
+    padding-block: 0.375rem;
+  }
+
+  .note-updated {
+    background-color: oklch(98.75% 0.0654 107.54);
+    color: oklch(51.03% 0 0);
+  }
+
+  .note-untranslated {
+    --ui-callout-radius: var(--ui-radius-sm);
+    --ui-color-surface-muted: light-dark(oklch(99% 0.004 80), oklch(20.5% 0.004 80));
+    /* Callout mixes 30% of this colour into its background for the border. */
+    --ui-color-text-muted: light-dark(oklch(72.33% 0.0073 80), oklch(52% 0 0));
+    --ui-font-size-sm: 1rem;
+    --ui-line-height-normal: 1.5;
+  }
+
+  .note-body {
+    --ui-color-accent-text: var(--running-text);
+    --ui-font-mono: var(--font-mono);
+    --ui-font-size-xl: var(--text-3xl);
+    --ui-font-size-lg: var(--text-2xl);
+    --ui-line-height-relaxed: 1.7;
+    --ui-space-md: 1.5rem;
+    --ui-space-lg: 1.25rem;
+    --ui-space-xl: 2rem;
+    --code-background: light-dark(oklch(97% 0.005 80), oklch(26.9% 0.004 80));
+    --code-text: light-dark(oklch(26.9% 0 0), oklch(87% 0 0));
+
+    & :is(h2, h3, h4) {
+      margin-bottom: 1rem;
+    }
+
+    & h2 {
+      line-height: var(--text-3xl--line-height);
+    }
+
+    & h2:not(:first-child) {
+      margin-top: 3.5rem;
+    }
+
+    & h3 {
+      line-height: var(--text-2xl--line-height);
+    }
+
+    & h4 {
+      font-size: var(--text-xl);
+      line-height: var(--text-xl--line-height);
+    }
+
+    & :is(h2, h3, h4) + :is(p, ul, ol, pre, figure, table) {
+      margin-top: 1.5rem;
+    }
+
+    & h2 + :is(h3, h4) {
+      margin-top: 1rem;
+    }
+
+    & :is(h2, h3, h4) a {
+      color: var(--ui-color-text-muted);
+      opacity: 0;
+      text-decoration: none;
+    }
+
+    & :is(h2, h3, h4):hover a,
+    & :is(h2, h3, h4) a:focus-visible {
+      opacity: 1;
+    }
+
+    & .icon::before {
+      padding-inline: 0.25em;
+      content: '#';
+      font-weight: bolder;
+    }
+
+    @media (hover: hover) {
+      & a:hover {
+        color: var(--ui-color-text);
+      }
+    }
+
+    & :is(p, li, td) {
+      color: var(--running-text);
+    }
+
+    & li > ul {
+      list-style-type: disc;
+    }
+
+    & blockquote {
+      padding-inline-start: 1.25rem;
+      border-color: var(--ui-color-border);
+      margin-top: 1rem;
+      font-style: italic;
+    }
+
+    & blockquote > p:first-child {
+      margin-top: 1.5rem;
+    }
+
+    & hr {
+      border-color: canvastext;
+      margin-block: 1.5rem;
+    }
+
+    & hr + :is(p, ul, ol, pre, figure, table) {
+      margin-top: 1.5rem;
+    }
+
+    & figure {
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    & img {
+      border-radius: 0.313rem;
+      margin-inline: auto;
+      background-clip: content-box;
+      box-shadow:
+        0 2px 8px rgb(0 0 0 / 15%),
+        0 1px 3px rgb(0 0 0 / 10%);
+    }
+
+    & img:not(figure img) {
+      margin-block: 1.5rem 1rem;
+    }
+
+    & pre {
+      border: 0;
+      line-height: 1.5;
+    }
+
+    & code:not(pre code) {
+      padding: 0.2rem 0.3rem;
+      border-radius: 0;
+      background-color: var(--code-background);
+      color: var(--code-text);
+      line-height: var(--text-sm--line-height);
+    }
+
+    & :is(th, td) {
+      padding-inline: 0.75rem;
+      vertical-align: middle;
+    }
+
+    & th {
+      border-bottom: 2px solid var(--ui-color-border);
+    }
+
+    & mark {
+      padding: 0.1rem 0.2rem;
+      border-radius: 0.2rem;
+      background: oklch(98.75% 0.0654 107.54);
+    }
+
+    & kbd {
+      padding: 0.15rem 0.4rem;
+      border: 1px solid var(--ui-color-border);
+      border-radius: 0.25rem;
+      background: var(--code-background);
+      box-shadow: 0 1px 0 var(--ui-color-border);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+    }
+
+    & abbr[title] {
+      cursor: help;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+
+    & :is(del, s) {
+      color: var(--ui-color-text-muted);
+    }
+  }
+}

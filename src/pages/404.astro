@@ -15,9 +15,13 @@ const locale = getLocale(Astro.currentLocale)
     <Container width="readable">
       <Stack align="center" gap="xl">
         <Stack align="center" gap="none">
-          <p class="font-heading text-[8rem] leading-none font-semibold select-none" aria-hidden="true">404</p>
+          <p class="font-heading text-[min(8rem,60vw)] leading-none font-semibold select-none" aria-hidden="true">
+            404
+          </p>
 
-          <Heading level={1} size="display">{t(Astro.currentLocale, 404)}</Heading>
+          <Heading level={1} size="display">
+            <span class="wrap-normal">{t(Astro.currentLocale, 404)}</span>
+          </Heading>
         </Stack>
 
         <ActionLink href={`/${locale}/`} variant="primary">

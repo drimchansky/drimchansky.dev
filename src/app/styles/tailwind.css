@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import '@drimworks/ui/styles.css';
 @import './design-system.css';
+@import './content.css';
 
 @theme {
   --breakpoint-sm: 768px;

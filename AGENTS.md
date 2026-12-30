@@ -44,7 +44,7 @@
 
 ## Design system
 
-The header, the phone menu, the home page and the 404 page are built from `@drimworks/ui`. The resume, notes and
+The header, phone menu, home page, 404 pages and notes use `@drimworks/ui`. The resume and
 bookshelf pages still use the components in `src/shared/ui/`. Read `node_modules/@drimworks/ui/design/use.md` before
 changing a migrated surface, and record a missing capability or an exception in `design-gaps.md`.
 
@@ -58,7 +58,11 @@ changing a migrated surface, and record a missing capability or an exception in 
   marked with `data-overlay-trigger`. Keep the dialog before the button, so a tap works while the page is still loading.
   The menu closes when CSS hides the button, and focus moves to the row marked with `data-desktop-navigation`
 - **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
-  library and utilities such as `print:hidden`, so put host rules in `@layer components` in `design-system.css`
+  library and utilities such as `print:hidden`, so put host rules in `@layer components`. Use `design-system.css` for
+  the shell and `content.css` for content pages
+- **Notes:** the archive uses a `Stack` list named by each year. Keep the title link inside the level 3 heading.
+  The note body uses `Prose`, with native Markdown elements styled under `.note-body`. Verify the text language of
+  untranslated entries. The test note in Russian is in Russian even though it shows the untranslated notice
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
 - **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
   Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. The older `--c-*` names go
