@@ -87,12 +87,14 @@
   site's own elements around the name and the links turn the package's rule off, so their words stay whole. The name also
   gets smaller where its widest word would not fit, with that word's width written down for each language, because
   `Heading` has no size that follows the space. In a 320 px window with a 24 px font, the Russian theme labels still
-  break. On the 404 pages a span keeps the heading words whole, and the digits stop growing at 60vw so they fit
+  break. On the 404 pages a span keeps the heading words whole, and the digits stop growing at 60vw so they fit.
+  The Russian heading also stops growing at 22vw because the fallback font needs more room for «Страница»
 - **Expected result:** the options give up padding before a label breaks, a heading gets smaller before a word breaks, and
   text keeps its words whole in a flex row
 - **Evidence:** `tests/e2e/mobile-menu.spec.ts` and `tests/e2e/page-output.spec.ts` look for broken words at three font
   sizes. At 320 px with a 32 px font the 404 pages used to overflow by 37 px and «Страница» split. The 404 tests
-  cover 16 to 32 px, with and without the heading font, and 200% zoom at 320 px
+  cover 16 to 32 px, with and without the heading font, and 200% zoom at 320 px. Without the cap the fallback font
+  on Linux makes «Страница» 324 px wide in a 320 px window at a 32 px browser font
 - **Next step:** the design-system owner decides whether the components handle this themselves. Until then, run these
   specs after every `@drimworks/ui` update
 - **Decision needed:** let the ordinary `SegmentedControl` shrink its padding, and break words only where a single word is

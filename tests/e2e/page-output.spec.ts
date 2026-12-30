@@ -120,7 +120,7 @@ test('give any page to a feed reader › should offer the feed of its language u
     const href = `${baseURL}/${locale}/feed.xml`
     const feed = await (await request.get(href)).text()
     const [, title] = feed.match(/<channel><title>([^<]+)<\/title>/)!
-    const localePages = pages.filter(({ html }) => html.includes(` lang="${locale}">`))
+    const localePages = pages.filter(({ html }) => html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] === locale)
     expect(localePages.length).toBeGreaterThan(1)
 
     for (const { html, url } of localePages) {

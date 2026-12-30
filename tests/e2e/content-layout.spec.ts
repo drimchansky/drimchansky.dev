@@ -54,6 +54,7 @@ for (const locale of supportedLocales) {
   })
 
   test(`browse notes by keyboard (${locale}) › should reach a named list and skip to the article after navigation`, async ({
+    baseURL,
     page
   }) => {
     await page.goto(`/${locale}/notes/`)
@@ -61,6 +62,7 @@ for (const locale of supportedLocales) {
     const rss = main.getByRole('link', { exact: true, name: 'RSS' })
     await expect(rss).toHaveAccessibleDescription(t(locale, 'opensInNewTab'))
     await expect(rss).toHaveAttribute('target', '_blank')
+    await expect(rss).toHaveAttribute('href', `${baseURL}/${locale}/feed.xml`)
 
     const year = await main.getByRole('heading', { level: 2 }).innerText()
     const list = main.getByRole('list', { name: year })
