@@ -1,4 +1,5 @@
 ---
+import { Stack } from '@drimworks/ui'
 import { getCollection, render as renderEntry } from 'astro:content'
 
 import { getLocale } from '@/app/i18n'
@@ -12,7 +13,7 @@ const positions = (await getCollection('resume'))
   .sort((a, b) => Number(b.data.dateStart) - Number(a.data.dateStart))
 ---
 
-<ul class="space-y-resume-gap m-0 list-none p-0" role="list">
+<Stack element="ul" gap="lg">
   {
     positions.map(async position => {
       const { data } = position
@@ -33,4 +34,4 @@ const positions = (await getCollection('resume'))
       )
     })
   }
-</ul>
+</Stack>

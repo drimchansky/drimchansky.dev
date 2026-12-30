@@ -13,20 +13,6 @@
 
   --ui-color-accent-text: var(--ui-color-text-muted);
   --ui-color-accent-subtle: light-dark(oklch(100% 0 0), var(--ui-color-background));
-
-  --c-outline: var(--ui-color-focus);
-  --c-surface: var(--ui-color-background);
-  --c-highlight: oklch(98.75% 0.0654 107.54);
-  --c-border: var(--ui-color-border);
-  --c-fg: var(--ui-color-text);
-  --c-fg-muted: light-dark(oklch(26.9% 0 0), oklch(90% 0 0));
-  --c-fg-subtle: var(--ui-color-text-muted);
-  --c-btn: var(--ui-color-accent);
-  --c-btn-hover: light-dark(oklch(52.08% 0 0), oklch(45% 0 0));
-  --c-btn-active: oklch(69.93% 0 0);
-  --c-btn-fg: var(--ui-color-on-accent);
-  --c-code: light-dark(oklch(97% 0.005 80), oklch(26.9% 0.004 80));
-  --c-code-fg: light-dark(oklch(26.9% 0 0), oklch(87% 0 0));
 }
 
 @media print {

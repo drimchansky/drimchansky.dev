@@ -6,7 +6,7 @@ export type SocialLink = {
   name: string
   showOnHomePage?: boolean
   showOnResumePage?: boolean
-  url?: string
+  url: string
 }
 
 export type SiteInfo = {

@@ -1,44 +1,40 @@
 ---
+import { Heading, Inline, Link, Text } from '@drimworks/ui'
 import { Icon } from 'astro-icon/components'
 
 import { t } from '@/app/i18n'
 import { siteInfo } from '@/shared/site-info'
-import TypographyH1 from '@/shared/ui/typography/typography-h1.astro'
-import TypographySpan from '@/shared/ui/typography/typography-span.astro'
+
+const contacts = siteInfo.socialLinks
+  .filter(({ showOnResumePage }) => showOnResumePage)
+  .map(contact => ({ ...contact, isEmail: contact.url.startsWith('mailto:') }))
 ---
 
-<header
-  class="flex flex-col justify-between gap-1.5 pb-4 text-center [&_p]:max-w-none"
-  itemtype="https://schema.org/Person"
-  itemscope
->
-  <div>
-    <TypographyH1 class="text-3xl" itemprop="name">{t(Astro.currentLocale, 'fullName')}</TypographyH1>
-    <TypographySpan class="font-heading">{t(Astro.currentLocale, 'location')}</TypographySpan>
-  </div>
+<header class="pb-4 text-center" itemtype="https://schema.org/Person" itemscope>
+  <Heading level={1} size="page" itemProp="name">{t(Astro.currentLocale, 'fullName')}</Heading>
+  <Text element="div">{t(Astro.currentLocale, 'location')}</Text>
 
-  <div>
-    <ul class="mt-1 flex list-none flex-wrap justify-center gap-2" role="list">
+  {/* A hyphen at a line break would read as a part of the address. */}
+  <div class="mt-3.5 hyphens-none">
+    <Inline element="ul" gap="xs" justify="center">
       {
-        siteInfo.socialLinks.map(({ content, id, name, showOnResumePage, url }) => {
-          return (
-            showOnResumePage && (
-              <li class="flex items-center gap-1 [&_span]:text-[0.8125rem] [&_svg]:size-3">
-                <Icon name={id} aria-hidden="true" />
-                <a
-                  class="text-fg link-underline focus-ring print:decoration-1"
-                  href={url}
-                  itemprop={name === 'Email' || name === 'E-mail' ? 'email' : 'sameAs'}
-                  rel="me"
-                  target="_blank"
-                >
-                  <TypographySpan>{content}</TypographySpan>
-                </a>
-              </li>
-            )
-          )
-        })
+        contacts.map(({ content, id, isEmail, url }) => (
+          <li class="flex items-center gap-1 text-[0.8125rem] leading-6 print:leading-5">
+            <Icon name={id} class="size-3 shrink-0" aria-hidden="true" />
+            <Link
+              aria-describedby={isEmail ? undefined : 'new-tab-notice'}
+              href={url}
+              itemProp={isEmail ? 'email' : 'sameAs'}
+              rel="me"
+              target="_blank"
+              tone="neutral"
+            >
+              {content}
+            </Link>
+          </li>
+        ))
       }
-    </ul>
+    </Inline>
   </div>
+  <span id="new-tab-notice" hidden>{t(Astro.currentLocale, 'opensInNewTab')}</span>
 </header>

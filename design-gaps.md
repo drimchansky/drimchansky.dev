@@ -82,6 +82,37 @@
 - **Next step:** check the rows after each library update
 - **Decision needed:** none. The site owns the typography of its list
 
+### Typography and spacing on the resume
+
+- **Source:** `src/components/resume/ui/` and the `.resume*` rules in `src/app/styles/content.css`
+- **Need:** a compact resume that reads well on screen and fits two A4 pages in print
+- **Actual result:** the page sets public tokens on the site's own elements: the heading sizes of the other content
+  pages, positions in the text font, and smaller text and gaps in print. The lists of a position keep their markers inside
+  the text column, through a rule for the native `ul` in `Prose`
+- **Expected result:** a compact document can keep these sizes on screen and in print through public inputs
+- **Evidence:** `tests/visual/resume-page.spec.ts`, and `tests/e2e/content-layout.spec.ts` for narrow windows and larger
+  browser fonts
+- **Next step:** compare the page and both PDFs after each library update
+- **Decision needed:** none. The site owns the typography of its resume
+
+### Printed links without an underline
+
+- **Source:** the print rule for `a` under `.resume` in `src/app/styles/content.css`, against
+  `design/components/link.md` § Public API in `@drimworks/ui` 0.4.1
+- **Component:** `Link`
+- **Scope:** the contact and company links of the resume, only in print and in both PDFs
+- **Reason:** the component always underlines a link and has no input or token to print it plain. Chromium draws a line of
+  one pixel even when `--ui-border-width` is 0. An inner element with `display: inline-block` removes the line, but then
+  each link appears twice in the PDF
+- **Need:** the printed resume shows its links as plain text, and they still work in the PDF
+- **Actual result:** the site removes the underline from the native links on that page in print. The library renders
+  these links, so this departs from its rule to set tokens only
+- **Expected result:** a link can be printed without an underline through a public input
+- **Evidence:** `tests/e2e/page-output.spec.ts` prints the resume and checks a company link
+- **Next step:** the design-system owner decides on a print option for `Link`. Until then, check both PDFs after every
+  `@drimworks/ui` update
+- **Decision needed:** offer a way to print links plain, or document that hosts may do it
+
 ### Overlay content that fills the height below the Close button
 
 - **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu

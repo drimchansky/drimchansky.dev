@@ -35,8 +35,7 @@ export const getStaticPaths = (async () =>
           {
             siteInfo.socialLinks.map(
               ({ name, showOnHomePage, url }) =>
-                showOnHomePage &&
-                url && (
+                showOnHomePage && (
                   <Link
                     aria-describedby="new-tab-notice"
                     href={url}

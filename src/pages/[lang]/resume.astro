@@ -1,14 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro'
 
+import { Container, Heading, Prose } from '@drimworks/ui'
 import { getEntry, render } from 'astro:content'
 
 import { getLocale, supportedLocales, t } from '@/app/i18n'
 import BaseLayout from '@/app/layouts/base-layout.astro'
 import { Header } from '@/components/header'
 import { ResumeDownloadButton, ResumeHeader, ResumePositions } from '@/components/resume'
-import Container from '@/shared/ui/container.astro'
-import TypographyH2 from '@/shared/ui/typography/typography-h2.astro'
 
 export const getStaticPaths = (async () =>
   supportedLocales.map(lang => ({ params: { lang } }))) satisfies GetStaticPaths
@@ -26,33 +25,57 @@ const EducationContent = educationEntry ? (await render(educationEntry)).Content
 <BaseLayout title=`${t(Astro.currentLocale, 'resume')} – ${t(Astro.currentLocale, 'fullName')}`>
   <Header slot="header" />
 
-  <Container content>
-    <article
-      class="markdown text-fg py-12 print:py-0 print:[&_:is(p,li)]:p-0 print:[&_:is(p,li)]:text-sm print:[&_:is(p,li)]:leading-normal print:[&_a]:no-underline [&_p]:mt-0"
-    >
-      <ResumeHeader />
+  <div class="content-page resume py-12 print:py-0">
+    <Container width="readable">
+      <article>
+        <ResumeHeader />
 
-      <TypographyH2 class="mt-1 mb-2 text-2xl">
-        {t(Astro.currentLocale, 'summary')}
-      </TypographyH2>
-      {Summary && <Summary />}
+        <div class="resume-heading mt-1 mb-2">
+          <Heading level={2} size="section">{t(Astro.currentLocale, 'summary')}</Heading>
+        </div>
+        {
+          Summary && (
+            <div class="resume-text">
+              <Prose>
+                <Summary />
+              </Prose>
+            </div>
+          )
+        }
 
-      <TypographyH2 class="mt-8 mb-2 text-2xl">
-        {t(Astro.currentLocale, 'workingExperience')}
-      </TypographyH2>
-      <ResumePositions />
+        <div class="resume-heading mt-8 mb-2">
+          <Heading level={2} size="section">{t(Astro.currentLocale, 'workingExperience')}</Heading>
+        </div>
+        <ResumePositions />
 
-      <TypographyH2 class="mt-8 mb-2 text-2xl">
-        {t(Astro.currentLocale, 'education')}
-      </TypographyH2>
-      {EducationContent && <EducationContent />}
+        <div class="resume-heading mt-8 mb-2">
+          <Heading level={2} size="section">{t(Astro.currentLocale, 'education')}</Heading>
+        </div>
+        {
+          EducationContent && (
+            <div class="resume-text">
+              <Prose>
+                <EducationContent />
+              </Prose>
+            </div>
+          )
+        }
 
-      <TypographyH2 class="mt-8 mb-2 text-2xl">
-        {t(Astro.currentLocale, 'skillsAndLanguages')}
-      </TypographyH2>
-      {SkillsAndLanguagesContent && <SkillsAndLanguagesContent />}
+        <div class="resume-heading mt-8 mb-2">
+          <Heading level={2} size="section">{t(Astro.currentLocale, 'skillsAndLanguages')}</Heading>
+        </div>
+        {
+          SkillsAndLanguagesContent && (
+            <div class="resume-text">
+              <Prose>
+                <SkillsAndLanguagesContent />
+              </Prose>
+            </div>
+          )
+        }
 
-      <ResumeDownloadButton />
-    </article>
-  </Container>
+        <ResumeDownloadButton />
+      </article>
+    </Container>
+  </div>
 </BaseLayout>

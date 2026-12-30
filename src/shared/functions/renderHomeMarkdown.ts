@@ -12,7 +12,7 @@ export const renderHomeMarkdown = (locale: Locale, siteOrigin: string) => {
     .map(({ id, route }) => `- [${t(locale, id)}](${siteOrigin}${requireMarkdownPath(`/${locale}${route}/`)})`)
 
   const links = siteInfo.socialLinks
-    .filter(({ showOnHomePage, url }) => showOnHomePage && url)
+    .filter(({ showOnHomePage }) => showOnHomePage)
     .map(({ name, url }) => `- [${name}](${url})`)
 
   return [

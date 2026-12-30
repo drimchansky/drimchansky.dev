@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { supportedLocales, t } from '@/app/i18n'
+import { siteInfo } from '@/shared/site-info'
 
 import { getBrokenWords } from './utils/getBrokenWords'
 import { getMenuButton } from './utils/getHeaderControls'
@@ -8,7 +9,7 @@ import { setBrowserFontSize } from './utils/setBrowserFontSize'
 
 for (const locale of supportedLocales) {
   const bookshelf = `/${locale}/bookshelf/`
-  for (const path of [`/${locale}/notes/`, `/${locale}/notes/content-test/`, bookshelf]) {
+  for (const path of [`/${locale}/notes/`, `/${locale}/notes/content-test/`, bookshelf, `/${locale}/resume/`]) {
     test(`read ${path} › should fit narrow windows and larger browser fonts`, async ({ isMobile, page }) => {
       test.skip(isMobile, 'The sizes are set by the test')
       const main = page.getByRole('main')
@@ -47,6 +48,27 @@ for (const locale of supportedLocales) {
       await close.click()
     })
   }
+
+  test(`contact links of the resume (${locale}) › should fit two lines on a phone and say which ones open a new tab`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ height: 800, width: 393 })
+    await page.goto(`/${locale}/resume/`)
+    await page.evaluate(() => document.fonts.ready)
+
+    const main = page.getByRole('main')
+    const contacts = siteInfo.socialLinks.filter(({ showOnResumePage }) => showOnResumePage)
+    const rows = new Set<number>()
+    for (const { content, url } of contacts) {
+      const link = main.getByRole('link', { exact: true, name: content })
+      await expect(link).toHaveAttribute('href', url)
+      await expect(link).toHaveAccessibleDescription(url.startsWith('https:') ? t(locale, 'opensInNewTab') : '')
+      // A hyphen at a line break would read as a part of the address.
+      await expect(link).toHaveCSS('hyphens', 'none')
+      rows.add((await link.boundingBox())!.y)
+    }
+    expect(rows.size).toBe(2)
+  })
 
   test(`tap near the edge of a note title (${locale}) › should open the note`, async ({ page }) => {
     await page.goto(`/${locale}/notes/`)

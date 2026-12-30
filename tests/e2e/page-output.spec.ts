@@ -352,13 +352,25 @@ for (const locale of supportedLocales) {
     await expect(page.getByRole('main').getByRole('img', { name: t(locale, 'portrait') })).toBeVisible()
   })
 
-  test(`print the resume (${locale}) › should leave out the site header`, async ({ page }) => {
+  test(`print the resume (${locale}) › should leave out the site header, the controls and the durations`, async ({
+    page
+  }) => {
     await page.goto(`/${locale}/resume/`)
+    const main = page.getByRole('main')
+    const download = main.getByRole('link', { name: t(locale, 'download') })
+    const durations = page.getByTestId('resume-item-duration')
+    const company = main.getByRole('listitem').filter({ has: durations }).first().getByRole('link')
     await expect(page.locator('#header')).toBeVisible()
+    await expect(download).toBeVisible()
+    await expect(durations.first()).toBeVisible()
+    await expect(company).toHaveCSS('text-decoration-line', 'underline')
 
     await page.emulateMedia({ media: 'print' })
 
     await expect(page.locator('#header')).toHaveCSS('display', 'none')
     await expect(page.getByRole('link', { name: t(locale, 'skipLink') })).toBeHidden()
+    await expect(download).toBeHidden()
+    await expect(durations.filter({ visible: true })).toHaveCount(0)
+    await expect(company).toHaveCSS('text-decoration-line', 'none')
   })
 }
