@@ -13,10 +13,13 @@
     }
   }
 
-  .content-year {
+  .content-year,
+  .resume-heading {
     --ui-font-size-xl: var(--text-3xl);
     --ui-line-height-tight: var(--text-3xl--line-height);
+  }
 
+  .content-year {
     padding-block: 0.5rem;
     margin-block: 1.5rem 0.5rem;
     border-bottom: 2px solid var(--ui-color-border);
@@ -292,6 +295,60 @@
 
     & :is(p, li) {
       text-wrap: wrap;
+    }
+  }
+
+  .resume {
+    --ui-line-height-relaxed: 1.5;
+
+    @media print {
+      font-size: 0.875rem;
+
+      & a {
+        text-decoration: none;
+      }
+    }
+  }
+
+  /* Not a `Stack`: Safari cuts lines of text when it splits a grid between two printed pages. */
+  .resume-positions > li + li {
+    margin-top: 1.5rem;
+
+    @media print {
+      margin-top: 0.25rem;
+    }
+  }
+
+  .resume-position {
+    --ui-color-text-muted: var(--running-text);
+    --ui-font-heading: var(--font-sans);
+    --ui-font-weight-semibold: var(--ui-font-weight-bold);
+    --ui-line-height-normal: var(--text-xs--line-height);
+    --ui-line-height-tight: var(--text-lg--line-height);
+  }
+
+  .resume-text {
+    --ui-color-text: var(--running-text);
+    --ui-space-2xs: 0.5rem;
+    --ui-space-md: 0;
+
+    @media print {
+      --ui-font-size-md: 0.875rem;
+    }
+
+    & ul {
+      padding-inline-start: 0;
+      list-style-position: inside;
+    }
+  }
+
+  .resume-description {
+    --ui-space-md: 0.5rem;
+
+    margin-top: var(--ui-space-md);
+
+    @media print {
+      --ui-space-md: 0.2rem;
     }
   }
 

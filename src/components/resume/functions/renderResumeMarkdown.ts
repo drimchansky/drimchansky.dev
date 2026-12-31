@@ -45,7 +45,7 @@ export const renderResumeMarkdown = ({
   summary
 }: RenderResumeMarkdownOptions) => {
   const contacts = siteInfo.socialLinks
-    .filter(({ showOnResumePage, url }) => showOnResumePage && url)
+    .filter(({ showOnResumePage }) => showOnResumePage)
     .map(({ content, name, url }) => `- ${name}: [${content}](${url})`)
 
   const experience = [...positions]

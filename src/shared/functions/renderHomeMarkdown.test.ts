@@ -16,7 +16,7 @@ describe('renderHomeMarkdown', () => {
       expect(result).toContain(`- [${t(locale, id)}](${origin}/${locale}${route}.md)`)
     }
     for (const link of siteInfo.socialLinks) {
-      if (link.showOnHomePage && link.url) expect(result).toContain(`- [${link.name}](${link.url})`)
+      if (link.showOnHomePage) expect(result).toContain(`- [${link.name}](${link.url})`)
       else expect(result).not.toContain(`- [${link.name}](`)
     }
     for (const other of supportedLocales.filter(other => other !== locale)) {

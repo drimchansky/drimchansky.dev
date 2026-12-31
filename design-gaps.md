@@ -82,6 +82,39 @@
 - **Next step:** check the rows after each library update
 - **Decision needed:** none. The site owns the typography of its list
 
+### Typography and spacing on the resume
+
+- **Source:** `src/components/resume/ui/` and the `.resume*` rules in `src/app/styles/content.css`
+- **Need:** a compact resume that reads well on screen and fits two A4 pages in print
+- **Actual result:** the page sets public tokens on the site's own elements: the heading sizes of the other content
+  pages, positions in the text font, and smaller text and gaps in print. The lists of a position keep their markers inside
+  the text column, through a rule for the native `ul` in `Prose`. The list of positions is the site's own `ul` instead of
+  `Stack`, because Safari cuts lines of text when it splits grids between two printed pages
+- **Expected result:** a compact document can keep these sizes on screen and in print through public inputs, and a long
+  `Stack` prints without cut lines
+- **Evidence:** `tests/visual/resume-page.spec.ts`, and `tests/e2e/content-layout.spec.ts` for narrow windows and larger
+  browser fonts
+- **Next step:** compare the page, both PDFs and a print from Safari after each library update
+- **Decision needed:** none. The site owns the typography of its resume
+
+### Printed links without an underline
+
+- **Source:** the print rule for `a` under `.resume` in `src/app/styles/content.css`, against
+  `design/components/link.md` § Public API in `@drimworks/ui` 0.4.1
+- **Component:** `Link`
+- **Scope:** the contact and company links of the resume, only in print and in both PDFs
+- **Reason:** the component always underlines a link and has no input or token to print it plain. Chromium draws a line of
+  one pixel even when `--ui-border-width` is 0. An inner element with `display: inline-block` removes the line, but then
+  each link appears twice in the PDF
+- **Need:** the printed resume shows its links as plain text, and they still work in the PDF
+- **Actual result:** the site removes the underline from the native links on that page in print. The library renders
+  these links, so this departs from its rule to set tokens only
+- **Expected result:** a link can be printed without an underline through a public input
+- **Evidence:** `tests/e2e/page-output.spec.ts` prints the resume and checks a company link
+- **Next step:** the design-system owner decides on a print option for `Link`. Until then, check both PDFs after every
+  `@drimworks/ui` update
+- **Decision needed:** offer a way to print links plain, or document that hosts may do it
+
 ### Overlay content that fills the height below the Close button
 
 - **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu
@@ -128,9 +161,11 @@
 
 ### Words that stay whole when space is short
 
-- **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`, and `src/pages/404.astro`
+- **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`, `src/pages/404.astro`, and
+  `src/components/resume/ui/resume-header.astro`
 - **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.4.1
-- **Scope:** the phone theme control, the home name, intro and social links, and both 404 headings
+- **Scope:** the phone theme control, the home name, intro and social links, both 404 headings, and the name and addresses
+  on the resume
 - **Reason:** the package sets `overflow-wrap: anywhere` on all four, so a word breaks at any letter before the element takes
   more space. The contract of `SegmentedControl` asks for labels that fit in one row, but not how to keep that with a
   larger browser font
@@ -141,13 +176,15 @@
   gets smaller where its widest word would not fit, with that word's width written down for each language, because
   `Heading` has no size that follows the space. In a 320 px window with a 24 px font, the Russian theme labels still
   break. On the 404 pages a span keeps the heading words whole, and the digits stop growing at 60vw so they fit.
-  The Russian heading also stops growing at 22vw because the fallback font needs more room for «Страница»
+  The Russian heading also stops growing at 22vw because the fallback font needs more room for «Страница». The
+  name on the resume has such a span too and stops growing at 20vw. The addresses below it break after `/` or `@`
 - **Expected result:** the options give up padding before a label breaks, a heading gets smaller before a word breaks, and
   text keeps its words whole in a flex row
 - **Evidence:** `tests/e2e/mobile-menu.spec.ts` and `tests/e2e/page-output.spec.ts` look for broken words at three font
   sizes. At 320 px with a 32 px font the 404 pages used to overflow by 37 px and «Страница» split. The 404 tests
   cover 16 to 32 px, with and without the heading font, and 200% zoom at 320 px. Without the cap the fallback font
-  on Linux makes «Страница» 324 px wide in a 320 px window at a 32 px browser font
+  on Linux makes «Страница» 324 px wide in a 320 px window at a 32 px browser font. `tests/e2e/content-layout.spec.ts`
+  checks the name and the addresses on the resume with a 16 px font at 160 px, and with 24 and 32 px fonts at 320 px
 - **Next step:** the design-system owner decides whether the components handle this themselves. Until then, run these
   specs after every `@drimworks/ui` update
 - **Decision needed:** let the ordinary `SegmentedControl` shrink its padding, and break words only where a single word is

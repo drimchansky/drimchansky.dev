@@ -44,11 +44,11 @@
 
 ## Design system
 
-The header, phone menu, home page, 404 pages, notes and bookshelf use `@drimworks/ui`. Only the resume page still uses
-the components in `src/shared/ui/`. Read `node_modules/@drimworks/ui/design/use.md` before changing a migrated surface,
-and record a missing capability or an exception in `design-gaps.md`.
+Every page uses `@drimworks/ui`. Read `node_modules/@drimworks/ui/design/use.md` before you change how a page looks, and
+record a missing capability or an exception in `design-gaps.md`.
 
-- **Imports:** ESLint stops the migrated files from importing `src/shared/ui/`, except for `avatar.astro`
+- **Imports:** `src/shared/ui/` holds only `avatar.astro` and `head.astro`. ESLint stops every Astro file from importing
+  anything else from there, so a component comes from the library or lives in its feature's folder
 - **Static by default:** render library components in `.astro` files without a `client:` directive, so they ship no
   JavaScript. `tests/e2e/page-output.spec.ts` limits the scripts of a first visit to the home page and keeps React off
   every page. The build still writes React's client file to `_astro/`, but no page loads it
@@ -68,13 +68,16 @@ and record a missing capability or an exception in `design-gaps.md`.
   and the bookshelf renders it once more right after the buttons, so they work while the page is still loading. Exactly
   one button is pressed, and the counts leave out skipped books. Test Back in Firefox and WebKit too, because CI runs
   only Chromium
+- **Resume:** one page serves the screen and both PDFs, which the build prints from it. Print uses smaller text and gaps,
+  no underlines, and leaves out the header, the download button and the durations. After a change, compare both PDFs of
+  a normal build: two A4 pages each, with the same text and links. A test build makes no PDFs. Print the page from Safari
+  too, because it cuts lines of text when it splits grids between two pages
 - **Package updates:** after an update of `@drimworks/ui`, compare `design/components/filter-chip.md` § Use without
   React with that script, and look at every changed Linux picture before you accept it
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
 - **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
-  Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. The older `--c-*` names go
-  away with the pages that still use them; do not add new ones. After a colour change, measure the pairs in "Re-verify
-  contrast" of the library's README in both themes
+  Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. After a colour change,
+  measure the pairs in "Re-verify contrast" of the library's README in both themes
 
 ### Theme
 

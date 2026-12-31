@@ -1,16 +1,16 @@
 ---
+import { ActionLink } from '@drimworks/ui'
+
 import { getLocale, t } from '@/app/i18n'
-import ButtonLink from '@/shared/ui/button-link.astro'
 
 import { RESUME_FILENAMES_BY_LOCALE } from '../constants'
 
 const locale = getLocale(Astro.currentLocale)
+const filename = `${RESUME_FILENAMES_BY_LOCALE[locale]}.pdf`
 ---
 
-<ButtonLink
-  class="mx-auto mt-8 print:hidden"
-  download=`${RESUME_FILENAMES_BY_LOCALE[locale]}.pdf`
-  href=`/files/${RESUME_FILENAMES_BY_LOCALE[locale]}.pdf`
->
-  {t(Astro.currentLocale, 'download')}
-</ButtonLink>
+<div class="mt-8 flex justify-center print:hidden">
+  <ActionLink download={filename} href={`/files/${filename}`} variant="primary">
+    {t(Astro.currentLocale, 'download')}
+  </ActionLink>
+</div>

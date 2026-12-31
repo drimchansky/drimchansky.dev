@@ -1,4 +1,6 @@
 ---
+import { Heading, Link, Prose, Text } from '@drimworks/ui'
+
 import { getLocale, t } from '@/app/i18n'
 import { getTestId } from '@/shared/functions/getTestId'
 
@@ -34,32 +36,30 @@ const dateEndText =
 const locale = getLocale(Astro.currentLocale)
 ---
 
-<div class="flex w-full max-w-(--max-content-width) flex-wrap justify-between">
+<div class="resume-position flex flex-wrap justify-between">
   <div>
-    <a class="focus-ring link-underline text-fg-muted text-xs leading-(--text-xs--line-height)" href={companyLink}
-      >{company}</a
-    >
-    <h3 class="m-0 font-sans text-lg font-bold">
-      {position}
-    </h3>
+    <Text element="span" size="caption" tone="muted">
+      <Link href={companyLink} tone="neutral">{company}</Link>
+    </Text>
+    <Heading level={3} size="subsection">{position}</Heading>
   </div>
   <div>
-    <div class="text-xs leading-(--text-xs--line-height) font-normal">
+    <Text element="div" size="caption" tone="muted">
       {location.country} | {t(Astro.currentLocale, location.type)}
-    </div>
-    <div class="text-xs leading-(--text-xs--line-height) font-normal">
+    </Text>
+    <Text element="div" size="caption" tone="muted">
       <time datetime={dateStart.toISOString()}>{dateStartText}</time>
       {' - '}
-      <time datetime={dateEnd?.toISOString()}>{dateEndText}</time>{' '}
+      {dateEnd ? <time datetime={dateEnd.toISOString()}>{dateEndText}</time> : dateEndText}{' '}
       <span class="print:hidden" data-testid={getTestId('resume-item-duration')}>
         ({getTotalDurationText(dateStart, dateEnd, locale)})
       </span>
-    </div>
+    </Text>
   </div>
 </div>
 
-<div
-  class="mt-(--description-gap) max-w-(--max-content-width) [--description-gap:0.5rem] print:[--description-gap:0.2rem] [&_li:not(:first-child)]:mt-2 [&_p:not(:first-of-type)]:mt-(--description-gap) [&_ul]:mt-(--description-gap) [&_ul]:list-inside [&_ul]:list-disc [&_ul]:pl-0"
->
-  <slot />
+<div class="resume-text resume-description">
+  <Prose>
+    <slot />
+  </Prose>
 </div>

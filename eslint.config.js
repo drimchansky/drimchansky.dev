@@ -8,6 +8,12 @@ const compat = new FlatCompat({
   baseDirectory: import.meta.dirname
 })
 
+const message = 'The site uses the design system. Import the component from @drimworks/ui.'
+
+const sharedUiImports = { message, regex: '(^|/)shared/ui(?!/(avatar|head)\\.astro$)(/|$)' }
+
+const siblingUiImports = { message, regex: '^(\\.|\\.\\./ui)(?!/(avatar|head)\\.astro$)(/|$)' }
+
 export default [
   {
     ignores: ['dist/', '.astro/', '**/.astro/', 'src/env.d.ts', '.history/', './playwright-report/']
@@ -93,29 +99,15 @@ export default [
     }
   },
   {
-    files: [
-      'src/components/bookshelf/**/*.astro',
-      'src/components/header/**/*.astro',
-      'src/components/notes/**/*.astro',
-      'src/pages/404.astro',
-      'src/pages/\\[lang\\]/bookshelf.astro',
-      'src/pages/\\[lang\\]/index.astro',
-      'src/pages/\\[lang\\]/notes.astro',
-      'src/pages/\\[lang\\]/notes/\\[note\\].astro',
-      'src/pages/ru/404.astro'
-    ],
+    files: ['src/**/*.astro'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              message: 'This surface uses the design system. Import the component from @drimworks/ui.',
-              regex: '(^|/)shared/ui/(?!avatar\\.astro$)'
-            }
-          ]
-        }
-      ]
+      'no-restricted-imports': ['error', { patterns: [sharedUiImports] }]
+    }
+  },
+  {
+    files: ['src/shared/ui/**/*.astro'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [sharedUiImports, siblingUiImports] }]
     }
   }
 ]
