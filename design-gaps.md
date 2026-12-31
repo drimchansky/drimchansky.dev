@@ -155,8 +155,8 @@
 - **Reason:** the package ships the styles of all its components in one file. Version 0.5.0 added charts, popups and other
   components that the site does not use
 - **Need:** a visitor downloads only the styles that the site uses
-- **Actual result:** the site's stylesheet has 16.3 KB after gzip, 1.8 KB more than with 0.4.1. About 5.2 KB of it belong
-  to components that no page uses
+- **Actual result:** the site's stylesheet has 15.9 KB after gzip. The update from 0.4.1 to 0.6.0 made it 1.8 KB larger.
+  About 5.2 KB of it belong to components that no page uses
 - **Expected result:** a site can load the tokens and only the styles of the components it uses
 - **Evidence:** builds of the same pages with 0.4.1 and 0.6.0. The release notes of 0.5.0 name the same growth
 - **Next step:** the design-system owner decides how to offer the styles in parts. Until then, compare the size of the
