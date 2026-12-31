@@ -53,3 +53,24 @@
   specs and compare the open menu after every `@drimworks/ui` update
 - **Decision needed:** support `NavigationOverlay` without React in the browser, or document that hosts must provide
   their own menu
+
+### Filter buttons with one always on
+
+- **Status:** Resolved
+- **Closed:** 2026-12-31
+- **Basis:** `@drimworks/ui` 0.6.0, whose contract covers such a group and whose `staysPressed` sets the pointer. The
+  counts have an open entry of their own
+- **Source:** `src/components/bookshelf/ui/book-filter.astro` and `book-list-script.astro`, against
+  `design/components/filter-chip.md` § Consumer obligations in `@drimworks/ui` 0.4.1
+- **Component:** `FilterChip`
+- **Scope:** the three filter buttons on the English and Russian bookshelf
+- **Reason:** the contract asks a group to release a pressed chip when it is pressed again. `SegmentedControl` always keeps
+  one option, but has no counts
+- **Need:** "All" is an obvious way back from a filter, and the pointer shows that a press on the button that is on changes
+  nothing
+- **Actual result:** the group has a third chip, "All", and exactly one chip is pressed. Pressing it again changes nothing,
+  but the mouse shows a hand over it
+- **Expected result:** a group of chips can have a chip for the whole list and keep one chip on, with an arrow over it
+- **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` checks the buttons and the pointer in both languages
+- **Next step:** the design-system owner decides whether the contract covers such a group
+- **Decision needed:** none for this site. Its owner chose three buttons with one always on
