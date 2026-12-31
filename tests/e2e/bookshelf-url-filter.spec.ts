@@ -357,6 +357,9 @@ test.describe('Bookshelf filter buttons', () => {
       await expect(page).toHaveURL(/\?type=fiction$/)
       await expect(skipped).toBeVisible()
       await expect(page.getByRole('heading', { name: '2024' })).toContainText('(2)')
+      // A press on the button that is on changes nothing, so it shows the arrow instead of the hand.
+      await expect(fiction).toHaveCSS('cursor', 'default')
+      await expect(all).toHaveCSS('cursor', 'pointer')
 
       await fiction.press('Enter')
       await fiction.press('Space')

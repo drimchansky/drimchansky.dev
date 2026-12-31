@@ -4,7 +4,7 @@
 
 ### Focus after following a link
 
-- **Source:** `design/patterns/page.md` § Consumer obligations in `@drimworks/ui` 0.4.1
+- **Source:** `design/patterns/page.md` § Consumer obligations in `@drimworks/ui` 0.6.0
 - **Component:** Page pattern
 - **Scope:** every site route after an Astro page change
 - **Reason:** moving focus to a title through a ref would require extra client code on static pages and would change
@@ -29,28 +29,26 @@
 - **Next step:** check the native element rules and the Callout border mix after each library update
 - **Decision needed:** none. The site owns the typography of its notes
 
-### Filter buttons with one always on
+### Filter counts that leave out some books
 
-- **Source:** `src/components/bookshelf/ui/book-filter.astro` and `book-list-script.astro`, against
-  `design/components/filter-chip.md` § Consumer obligations in `@drimworks/ui` 0.4.1
+- **Source:** `src/components/bookshelf/ui/book-filter.astro`, against `design/components/filter-chip.md` § Consumer
+  obligations in `@drimworks/ui` 0.6.0
 - **Component:** `FilterChip`
 - **Scope:** the three filter buttons on the English and Russian bookshelf
-- **Reason:** the contract asks a group to release a pressed chip when it is pressed again, and to keep `count` equal to
-  the number of items the filter shows. `SegmentedControl` always keeps one option, but has no counts
-- **Need:** the visitor sees how many books are read or being read now, and "All" is an obvious way back from a filter
-- **Actual result:** the group has a third chip, "All", and exactly one chip is pressed. Pressing it again changes nothing.
-  The counts leave out books that the owner gave up on, while the list still shows them with the badge "Did not finish"
-- **Expected result:** a group of chips can have a chip for the whole list, and a count can describe a documented part of
-  the list
-- **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` checks the buttons, the counts and the visible books in both
-  languages. `prepareBooksList.test.ts` covers the counts
-- **Next step:** the design-system owner decides on both cases. After every `@drimworks/ui` update, compare
-  `filter-chip.md` § Use without React with the site's script
-- **Decision needed:** none for this site. Its owner chose three buttons with one always on. The counts are as before
+- **Reason:** the contract asks the host to keep `count` equal to the number of items the filter shows
+- **Need:** the number on a button agrees with the list and with the year headings, which count every book
+- **Actual result:** the counts leave out books that the owner gave up on, while the list still shows them with the badge
+  "Did not finish"
+- **Expected result:** each count equals the number of books that the filter shows
+- **Evidence:** `tests/e2e/bookshelf-url-filter.spec.ts` checks the counts and the visible books in both languages.
+  `prepareBooksList.test.ts` covers the counts
+- **Next step:** a separate change makes the buttons count every book in the list, as the site's owner chose on
+  2026-12-31. After every `@drimworks/ui` update, compare `filter-chip.md` § Use without React with the site's script
+- **Decision needed:** none
 
 ### Books hidden by CSS alone
 
-- **Source:** the README of `@drimworks/ui` 0.4.1 § Filter a list without React, against
+- **Source:** the README of `@drimworks/ui` 0.6.0 § Filter a list without React, against
   `src/components/bookshelf/ui/book-list-script.astro`
 - **Need:** a shared link such as `?type=fiction` never shows the other books first, also on a slow connection, and Back
   returns to the same book
@@ -100,7 +98,7 @@
 ### Printed links without an underline
 
 - **Source:** the print rule for `a` under `.resume` in `src/app/styles/content.css`, against
-  `design/components/link.md` § Public API in `@drimworks/ui` 0.4.1
+  `design/components/link.md` § Public API in `@drimworks/ui` 0.6.0
 - **Component:** `Link`
 - **Scope:** the contact and company links of the resume, only in print and in both PDFs
 - **Reason:** the component always underlines a link and has no input or token to print it plain. Chromium draws a line of
@@ -118,7 +116,7 @@
 ### Overlay content that fills the height below the Close button
 
 - **Source:** `.site-menu` in `src/app/styles/design-system.css`, used in the phone menu
-- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.4.1
+- **Component:** `NavigationOverlay` from `@drimworks/ui` 0.6.0
 - **Scope:** the phone menu
 - **Reason:** the component has no public way to let its content fill the rest of the screen, and its contract does not
   document the space below the Close button
@@ -142,7 +140,7 @@
 ### The phone menu next to a visible scrollbar
 
 - **Source:** `navigationOverlayScript()` in `src/shared/ui/head.astro`, used for the phone menu
-- **Component:** the script for `NavigationOverlay` from `@drimworks/ui` 0.4.1
+- **Component:** the script for `NavigationOverlay` from `@drimworks/ui` 0.6.0
 - **Scope:** the phone menu in windows narrower than 768px, on computers where scrollbars take up space
 - **Reason:** while the menu is open, the script always keeps the space of the page's scrollbar free. Where the browser
   cannot do that, it pins the page in place instead, and the page then counts as scrolled to its top
@@ -163,7 +161,7 @@
 
 - **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`, `src/pages/404.astro`, and
   `src/components/resume/ui/resume-header.astro`
-- **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.4.1
+- **Component:** `SegmentedControl`, `Text`, `Heading` and `Link` from `@drimworks/ui` 0.6.0
 - **Scope:** the phone theme control, the home name, intro and social links, both 404 headings, and the name and addresses
   on the resume
 - **Reason:** the package sets `overflow-wrap: anywhere` on all four, so a word breaks at any letter before the element takes
@@ -193,7 +191,7 @@
 ### A hover colour that differs from the current page
 
 - **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`
-- **Component:** `NavigationLink` from `@drimworks/ui` 0.4.1
+- **Component:** `NavigationLink` from `@drimworks/ui` 0.6.0
 - **Scope:** the links to other pages in the site header and in the phone menu
 - **Reason:** the component fills a hovered link and the current one with the same token, `--ui-color-accent-subtle`. The
   site's fill for the current page is white or near-black, which a hovered link without an outline hardly shows: white
@@ -211,3 +209,19 @@
   `@drimworks/ui` update
 - **Decision needed:** add a public hover colour for `NavigationLink`, or document that hover and the current page share
   one colour
+
+### Styles of components that the site does not use
+
+- **Source:** the import of `@drimworks/ui/styles.css` in `src/app/styles/tailwind.css`
+- **Component:** the stylesheet of `@drimworks/ui` 0.6.0
+- **Scope:** the first visit to every page
+- **Reason:** the package ships the styles of all its components in one file. Version 0.5.0 added charts, popups and other
+  components that the site does not use
+- **Need:** a visitor downloads only the styles that the site uses
+- **Actual result:** the site's stylesheet has 16.3 KB after gzip, 1.8 KB more than with 0.4.1. About 5.2 KB of it belong
+  to components that no page uses
+- **Expected result:** a site can load the tokens and only the styles of the components it uses
+- **Evidence:** builds of the same pages with 0.4.1 and 0.6.0. The release notes of 0.5.0 name the same growth
+- **Next step:** the design-system owner decides how to offer the styles in parts. Until then, compare the size of the
+  stylesheet after every `@drimworks/ui` update
+- **Decision needed:** offer the styles of each component or group of components as a public file of its own

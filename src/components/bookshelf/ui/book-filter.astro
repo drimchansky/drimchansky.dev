@@ -25,7 +25,7 @@ const filters = [
   <Inline gap="2xs" role="group" aria-label={t(locale, 'bookType')}>
     {
       filters.map(({ count, label, value }) => (
-        <FilterChip count={count} data-filter={value} disabled pressed={value === 'all'} size="compact">
+        <FilterChip count={count} data-filter={value} disabled pressed={value === 'all'} size="compact" staysPressed>
           {label}
         </FilterChip>
       ))
