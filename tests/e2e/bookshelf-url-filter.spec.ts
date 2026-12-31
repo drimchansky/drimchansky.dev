@@ -347,15 +347,16 @@ test.describe('Bookshelf filter buttons', () => {
     test(`choose a type by mouse and keyboard (${locale}) › should always keep one button on`, async ({ page }) => {
       await page.goto(`/${locale}/bookshelf/`)
       const group = page.getByRole('group', { name: t(locale, 'bookType') })
-      const all = group.getByRole('button', { exact: true, name: `${t(locale, 'all')} 5` })
-      const fiction = group.getByRole('button', { exact: true, name: `${t(locale, 'fiction')} 3` })
+      const all = group.getByRole('button', { exact: true, name: `${t(locale, 'all')} 6` })
+      const fiction = group.getByRole('button', { exact: true, name: `${t(locale, 'fiction')} 4` })
       const nonFiction = group.getByRole('button', { exact: true, name: `${t(locale, 'nonFiction')} 2` })
       const skipped = page.getByRole('listitem').filter({ hasText: t(locale, 'skipped') })
       const reading = page.getByRole('list', { name: t(locale, 'currentlyReading') })
 
-      await fiction.getByText('3').click()
+      await fiction.getByText('4').click()
       await expect(page).toHaveURL(/\?type=fiction$/)
       await expect(skipped).toBeVisible()
+      await expect(page.locator('[data-type]:visible')).toHaveCount(4)
       await expect(page.getByRole('heading', { name: '2024' })).toContainText('(2)')
       // A press on the button that is on changes nothing, so it shows the arrow instead of the hand.
       await expect(fiction).toHaveCSS('cursor', 'default')
@@ -369,6 +370,7 @@ test.describe('Bookshelf filter buttons', () => {
       await nonFiction.press('Enter')
       expect(await getPressed(page)).toEqual(['non-fiction'])
       expect(await getVisibleTypes(page)).toEqual(['non-fiction'])
+      await expect(page.locator('[data-type]:visible')).toHaveCount(2)
       await expect(reading).toBeHidden()
 
       await all.press('Space')
@@ -448,6 +450,6 @@ test.describe('Bookshelf without JavaScript', () => {
 
     await expect(page.locator('[data-type]:visible')).toHaveCount(6)
     for (const button of await page.locator('[data-filter]').all()) await expect(button).toBeDisabled()
-    await expect(page.locator('[data-filter][aria-pressed="true"]')).toHaveText(`${en.all} 5`)
+    await expect(page.locator('[data-filter][aria-pressed="true"]')).toHaveText(`${en.all} 6`)
   })
 })

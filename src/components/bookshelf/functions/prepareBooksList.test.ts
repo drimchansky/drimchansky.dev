@@ -87,7 +87,7 @@ describe('prepareBooksList', () => {
     expect(readByYear[1][1]).toHaveLength(1)
   })
 
-  it('excludes skipped books from counts', () => {
+  it('includes skipped books in counts', () => {
     const books = [
       mockBook({ type: 'fiction' }),
       mockBook({ skipped: true, type: 'non-fiction' }),
@@ -95,7 +95,7 @@ describe('prepareBooksList', () => {
     ]
 
     const { counts } = prepareBooksList(books)
-    expect(counts).toEqual({ all: 1, fiction: 1, nonFiction: 0 })
+    expect(counts).toEqual({ all: 3, fiction: 2, nonFiction: 1 })
   })
 
   it('includes skipped books in readByYear', () => {

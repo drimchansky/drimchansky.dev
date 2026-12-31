@@ -34,7 +34,7 @@ describe('renderBookshelfMarkdown', () => {
         '# Bookshelf',
         '',
         '- Canonical: https://example.com/en/bookshelf/',
-        '- All: 3 · Fiction: 2 · Non-fiction: 1',
+        '- All: 4 · Fiction: 3 · Non-fiction: 1',
         '',
         '## Currently reading',
         '',

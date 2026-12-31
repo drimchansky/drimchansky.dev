@@ -23,12 +23,14 @@ export const getStaticPaths = (async () =>
         <Avatar aria-describedby="new-tab-notice" />
 
         <Heading level={1} size="display">
-          <span itemprop="givenName">{t(Astro.currentLocale, 'givenName')}</span>{' '}
-          <span itemprop="familyName">{t(Astro.currentLocale, 'familyName')}</span>
+          <span class="wrap-normal" itemprop="givenName">{t(Astro.currentLocale, 'givenName')}</span>{' '}
+          <span class="wrap-normal" itemprop="familyName">{t(Astro.currentLocale, 'familyName')}</span>
         </Heading>
 
         <p class="max-w-150 text-balance">
-          <Text element="span">{t(Astro.currentLocale, 'intro')}</Text>
+          <Text element="span">
+            <span class="wrap-normal">{t(Astro.currentLocale, 'intro')}</span>
+          </Text>
         </p>
 
         <Inline data-nosnippet>
@@ -44,7 +46,7 @@ export const getStaticPaths = (async () =>
                     target="_blank"
                     tone="neutral"
                   >
-                    <span>{name}</span>
+                    <span class="wrap-normal">{name}</span>
                   </Link>
                 )
             )

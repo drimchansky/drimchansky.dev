@@ -39,7 +39,17 @@ const locale = getLocale(Astro.currentLocale)
 <div class="resume-position flex flex-wrap justify-between">
   <div>
     <Text element="span" size="caption" tone="muted">
-      <Link href={companyLink} tone="neutral">{company}</Link>
+      <Link
+        designSystemException={{
+          className: 'print:no-underline',
+          decision: 'resume-links-plain-in-print',
+          reason: 'The printed resume shows its links as plain text.'
+        }}
+        href={companyLink}
+        tone="neutral"
+      >
+        {company}
+      </Link>
     </Text>
     <Heading level={3} size="subsection">{position}</Heading>
   </div>

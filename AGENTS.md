@@ -41,6 +41,7 @@
 - `scripts/` – Icon generator, the Docker-based Playwright runner and the Pages preview helper
 - `design-gaps.md` – Needs the design system does not cover, and exceptions to its rules
 - `design-gaps-archive.md` – Closed entries of that journal, each with its status, date and basis
+- `design-decisions.md` – Approved exceptions to the design system's rules. Only its owner decides about them
 
 ## Design system
 
@@ -66,15 +67,16 @@ record a missing capability or an exception in `design-gaps.md`.
 - **Bookshelf:** one script, `book-list-script.astro`, owns the filter. It sets `data-type-filter` on `<html>`, and only
   CSS hides books. Every page renders it in the `<head>` before Astro's router, so Back finds the list already filtered,
   and the bookshelf renders it once more right after the buttons, so they work while the page is still loading. Exactly
-  one button is pressed, and the counts leave out skipped books. Test Back in Firefox and WebKit too, because CI runs
-  only Chromium
+  one button is pressed, and each count is the number of books that its filter shows, skipped ones included. Test Back
+  in Firefox and WebKit too, because CI runs only Chromium
 - **Resume:** one page serves the screen and both PDFs, which the build prints from it. Print uses smaller text and gaps,
   no underlines, and leaves out the header, the download button and the durations. After a change, compare both PDFs of
   a normal build: two A4 pages each, with the same text and links. A test build makes no PDFs. Print the page from Safari
   too, because it cuts lines of text when it splits grids between two pages
 - **Package updates:** after an update of `@drimworks/ui`, compare `design/components/filter-chip.md` § Use without
   React with that script, and look at every changed Linux picture before you accept it
-- **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class
+- **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class.
+  Only `designSystemException` puts a class on a component, and only with an approved record in `design-decisions.md`
 - **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
   Tokens that it does not list keep the library's value. Use `--ui-color-*` in new styles. After a colour change,
   measure the pairs in "Re-verify contrast" of the library's README in both themes
