@@ -303,10 +303,6 @@
 
     @media print {
       font-size: 0.875rem;
-
-      & a {
-        text-decoration: none;
-      }
     }
   }
 

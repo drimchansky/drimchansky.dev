@@ -29,6 +29,11 @@ const contacts = siteInfo.socialLinks
             <Icon name={id} class="size-3 shrink-0 text-(--running-text)" aria-hidden="true" />
             <Link
               aria-describedby={isEmail ? undefined : 'new-tab-notice'}
+              designSystemException={{
+                className: 'print:no-underline',
+                decision: 'resume-links-plain-in-print',
+                reason: 'The printed resume shows its links as plain text.'
+              }}
               href={url}
               itemProp={isEmail ? 'email' : 'sameAs'}
               rel="me"

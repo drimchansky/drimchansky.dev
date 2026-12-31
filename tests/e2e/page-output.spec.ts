@@ -371,6 +371,8 @@ for (const locale of supportedLocales) {
     await expect(page.getByRole('link', { name: t(locale, 'skipLink') })).toBeHidden()
     await expect(download).toBeHidden()
     await expect(durations.filter({ visible: true })).toHaveCount(0)
-    await expect(company).toHaveCSS('text-decoration-line', 'none')
+    const links = await main.getByRole('link').filter({ visible: true }).all()
+    expect(links.length).toBeGreaterThan(1)
+    for (const link of links) await expect(link).toHaveCSS('text-decoration-line', 'none')
   })
 }

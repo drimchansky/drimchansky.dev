@@ -23,12 +23,10 @@ export const prepareBooksList = (books: Book[]) => {
     return acc
   }, [])
 
-  const allBooks = [...currentlyReading, ...read]
-  const counted = allBooks.filter(b => !b.data.skipped)
   const counts = {
-    all: counted.length,
-    fiction: counted.filter(b => b.data.type === 'fiction').length,
-    nonFiction: counted.filter(b => b.data.type === 'non-fiction').length
+    all: books.length,
+    fiction: books.filter(b => b.data.type === 'fiction').length,
+    nonFiction: books.filter(b => b.data.type === 'non-fiction').length
   }
 
   return { counts, currentlyReading, readByYear }

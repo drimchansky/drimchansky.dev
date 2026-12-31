@@ -92,10 +92,6 @@
       --name-width: 3.34;
     }
 
-    & span {
-      overflow-wrap: normal;
-    }
-
     /* Below 40rem the row squeezes the intro until words break into single letters. */
     @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
       flex-direction: row;
