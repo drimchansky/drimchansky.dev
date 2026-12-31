@@ -152,5 +152,14 @@ and deletes the PR's preview deployments when it closes (`.github/workflows/prev
 
 ## Boundaries
 
-- ✅ Always: Run `pnpm lint` and `pnpm test:unit` before commits; follow existing ESLint/Prettier/Stylelint config
+- ✅ Always: Before commits, run Prettier and ESLint on the changed files and the unit tests that cover them; follow
+  existing ESLint/Prettier/Stylelint config
+- Agents leave the full runs to the PR's required checks: `pnpm lint` and `pnpm test:unit` to `Lint`; `pnpm build`,
+  `pnpm test:e2e` and `pnpm test:visual` to `Test`. Of the two Playwright suites, run locally only the e2e specs that
+  cover the change, and still update changed visual baselines: with Docker by `pnpm test:visual:update`, otherwise from
+  the PR's CI run ([Local e2e runs](#local-e2e-runs))
+- Agents run a normal build, `SITE_URL=https://drimchansky.dev pnpm build`, when a change could break the PDFs, shared
+  styles and fonts included, or could break real notes or books in a way that the test ones would not show. This
+  includes updates of packages and build configuration that the site build uses, but not of tools such as ESLint or
+  Vitest. `Test` misses these problems, because its build makes no PDFs and renders only test notes and books
 - ⚠️ Ask first: Adding dependencies, modifying content collection schemas, changing i18n routing
