@@ -28,7 +28,8 @@ export default defineConfig([
       'src/env.d.ts',
       '.history/',
       './playwright-report/',
-      // JSON with speculation rules. The number is its place among the scripts of this file, so it changes with them.
+      // JSON with speculation rules. The number is its place among the scripts that the Astro plugin extracts, so it can
+      // change with them. `eslint --debug` shows it.
       'src/shared/ui/head.astro/2_*.ts'
     ]
   },
