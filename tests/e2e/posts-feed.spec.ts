@@ -84,21 +84,17 @@ for (const locale of supportedLocales) {
 
     const address =
       'https://example.com/a-folder/another_folder/an-address-that-is-far-too-long-for-one-line-of-a-phone?first=1&second=two'
-    const isEnglish = locale === 'en'
     const original = (id: string) => `https://x.com/${X_ACCOUNT}/status/${id}`
     for (const [id, name, href] of [
       [COPIES.address, address, address],
       [
         COPIES.address,
-        `${t(locale, 'openOnX')} ${isEnglish ? 'July 2, 2020' : '2 июля 2020 г.'}`,
+        `${t(locale, 'openOnX')} ${locale === 'en' ? 'July 2, 2020' : '2 июля 2020 г.'}`,
         original(COPIES.address)
       ],
       [COPIES.video, new RegExp(t(locale, 'watchVideoOnX')), original(COPIES.video)],
-      [
-        COPIES.quote,
-        `${t(locale, 'quotedPostOnX')} ${isEnglish ? 'December 31, 2019' : '31 декабря 2019 г.'}`,
-        original('1000000000000000000000001')
-      ]
+      // Without a date: that of the copy would pass for the date of the quoted post.
+      [COPIES.quote, t(locale, 'quotedPostOnX'), original('1000000000000000000000001')]
     ] as const) {
       const link = getCopy(page, id).getByRole('link', { exact: true, name })
       await expect(link).toHaveAttribute('href', href)
