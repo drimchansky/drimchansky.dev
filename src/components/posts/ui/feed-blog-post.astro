@@ -1,0 +1,30 @@
+---
+import { Heading, Link, Text } from '@drimworks/ui'
+
+import { getLocale } from '@/app/i18n'
+
+import type { BlogItem } from '../functions/prepareFeed'
+
+import { formatMonthDay } from '../functions/formatMonthDay'
+
+interface Props {
+  level: 2 | 3
+  post: BlogItem
+}
+
+const { level, post } = Astro.props
+const { date, excerpt, lang, title, url } = post
+const locale = getLocale(Astro.currentLocale)
+---
+
+<Heading level={level} size="item">
+  <Link href={url} tone="neutral">
+    <span class="post-title">
+      <span class="font-sans text-base font-normal">{title}</span>
+    </span>
+  </Link>
+</Heading>
+<Text size="small" tone="muted">
+  <time datetime={date.toISOString()}>{formatMonthDay(locale, date)}</time>
+</Text>
+{excerpt && <Text lang={lang}>{excerpt}</Text>}

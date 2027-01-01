@@ -66,6 +66,36 @@ test.describe('Markdown alternates', () => {
     )
   })
 
+  for (const [locale, path, canonical, heading] of [
+    ['en', '/en/posts.md', '/en/posts/', '# Posts'],
+    ['ru', '/ru/posts/blog.md', '/ru/posts/blog/', '# Блог'],
+    ['ru', '/ru/posts/2020.md', '/ru/posts/2020/', '# Посты 2020']
+  ] as const) {
+    test(`fetch ${path} › should show the posts of its page`, async ({ baseURL, request }) => {
+      const text = await (await request.get(path)).text()
+
+      expect(text.startsWith(`${heading}\n\n- Canonical: ${baseURL}${canonical}\n`)).toBe(true)
+      expect(text).toContain(`${baseURL}/${locale}/posts/content-test.md`)
+      if (canonical.endsWith('blog/')) {
+        expect(text).not.toContain('x.com')
+        return
+      }
+
+      expect(text).toContain('с переносами строк:  \n— первая строка  \n— вторая строка\n\nВторой пост')
+      expect(text).toContain(`- Link: ${baseURL}/${locale}/posts/2020/#x-1000000000000000000000008\n`)
+      const [, picture] = text.match(/!\[Two pale mountains below a white sun]\(([^)]+)\)/)!
+      expect((await request.get(picture!)).headers()['content-type']).toBe('image/jpeg')
+    })
+  }
+
+  test('fetch the feeds › should leave out the copies', async ({ request }) => {
+    for (const locale of ['en', 'ru']) {
+      const feed = await (await request.get(`/${locale}/feed.xml`)).text()
+      expect(feed.match(/<item>/g)).toHaveLength(1)
+      expect(feed).not.toContain('x.com')
+    }
+  })
+
   test('fetch llms.txt › should point at the Markdown pages and the full-content file', async ({
     baseURL,
     request
@@ -76,6 +106,7 @@ test.describe('Markdown alternates', () => {
     expect(response.ok()).toBe(true)
     expect(text).toMatch(/^# Nikita Chernov\n\n> /)
     expect(text).toContain(`- [Resume](${baseURL}/en/resume.md)`)
+    expect(text).toContain(`- [Posts](${baseURL}/en/posts.md): Newest posts, with copies of my posts from X\n`)
     expect(text).toContain(`- [Content Test](${baseURL}/en/posts/content-test.md): A test note`)
     expect(text).toContain(`- [Посты](${baseURL}/ru/posts.md)`)
     expect(text).toContain(`- [Full content](${baseURL}/llms-full.txt)`)
@@ -89,5 +120,9 @@ test.describe('Markdown alternates', () => {
     for (const heading of ['# Nikita Chernov\n', '# Resume – Nikita Chernov\n', '# Content Test\n', '# Bookshelf\n']) {
       expect(text).toContain(`\n---\n\n${heading}`)
     }
+    // Every copy once, those of older years too.
+    const copies = [...text.matchAll(/^- Original: (.+)$/gm)].map(([, url]) => url)
+    expect(copies).toHaveLength(8)
+    expect(new Set(copies).size).toBe(8)
   })
 })

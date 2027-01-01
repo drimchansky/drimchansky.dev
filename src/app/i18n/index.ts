@@ -8,6 +8,7 @@ export type LocaleCollection = {
   all: string
   auto: string
   backToPosts: string
+  blogPosts: string
   bookshelf: string
   bookType: string
   close: string
@@ -27,6 +28,7 @@ export type LocaleCollection = {
   langRu: string
   lastUpdated: string
   light: string
+  linkToThisPost: string
   location: string
   mainNavigation: string
   markdownPointer: string
@@ -34,10 +36,14 @@ export type LocaleCollection = {
   nonFiction: string
   occupation: string
   'on-site': string
+  openOnX: string
   opensInNewTab: string
   portrait: string
   posts: string
+  postsByYear: string
+  postsToShow: string
   present: string
+  quotedPostOnX: string
   ratingLabel: string
   remote: string
   resume: string
@@ -50,6 +56,7 @@ export type LocaleCollection = {
   theme: string
   toLocale: string
   untranslated: string
+  watchVideoOnX: string
   workingExperience: string
 }
 

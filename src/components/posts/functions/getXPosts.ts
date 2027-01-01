@@ -12,7 +12,7 @@ const toXPost = ({ body = '', data, id }: Pick<CollectionEntry<'xPosts'>, 'body'
   try {
     const text = parseXPostText(body)
     if (text.length === 0 && !data.images && !data.videoStill) throw new Error('The copy has no text and no picture.')
-    return { ...data, id, text, url: getXPostUrl(id) }
+    return { ...data, body, id, text, url: getXPostUrl(id) }
   } catch (error) {
     throw new Error(`x-posts/${id}.md: ${(error as Error).message}`, { cause: error })
   }

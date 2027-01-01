@@ -10,7 +10,12 @@ import { requireMarkdownPath } from '@/shared/functions/requireMarkdownPath'
 import { getPostsUrl } from './getPostUrl'
 import { preparePostsList } from './preparePostsList'
 
-export const renderPostsListMarkdown = (locale: Locale, siteOrigin: string, posts: CollectionEntry<'posts'>[]) => {
+export const renderPostsListMarkdown = (
+  locale: Locale,
+  siteOrigin: string,
+  posts: CollectionEntry<'posts'>[],
+  view?: 'blog'
+) => {
   const groups = preparePostsList(locale, posts).map(([year, yearPosts]) => {
     const items = yearPosts.map(({ data, url }) => {
       const line = `- [${data.title}](${siteOrigin}${requireMarkdownPath(url)}) — ${formatIsoDate(data.publishingDate)}`
@@ -21,8 +26,11 @@ export const renderPostsListMarkdown = (locale: Locale, siteOrigin: string, post
   })
 
   return [
-    `# ${t(locale, 'posts')}`,
-    [`- Canonical: ${siteOrigin}${getPostsUrl(locale)}`, `- RSS: ${getRssUrl(siteOrigin, locale)}`].join('\n'),
+    `# ${t(locale, view ? 'blogPosts' : 'posts')}`,
+    [
+      `- Canonical: ${siteOrigin}${getPostsUrl(locale)}${view ? `${view}/` : ''}`,
+      `- RSS: ${getRssUrl(siteOrigin, locale)}`
+    ].join('\n'),
     ...groups
   ].join('\n\n')
 }

@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+import { Heading, Link, Stack, Text } from '@drimworks/ui'
+
+import { getLocale } from '@/app/i18n'
+
+import { formatMonthDay } from '../functions/formatMonthDay'
+import { getYearId } from '../functions/getYearId'
+import { preparePostsList } from '../functions/preparePostsList'
+
+interface Props {
+  posts: CollectionEntry<'posts'>[]
+}
+
+const locale = getLocale(Astro.currentLocale)
+const postsByYear = preparePostsList(locale, Astro.props.posts)
+---
+
+{
+  postsByYear.map(([year, posts]) => (
+    <section aria-labelledby={getYearId(year)}>
+      <div class="content-year">
+        <Heading level={2} size="section" id={getYearId(year)}>
+          {year}
+        </Heading>
+      </div>
+      <Stack element="ul" gap="none" aria-labelledby={getYearId(year)}>
+        {posts.map(({ data, url }) => (
+          <li class="post-row">
+            <Heading level={3} size="item">
+              <Link href={url} tone="neutral">
+                <span class="post-title">
+                  <span class="font-sans text-base font-normal">{data.title}</span>
+                </span>
+              </Link>
+            </Heading>
+            <Text element="span" size="small" tone="muted">
+              <time class="whitespace-nowrap" datetime={data.publishingDate.toISOString()}>
+                {formatMonthDay(locale, data.publishingDate)}
+              </time>
+            </Text>
+          </li>
+        ))}
+      </Stack>
+    </section>
+  ))
+}

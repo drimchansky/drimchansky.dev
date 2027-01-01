@@ -51,11 +51,11 @@ describe('parseXPostText', () => {
     ['a quote', '> a'],
     ['a line', '***'],
     ['bold text', '**a**'],
-    ['italic text', '_a_'],
+    ['emphasised text', '_a_'],
     ['code', '`a`'],
     ['a code block', '```\na\n```'],
     ['indented code', '    a'],
-    ['a table', '| a |\n| - |\n| b |'],
+    ['cells', '| a |\n| - |\n| b |'],
     ['crossed out text', '~~a~~']
   ])('refuses %s', (_, markdown) => {
     expect(() => parseXPostText(markdown)).toThrow()

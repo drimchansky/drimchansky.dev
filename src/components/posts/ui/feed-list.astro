@@ -1,0 +1,26 @@
+---
+import type { FeedItem } from '../functions/prepareFeed'
+
+import FeedBlogPost from './feed-blog-post.astro'
+import FeedXPost from './feed-x-post.astro'
+
+interface Props {
+  /** On the page of a year the titles are one level higher, and every copy is the target of its date link. */
+  isYearPage?: boolean
+  items: FeedItem[]
+  labelledBy: string
+}
+
+const { isYearPage = false, items, labelledBy } = Astro.props
+---
+
+<ul aria-labelledby={labelledBy} class="feed-list" role="list">
+  {
+    items.map(item => (
+      <li class="feed-post" id={isYearPage && item.kind === 'x' ? `x-${item.id}` : undefined}>
+        {item.kind === 'blog' && <FeedBlogPost level={isYearPage ? 2 : 3} post={item} />}
+        {item.kind === 'x' && <FeedXPost post={item} />}
+      </li>
+    ))
+  }
+</ul>

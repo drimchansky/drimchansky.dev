@@ -9,7 +9,9 @@ import { setBrowserFontSize } from './utils/setBrowserFontSize'
 
 for (const locale of supportedLocales) {
   const bookshelf = `/${locale}/bookshelf/`
-  for (const path of [`/${locale}/posts/`, `/${locale}/posts/content-test/`, bookshelf, `/${locale}/resume/`]) {
+  const posts = `/${locale}/posts/`
+  const blogPosts = `${posts}blog/`
+  for (const path of [posts, blogPosts, `${posts}2020/`, `${posts}content-test/`, bookshelf, `/${locale}/resume/`]) {
     test(`read ${path} › should fit narrow windows and larger browser fonts`, async ({ isMobile, page }) => {
       test.skip(isMobile, 'The sizes are set by the test')
       const main = page.getByRole('main')
@@ -50,7 +52,7 @@ for (const locale of supportedLocales) {
   }
 
   test(`old link to a year of the posts (${locale}) › should still find its heading`, async ({ page }) => {
-    await page.goto(`/${locale}/posts/#notes-2020`)
+    await page.goto(`${posts}#notes-2020`)
 
     await expect(page.locator(':target')).toHaveText('2020')
   })
@@ -105,8 +107,8 @@ for (const locale of supportedLocales) {
   })
 
   test(`tap near the edge of a post title (${locale}) › should open the post`, async ({ page }) => {
-    await page.goto(`/${locale}/posts/`)
-    const row = page.getByRole('main').getByRole('listitem').first()
+    await page.goto(blogPosts)
+    const row = page.getByRole('main').getByRole('list', { name: '2020' }).getByRole('listitem').first()
     await row.click({ position: { x: 8, y: 2 } })
     await expect(page.getByRole('article')).toBeVisible()
   })
@@ -115,7 +117,7 @@ for (const locale of supportedLocales) {
     baseURL,
     page
   }) => {
-    await page.goto(`/${locale}/posts/`)
+    await page.goto(blogPosts)
     const main = page.getByRole('main')
     const rss = main.getByRole('link', { exact: true, name: 'RSS' })
     await expect(rss).toHaveAccessibleDescription(t(locale, 'opensInNewTab'))
@@ -143,6 +145,7 @@ for (const locale of supportedLocales) {
     await expect(article.getByRole('heading', { level: 1 })).toHaveCount(1)
     await expect(article.locator('pre').first()).toHaveAttribute('tabindex', '0')
     await article.getByRole('link', { name: t(locale, 'backToPosts') }).click()
+    await expect(page).toHaveURL(new RegExp(`${posts}$`))
     await expect(list).toBeVisible()
   })
 }

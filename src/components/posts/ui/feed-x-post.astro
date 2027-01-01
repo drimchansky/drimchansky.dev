@@ -1,0 +1,74 @@
+---
+import { Link, Text } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+
+import type { XItem } from '../functions/prepareFeed'
+
+import { formatMonthDay } from '../functions/formatMonthDay'
+import FeedPicture from './feed-picture.astro'
+
+interface Props {
+  post: XItem
+}
+
+const { date, images = [], lang, pageUrl, quotedPost, text, url, videoStill } = Astro.props.post
+const locale = getLocale(Astro.currentLocale)
+
+const external = { 'aria-describedby': 'new-tab-notice', rel: 'noopener noreferrer', target: '_blank' } as const
+---
+
+<Text size="small" tone="muted">
+  <Link href={pageUrl} tone="neutral"
+    ><time datetime={date.toISOString()}>{formatMonthDay(locale, date)}</time><span class="sr-only"
+      >{' '}{t(locale, 'linkToThisPost')}</span
+    ></Link
+  > · <Link href={url} tone="neutral" {...external}>{t(locale, 'openOnX')}</Link>
+</Text>
+{
+  text.length > 0 && (
+    <div class="feed-text" lang={lang}>
+      {text.map(lines => (
+        <Text>
+          {lines.map((parts, index) => (
+            <Fragment>
+              {index > 0 && <br />}
+              {parts.map(({ href, text }) => (
+                <Fragment>
+                  {!href && text}
+                  {href && (
+                    <Link href={href} {...external}>
+                      {text}
+                    </Link>
+                  )}
+                </Fragment>
+              ))}
+            </Fragment>
+          ))}
+        </Text>
+      ))}
+    </div>
+  )
+}
+{images.map(picture => <FeedPicture lang={lang} picture={picture} />)}
+{
+  videoStill && (
+    <Text>
+      <Link href={url} {...external}>
+        <span class="feed-video">
+          <FeedPicture lang={lang} picture={videoStill} />
+          {t(locale, 'watchVideoOnX')}
+        </span>
+      </Link>
+    </Text>
+  )
+}
+{
+  quotedPost && (
+    <Text>
+      <Link href={quotedPost} {...external}>
+        {t(locale, 'quotedPostOnX')}
+      </Link>
+    </Text>
+  )
+}
