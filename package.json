@@ -13,6 +13,7 @@
     "test:e2e": "sh scripts/test.sh tests/e2e",
     "test:visual": "sh scripts/test.sh tests/visual",
     "test:visual:update": "sh scripts/test.sh tests/visual --update-snapshots",
+    "test:pages": "node scripts/pages-smoke.ts",
     "test:unit": "vitest run",
     "lint": "astro check && eslint . && stylelint \"src/**/*.{css,astro}\"",
     "format": "prettier --write . && eslint --fix . && stylelint --fix \"src/**/*.{css,astro}\"",
