@@ -27,4 +27,11 @@ describe('the old addresses of the posts', () => {
   it('in any other spelling go to the English function after the exact rules', () => {
     expect(readRules().at(-1)).toEqual(['/notes/*', '/en/notes/:splat', '301'])
   })
+
+  it('do not use up the 100 rules that Cloudflare allows from the first wildcard on', () => {
+    const paths = readRules().map(([from = '']) => from)
+    const firstWildcard = paths.findIndex(path => path.includes('*'))
+
+    expect(paths.slice(firstWildcard)).toEqual(['/posts/*', '/notes/*'])
+  })
 })

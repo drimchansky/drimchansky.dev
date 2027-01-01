@@ -6,7 +6,6 @@
 /posts /en/posts/ 301
 /posts/ /en/posts/ 301
 /posts.md /en/posts.md 301
-/posts/* /en/posts/:splat 301
 /bookshelf /en/bookshelf 301
 /feed.xml /en/feed.xml 301
 
@@ -81,5 +80,7 @@
 /covers/notes-en.jpg /covers/posts-en.jpg 301
 /covers/notes-ru.jpg /covers/posts-ru.jpg 301
 
+# Wildcards stay last, because Cloudflare allows only 100 rules from the first one on.
+/posts/* /en/posts/:splat 301
 # Other spellings of the old addresses. The Pages Function under /en/ forwards only those that existed.
 /notes/* /en/notes/:splat 301

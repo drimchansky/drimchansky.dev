@@ -158,7 +158,8 @@ jobs:
             result=$(curl -sS -o "$smoke_dir/cover.jpg" -w '%{http_code} %{content_type}' "$base/covers/posts-$locale.jpg")
             test "$result" = '200 image/jpeg'
             # A picture that Git LFS did not fetch is a short text file.
-            file "$smoke_dir/cover.jpg" | grep -q 'JPEG image data.*1200x630'
+            result=$(node -e 'require("sharp")(process.argv[1]).metadata().then(({ format, height, width }) => console.log(format, width, height))' "$smoke_dir/cover.jpg")
+            test "$result" = 'jpeg 1200 630'
             curl -fsS -o "$smoke_dir/list" "$base/$locale/posts/"
             grep -q "content=\"[^\"]*/covers/posts-$locale.jpg\" property=\"og:image\"" "$smoke_dir/list"
           done
