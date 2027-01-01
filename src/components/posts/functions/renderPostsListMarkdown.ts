@@ -7,11 +7,11 @@ import { formatIsoDate } from '@/shared/functions/formatIsoDate'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
 import { requireMarkdownPath } from '@/shared/functions/requireMarkdownPath'
 
-import { prepareNotesList } from './prepareNotesList'
+import { preparePostsList } from './preparePostsList'
 
-export const renderNotesListMarkdown = (locale: Locale, siteOrigin: string, notes: CollectionEntry<'notes'>[]) => {
-  const groups = prepareNotesList(locale, notes).map(([year, yearNotes]) => {
-    const items = yearNotes.map(({ data, url }) => {
+export const renderPostsListMarkdown = (locale: Locale, siteOrigin: string, posts: CollectionEntry<'posts'>[]) => {
+  const groups = preparePostsList(locale, posts).map(([year, yearPosts]) => {
+    const items = yearPosts.map(({ data, url }) => {
       const line = `- [${data.title}](${siteOrigin}${requireMarkdownPath(url)}) — ${formatIsoDate(data.publishingDate)}`
       return data.description ? `${line}\n  ${data.description}` : line
     })
@@ -20,7 +20,7 @@ export const renderNotesListMarkdown = (locale: Locale, siteOrigin: string, note
   })
 
   return [
-    `# ${t(locale, 'notes')}`,
+    `# ${t(locale, 'posts')}`,
     [`- Canonical: ${siteOrigin}/${locale}/notes/`, `- RSS: ${getRssUrl(siteOrigin, locale)}`].join('\n'),
     ...groups
   ].join('\n\n')

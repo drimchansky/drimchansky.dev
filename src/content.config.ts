@@ -27,9 +27,9 @@ const generalCollection = defineCollection({
   })
 })
 
-const notesCollection = defineCollection({
+const postsCollection = defineCollection({
   loader: glob({
-    base: './src/content/notes',
+    base: './src/content/posts',
     pattern: '**/*.{md,mdx}'
   }),
   schema: z.object({
@@ -68,6 +68,6 @@ const booksCollection = defineCollection({
 export const collections = {
   books: booksCollection,
   general: generalCollection,
-  notes: notesCollection,
+  posts: postsCollection,
   resume: resumeCollection
 }

@@ -86,7 +86,7 @@ test.describe('Color theme change', () => {
     await getOption(controls, 'dark').click()
 
     let currentControls = controls
-    for (const id of ['resume', 'notes', 'home'] as const) {
+    for (const id of ['resume', 'posts', 'home'] as const) {
       await currentControls.getByRole('link', { exact: true, name: en[id] }).click()
       await expect(page).toHaveURL(id === 'home' ? /\/en\/$/ : new RegExp(`/en/${id}/?$`))
       await expect(html).toHaveAttribute('data-ui-theme', 'dark')

@@ -7,24 +7,24 @@ import { getCollection, render } from 'astro:content'
 import { t } from '@/app/i18n'
 import BaseLayout from '@/app/layouts/base-layout.astro'
 import { Header } from '@/components/header'
-import { filterNotes, getNoteSlug, NoteHeader } from '@/components/notes'
+import { filterPosts, getPostSlug, PostHeader } from '@/components/posts'
 
-const { note } = Astro.props
-const { Content } = await render(note)
+const { post } = Astro.props
+const { Content } = await render(post)
 
-const title = `${note.data.title} – ${t(Astro.currentLocale, 'fullName')}`
-const description = note.data.description
+const title = `${post.data.title} – ${t(Astro.currentLocale, 'fullName')}`
+const description = post.data.description
 
 // The untranslated fixture exercises the notice with prose written in the page language.
 const bodyLanguage =
-  note.data.isUntranslated && !note.data.isTestOnly ? (Astro.currentLocale === 'en' ? 'ru' : 'en') : undefined
+  post.data.isUntranslated && !post.data.isTestOnly ? (Astro.currentLocale === 'en' ? 'ru' : 'en') : undefined
 
 export const getStaticPaths = (async () => {
-  const notes = await getCollection('notes')
+  const posts = await getCollection('posts')
 
-  return filterNotes(notes).map(note => {
-    const [lang] = note.id.split('/')
-    return { params: { lang, note: getNoteSlug(note.id) }, props: { note } }
+  return filterPosts(posts).map(post => {
+    const [lang] = post.id.split('/')
+    return { params: { lang, note: getPostSlug(post.id) }, props: { post } }
   })
 }) satisfies GetStaticPaths
 ---
@@ -35,9 +35,9 @@ export const getStaticPaths = (async () => {
   <div class="content-page pt-12 pb-28">
     <Container width="readable">
       <article>
-        <NoteHeader note={note} />
+        <PostHeader post={post} />
 
-        <div class="note-body pt-12">
+        <div class="post-body pt-12">
           <Prose lang={bodyLanguage}>
             <Content />
           </Prose>

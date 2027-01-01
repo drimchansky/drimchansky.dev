@@ -226,7 +226,7 @@ const moveBetweenLists = async (page: Page, move: 'goBack' | 'goForward') => {
 }
 
 /** Follows a link of the header without the scroll to the top that a real click on it needs. */
-const followHeaderLink = async (page: Page, name: 'bookshelf' | 'notes') => {
+const followHeaderLink = async (page: Page, name: 'bookshelf' | 'posts') => {
   await page
     .locator(`header a[href*="/${name}"]`)
     .first()
@@ -242,7 +242,7 @@ test.describe('Back to a filtered bookshelf', () => {
     const book = await scrollToBook(page, 12)
     await page.evaluate(() => Object.assign(window, { isSameDocument: true }))
 
-    await followHeaderLink(page, 'notes')
+    await followHeaderLink(page, 'posts')
     await page.goBack()
     await expectAtSamePlace(book)
     expect(await getPressed(page)).toEqual(['non-fiction'])
@@ -259,7 +259,7 @@ test.describe('Back to a filtered bookshelf', () => {
     await serveLongList(page)
     await page.goto(`${SHELF}?type=non-fiction`)
     const book = await scrollToBook(page, 12)
-    await followHeaderLink(page, 'notes')
+    await followHeaderLink(page, 'posts')
     await page.reload()
     await page.evaluate(() => Object.assign(window, { isSameDocument: true }))
 
@@ -336,7 +336,7 @@ test.describe('Back to a filtered bookshelf', () => {
     expect(await getVisibleTypes(page)).toEqual(['fiction'])
 
     release()
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(en.notes)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(en.posts)
     await expect(page).toHaveURL(/\/en\/notes\/?$/)
     await expect(page.locator('html')).not.toHaveAttribute('data-type-filter')
   })

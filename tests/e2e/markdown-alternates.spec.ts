@@ -41,7 +41,7 @@ test.describe('Markdown alternates', () => {
     })
   }
 
-  test('fetch a note as Markdown › should carry the metadata, clean headings and built image URLs', async ({
+  test('fetch a post as Markdown › should carry the metadata, clean headings and built image URLs', async ({
     baseURL,
     request
   }) => {

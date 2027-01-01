@@ -4,18 +4,18 @@ import type { CollectionEntry } from 'astro:content'
 import { getCollection } from 'astro:content'
 
 import { getLocale } from '@/app/i18n'
-import { filterNotes, getNoteMarkdown, getNoteSlug } from '@/components/notes'
+import { filterPosts, getPostMarkdown, getPostSlug } from '@/components/posts'
 import { getSiteOrigin } from '@/shared/functions/getSiteOrigin'
 import { markdownResponse } from '@/shared/functions/markdownResponse'
 
 export const getStaticPaths = (async () => {
-  const notes = await getCollection('notes')
+  const posts = await getCollection('posts')
 
-  return filterNotes(notes).map(note => {
-    const [lang] = note.id.split('/')
-    return { params: { lang, note: getNoteSlug(note.id) }, props: { note } }
+  return filterPosts(posts).map(post => {
+    const [lang] = post.id.split('/')
+    return { params: { lang, note: getPostSlug(post.id) }, props: { post } }
   })
 }) satisfies GetStaticPaths
 
-export const GET: APIRoute<{ note: CollectionEntry<'notes'> }> = ({ params, props, site }) =>
-  markdownResponse(getNoteMarkdown(getLocale(params.lang), getSiteOrigin(site), props.note))
+export const GET: APIRoute<{ post: CollectionEntry<'posts'> }> = ({ params, props, site }) =>
+  markdownResponse(getPostMarkdown(getLocale(params.lang), getSiteOrigin(site), props.post))

@@ -7,13 +7,13 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { getLocale, t } from '@/app/i18n'
 
-import AlertNoteUntranslated from './alert-note-untranslated.astro'
+import AlertPostUntranslated from './alert-post-untranslated.astro'
 
 interface Props {
-  note: CollectionEntry<'notes'>
+  post: CollectionEntry<'posts'>
 }
 
-const { note } = Astro.props
+const { post } = Astro.props
 
 const locale = getLocale(Astro.currentLocale)
 const dateFormatter = new Intl.DateTimeFormat(locale, {
@@ -26,22 +26,22 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
 
 <header class="flex flex-col items-start gap-1">
   <Link href={getRelativeLocaleUrl(locale, '/notes')} tone="neutral">
-    <Icon name="arrow-left" class="mr-0.75 inline align-middle" aria-hidden="true" />{t(locale, 'backToNotes')}
+    <Icon name="arrow-left" class="mr-0.75 inline align-middle" aria-hidden="true" />{t(locale, 'backToPosts')}
   </Link>
 
-  <Heading level={1} size="page">{note.data.title}</Heading>
+  <Heading level={1} size="page">{post.data.title}</Heading>
   <Text element="span" size="small" tone="muted">
-    <time datetime={note.data.publishingDate.toISOString()}>{dateFormatter.format(note.data.publishingDate)}</time>{' '}
+    <time datetime={post.data.publishingDate.toISOString()}>{dateFormatter.format(post.data.publishingDate)}</time>{' '}
     {
-      note.data.lastModified && (
-        <span class="note-updated">
+      post.data.lastModified && (
+        <span class="post-updated">
           {'(' + t(locale, 'lastUpdated')}{' '}
-          <time datetime={note.data.lastModified.toISOString()}>
-            {dateFormatter.format(note.data.lastModified) + ')'}
+          <time datetime={post.data.lastModified.toISOString()}>
+            {dateFormatter.format(post.data.lastModified) + ')'}
           </time>
         </span>
       )
     }
   </Text>
-  {note.data.isUntranslated && <AlertNoteUntranslated />}
+  {post.data.isUntranslated && <AlertPostUntranslated />}
 </header>

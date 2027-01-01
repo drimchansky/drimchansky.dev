@@ -2,23 +2,23 @@ import type { CollectionEntry } from 'astro:content'
 
 import { describe, expect, it } from 'vitest'
 
-import { cleanNoteBody, renderNoteMarkdown } from './renderNoteMarkdown'
+import { cleanPostBody, renderPostMarkdown } from './renderPostMarkdown'
 
-const note = (overrides: Partial<CollectionEntry<'notes'>['data']> = {}, body = 'Body.') => ({
+const post = (overrides: Partial<CollectionEntry<'posts'>['data']> = {}, body = 'Body.') => ({
   body,
-  data: { publishingDate: new Date('2025-07-02T00:00:00.000Z'), title: 'A note', ...overrides },
-  filePath: 'src/content/notes/en/a-note.mdx',
-  id: 'en/a-note'
+  data: { publishingDate: new Date('2025-07-02T00:00:00.000Z'), title: 'A post', ...overrides },
+  filePath: 'src/content/posts/en/a-post.mdx',
+  id: 'en/a-post'
 })
 
 const resolveAsset = (projectPath: string) =>
-  projectPath === '/src/components/notes/assets/meme.jpg' ? '/_astro/meme.abc123.jpg' : undefined
+  projectPath === '/src/components/posts/assets/meme.jpg' ? '/_astro/meme.abc123.jpg' : undefined
 
-describe('cleanNoteBody', () => {
+describe('cleanPostBody', () => {
   it('strips heading id markers outside code fences only', () => {
     const body = ['## Title [#title]', '', '```sh', '# comment [#kept]', '```', '', '### Sub [#sub]'].join('\n')
 
-    expect(cleanNoteBody(body, path => path)).toBe(
+    expect(cleanPostBody(body, path => path)).toBe(
       ['## Title', '', '```sh', '# comment [#kept]', '```', '', '### Sub'].join('\n')
     )
   })
@@ -26,7 +26,7 @@ describe('cleanNoteBody', () => {
   it('rewrites relative link and image destinations through the resolver', () => {
     const body = '![Alt](../../../assets/a.jpg "Title") and [doc](./b.md) but not [abs](/c) or [ext](https://x.y/z)'
 
-    expect(cleanNoteBody(body, path => `R(${path})`)).toBe(
+    expect(cleanPostBody(body, path => `R(${path})`)).toBe(
       '![Alt](R(../../../assets/a.jpg) "Title") and [doc](R(./b.md)) but not [abs](/c) or [ext](https://x.y/z)'
     )
   })
@@ -42,7 +42,7 @@ describe('cleanNoteBody', () => {
       '[outside](./outside.md)'
     ].join('\n')
 
-    expect(cleanNoteBody(body, path => `R(${path})`)).toBe(
+    expect(cleanPostBody(body, path => `R(${path})`)).toBe(
       [
         '````md',
         '[inside](./inside.md)',
@@ -58,7 +58,7 @@ describe('cleanNoteBody', () => {
   it('requires a closing fence to use the opening character', () => {
     const body = ['```md', '~~~', '## Fenced [#kept]', '```', '## Outside [#removed]'].join('\n')
 
-    expect(cleanNoteBody(body, path => path)).toBe(
+    expect(cleanPostBody(body, path => path)).toBe(
       ['```md', '~~~', '## Fenced [#kept]', '```', '## Outside'].join('\n')
     )
   })
@@ -66,7 +66,7 @@ describe('cleanNoteBody', () => {
   it('does not close a fence when the delimiter has a suffix', () => {
     const body = ['```md', '```not-a-close', '## Fenced [#kept]', '```', '## Outside [#removed]'].join('\n')
 
-    expect(cleanNoteBody(body, path => path)).toBe(
+    expect(cleanPostBody(body, path => path)).toBe(
       ['```md', '```not-a-close', '## Fenced [#kept]', '```', '## Outside'].join('\n')
     )
   })
@@ -74,21 +74,21 @@ describe('cleanNoteBody', () => {
   it('allows a longer matching delimiter to close a fence', () => {
     const body = ['```md', 'code', '````', '## Outside [#removed]', '[outside](./outside.md)'].join('\n')
 
-    expect(cleanNoteBody(body, path => `R(${path})`)).toBe(
+    expect(cleanPostBody(body, path => `R(${path})`)).toBe(
       ['```md', 'code', '````', '## Outside', '[outside](R(./outside.md))'].join('\n')
     )
   })
 })
 
-describe('renderNoteMarkdown', () => {
+describe('renderPostMarkdown', () => {
   it('renders the title, metadata and body', () => {
-    expect(renderNoteMarkdown({ locale: 'en', note: note(), resolveAsset, siteOrigin: 'https://example.com' })).toBe(
+    expect(renderPostMarkdown({ locale: 'en', post: post(), resolveAsset, siteOrigin: 'https://example.com' })).toBe(
       [
-        '# A note',
+        '# A post',
         '',
         '- Published: 2025-07-02',
         '- Language: en',
-        '- Canonical: https://example.com/en/notes/a-note/',
+        '- Canonical: https://example.com/en/notes/a-post/',
         '',
         'Body.'
       ].join('\n')
@@ -96,9 +96,9 @@ describe('renderNoteMarkdown', () => {
   })
 
   it('adds the description, update date and the untranslated notice', () => {
-    const result = renderNoteMarkdown({
+    const result = renderPostMarkdown({
       locale: 'en',
-      note: note({
+      post: post({
         description: 'What it is about.',
         isUntranslated: true,
         lastModified: new Date('2025-08-01T00:00:00.000Z')
@@ -108,23 +108,23 @@ describe('renderNoteMarkdown', () => {
     })
 
     expect(result).toContain(
-      '# A note\n\n> What it is about.\n\n- Published: 2025-07-02\n- Updated: 2025-08-01\n- Language: ru\n'
+      '# A post\n\n> What it is about.\n\n- Published: 2025-07-02\n- Updated: 2025-08-01\n- Language: ru\n'
     )
     expect(result).toContain('> This note is available only in Russian or translated partially')
   })
 
-  it('resolves note assets against the site origin and leaves unknown paths untouched', () => {
+  it('resolves post assets against the site origin and leaves unknown paths untouched', () => {
     const body =
-      '![Meme](../../../components/notes/assets/meme.jpg)\n\n![Missing](../../../components/notes/assets/none.jpg)'
+      '![Meme](../../../components/posts/assets/meme.jpg)\n\n![Missing](../../../components/posts/assets/none.jpg)'
 
-    const result = renderNoteMarkdown({
+    const result = renderPostMarkdown({
       locale: 'en',
-      note: note({}, body),
+      post: post({}, body),
       resolveAsset,
       siteOrigin: 'https://example.com'
     })
 
     expect(result).toContain('![Meme](https://example.com/_astro/meme.abc123.jpg)')
-    expect(result).toContain('![Missing](../../../components/notes/assets/none.jpg)')
+    expect(result).toContain('![Missing](../../../components/posts/assets/none.jpg)')
   })
 })

@@ -7,7 +7,7 @@ export type LocaleCollection = {
   404: string
   all: string
   auto: string
-  backToNotes: string
+  backToPosts: string
   bookshelf: string
   bookType: string
   close: string
@@ -32,11 +32,11 @@ export type LocaleCollection = {
   markdownPointer: string
   menu: string
   nonFiction: string
-  notes: string
   occupation: string
   'on-site': string
   opensInNewTab: string
   portrait: string
+  posts: string
   present: string
   ratingLabel: string
   remote: string

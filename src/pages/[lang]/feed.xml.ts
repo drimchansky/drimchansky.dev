@@ -2,7 +2,7 @@ import rss from '@astrojs/rss'
 import { getCollection } from 'astro:content'
 
 import { supportedLocales, t, type Locale } from '@/app/i18n'
-import { filterNotes, getNoteUrl, newestNoteFirst } from '@/components/notes'
+import { filterPosts, getPostUrl, newestPostFirst } from '@/components/posts'
 import { renderMarkdown } from '@/shared/functions/renderMarkdown'
 import { siteInfo } from '@/shared/site-info'
 
@@ -12,11 +12,11 @@ export async function getStaticPaths() {
 
 export async function GET({ params }: { params: { lang: Locale } }) {
   const { lang } = params
-  const notes = await getCollection('notes', ({ id }) => {
+  const posts = await getCollection('posts', ({ id }) => {
     return id.startsWith(`${lang}/`)
   })
 
-  const sortedNotes = filterNotes(notes).sort(newestNoteFirst)
+  const sortedPosts = filterPosts(posts).sort(newestPostFirst)
 
   const descriptions: Record<Locale, string> = {
     en: 'Personal notes and thoughts on web development, technology, learning, and other topics',
@@ -26,12 +26,12 @@ export async function GET({ params }: { params: { lang: Locale } }) {
   return rss({
     customData: `<language>${lang}</language>`,
     description: descriptions[lang],
-    items: sortedNotes.map(note => ({
-      content: renderMarkdown(note.body),
-      description: note.data.description,
-      link: getNoteUrl(lang, note.id),
-      pubDate: note.data.publishingDate,
-      title: note.data.title
+    items: sortedPosts.map(post => ({
+      content: renderMarkdown(post.body),
+      description: post.data.description,
+      link: getPostUrl(lang, post.id),
+      pubDate: post.data.publishingDate,
+      title: post.data.title
     })),
     site: `https://${siteInfo.url}`,
     title: t(lang, 'feedTitle')

@@ -1,6 +1,6 @@
 import type { CollectionEntry } from 'astro:content'
 
-type DatedNote = Pick<CollectionEntry<'notes'>, 'data'>
+type DatedPost = Pick<CollectionEntry<'posts'>, 'data'>
 
-export const newestNoteFirst = (a: DatedNote, b: DatedNote) =>
+export const newestPostFirst = (a: DatedPost, b: DatedPost) =>
   b.data.publishingDate.getTime() - a.data.publishingDate.getTime()

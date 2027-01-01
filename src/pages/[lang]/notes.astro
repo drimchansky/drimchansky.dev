@@ -7,30 +7,30 @@ import { getCollection } from 'astro:content'
 import { getLocale, supportedLocales, t } from '@/app/i18n'
 import BaseLayout from '@/app/layouts/base-layout.astro'
 import { Header } from '@/components/header'
-import { filterNotes, prepareNotesList, RssLink } from '@/components/notes'
+import { filterPosts, preparePostsList, RssLink } from '@/components/posts'
 
 export const getStaticPaths = (async () =>
   supportedLocales.map(lang => ({ params: { lang } }))) satisfies GetStaticPaths
 
 const locale = getLocale(Astro.currentLocale)
-const notes = await getCollection('notes', entry => entry.id.startsWith(`${locale}/`))
-const notesGrouped = prepareNotesList(locale, filterNotes(notes))
+const posts = await getCollection('posts', entry => entry.id.startsWith(`${locale}/`))
+const postsByYear = preparePostsList(locale, filterPosts(posts))
 
 const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
 ---
 
-<BaseLayout title=`${t(Astro.currentLocale, 'notes')} – ${t(Astro.currentLocale, 'fullName')}`>
+<BaseLayout title=`${t(Astro.currentLocale, 'posts')} – ${t(Astro.currentLocale, 'fullName')}`>
   <Header slot="header" />
 
   <div class="content-page py-12">
     <Container width="readable">
       <Heading level={1} size="page">
-        {t(locale, 'notes')}
+        {t(locale, 'posts')}
         <sup>{' '}<RssLink /></sup>
       </Heading>
 
       {
-        notesGrouped.map(([year, notes]) => (
+        postsByYear.map(([year, posts]) => (
           <section aria-labelledby={`notes-${year}`}>
             <div class="content-year">
               <Heading level={2} size="section" id={`notes-${year}`}>
@@ -38,11 +38,11 @@ const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', mont
               </Heading>
             </div>
             <Stack element="ul" gap="none" aria-labelledby={`notes-${year}`}>
-              {notes.map(({ data, url }) => (
-                <li class="note-row">
+              {posts.map(({ data, url }) => (
+                <li class="post-row">
                   <Heading level={3} size="item">
                     <Link href={url} tone="neutral">
-                      <span class="note-title">
+                      <span class="post-title">
                         <span class="font-sans text-base font-normal">{data.title}</span>
                       </span>
                     </Link>

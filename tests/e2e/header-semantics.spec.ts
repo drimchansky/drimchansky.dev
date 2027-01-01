@@ -47,7 +47,7 @@ test.describe('Header without scripts', () => {
     await expect(page.getByRole('main')).toBeFocused()
 
     const header = page.getByRole('banner')
-    for (const id of ['resume', 'notes', 'bookshelf', 'home'] as const) {
+    for (const id of ['resume', 'posts', 'bookshelf', 'home'] as const) {
       await header.getByRole('link', { exact: true, name: en[id] }).click()
       await expect(page).toHaveURL(id === 'home' ? /\/en\/$/ : new RegExp(`/en/${id}/?$`))
     }

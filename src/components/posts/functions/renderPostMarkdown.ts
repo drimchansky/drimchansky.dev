@@ -8,13 +8,13 @@ import { t } from '@/app/i18n'
 import { MARKER } from '@/plugins/rehype-heading-id'
 import { formatIsoDate } from '@/shared/functions/formatIsoDate'
 
-import { getNoteUrl } from './getNoteUrl'
+import { getPostUrl } from './getPostUrl'
 
-export type NoteForMarkdown = Pick<CollectionEntry<'notes'>, 'body' | 'data' | 'filePath' | 'id'>
+export type PostForMarkdown = Pick<CollectionEntry<'posts'>, 'body' | 'data' | 'filePath' | 'id'>
 
-export type RenderNoteMarkdownOptions = {
+export type RenderPostMarkdownOptions = {
   locale: Locale
-  note: NoteForMarkdown
+  post: PostForMarkdown
   resolveAsset: (projectPath: string) => string | undefined
   siteOrigin: string
 }
@@ -22,10 +22,10 @@ export type RenderNoteMarkdownOptions = {
 const OPENING_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const CLOSING_FENCE = /^\s{0,3}(`+|~+)\s*$/
 const HEADING = /^\s{0,3}#{1,6}\s/
-// `](../x.jpg` — a link or image destination that is relative to the note's source file.
+// `](../x.jpg` — a link or image destination that is relative to the post's source file.
 const RELATIVE_DESTINATION = /(!?\[[^\]]*]\()(\.{1,2}\/[^\s)]+)/g
 
-export const cleanNoteBody = (body: string, resolveDestination: (relativePath: string) => string) => {
+export const cleanPostBody = (body: string, resolveDestination: (relativePath: string) => string) => {
   let openFence: { character: '`' | '~'; length: number } | undefined
 
   return body
@@ -56,12 +56,12 @@ export const cleanNoteBody = (body: string, resolveDestination: (relativePath: s
     .join('\n')
 }
 
-export const renderNoteMarkdown = ({ locale, note, resolveAsset, siteOrigin }: RenderNoteMarkdownOptions) => {
-  const { data } = note
-  const noteDir = posix.dirname(note.filePath ?? `src/content/notes/${note.id}.mdx`)
+export const renderPostMarkdown = ({ locale, post, resolveAsset, siteOrigin }: RenderPostMarkdownOptions) => {
+  const { data } = post
+  const postDir = posix.dirname(post.filePath ?? `src/content/posts/${post.id}.mdx`)
 
   const resolveDestination = (relativePath: string) => {
-    const resolved = resolveAsset(`/${posix.join(noteDir, relativePath)}`)
+    const resolved = resolveAsset(`/${posix.join(postDir, relativePath)}`)
     return resolved ? `${siteOrigin}${resolved}` : relativePath
   }
 
@@ -72,7 +72,7 @@ export const renderNoteMarkdown = ({ locale, note, resolveAsset, siteOrigin }: R
     `- Published: ${formatIsoDate(data.publishingDate)}`,
     data.lastModified && `- Updated: ${formatIsoDate(data.lastModified)}`,
     `- Language: ${contentLang}`,
-    `- Canonical: ${siteOrigin}${getNoteUrl(locale, note.id)}`
+    `- Canonical: ${siteOrigin}${getPostUrl(locale, post.id)}`
   ]
 
   return [
@@ -80,7 +80,7 @@ export const renderNoteMarkdown = ({ locale, note, resolveAsset, siteOrigin }: R
     data.description && `> ${data.description}`,
     meta.filter(Boolean).join('\n'),
     data.isUntranslated && `> ${t(locale, 'untranslated')}`,
-    cleanNoteBody(note.body ?? '', resolveDestination).trim()
+    cleanPostBody(post.body ?? '', resolveDestination).trim()
   ]
     .filter(Boolean)
     .join('\n\n')

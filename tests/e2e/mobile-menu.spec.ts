@@ -294,7 +294,7 @@ test.describe('Mobile menu', () => {
     })
     await page.goto(PATH)
 
-    for (const id of ['notes', 'bookshelf', 'resume'] as const) {
+    for (const id of ['posts', 'bookshelf', 'resume'] as const) {
       await openMenu(page)
       await page.getByRole('dialog').getByRole('link', { exact: true, name: en[id] }).click()
       await expect(page).toHaveURL(new RegExp(`/en/${id}/?$`))
@@ -334,7 +334,7 @@ test.describe('Mobile menu', () => {
 
     await page.setViewportSize({ height: 800, width: 768 })
     await expectMenuClosed(page)
-    await expect(page.getByRole('banner').getByRole('link', { name: en.notes })).toBeVisible()
+    await expect(page.getByRole('banner').getByRole('link', { name: en.posts })).toBeVisible()
     expect(await getScrollAfterWheel(page)).toBeGreaterThan(0)
 
     await page.setViewportSize(phone)
@@ -344,7 +344,7 @@ test.describe('Mobile menu', () => {
 
   for (const locale of supportedLocales) {
     for (const { focused, next, path } of [
-      { focused: 'resume', next: 'notes', path: 'resume' },
+      { focused: 'resume', next: 'posts', path: 'resume' },
       { focused: 'home', next: 'resume', path: 'notes/content-test' }
     ] as const) {
       test(`widen the window with the menu open on /${locale}/${path}/ › should continue in the desktop row`, async ({
