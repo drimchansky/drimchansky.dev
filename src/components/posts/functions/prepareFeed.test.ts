@@ -56,6 +56,22 @@ describe('prepareFeed', () => {
     ])
   })
 
+  it.each([
+    ['ru', 'Date Pickers', true, 'en'],
+    ['ru', 'Мои заметки о Date Pickers', true, undefined],
+    ['en', 'The Future of Social Media', true, undefined],
+    ['en', 'Будущее социальных сетей', true, 'ru'],
+    ['ru', 'Date Pickers', undefined, undefined]
+  ] as const)(
+    'on the %s page marks the title "%s", untranslated: %s, as %s',
+    (locale, title, isUntranslated, titleLang) => {
+      const { newest } = prepareFeed(locale, [post('a', '2026-01-01', { isUntranslated, title })], [])
+      const [item] = newest.flatMap(([, items]) => items)
+      expect(item).toMatchObject({ title })
+      expect(item).toHaveProperty('titleLang', titleLang)
+    }
+  )
+
   it('keeps one order for posts of the same moment', () => {
     const date = '2026-01-01T00:00:00Z'
     const posts = [post('a', date), post('b', date)]

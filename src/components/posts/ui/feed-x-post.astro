@@ -5,6 +5,7 @@ import { getLocale, t } from '@/app/i18n'
 
 import type { XItem } from '../functions/prepareFeed'
 
+import { formatFullDate } from '../functions/formatFullDate'
 import { formatMonthDay } from '../functions/formatMonthDay'
 import FeedPicture from './feed-picture.astro'
 
@@ -15,6 +16,8 @@ interface Props {
 const { date, images = [], lang, pageUrl, quotedPost, text, url, videoStill } = Astro.props.post
 const locale = getLocale(Astro.currentLocale)
 
+// Tells apart the links that have the same words in every copy.
+const fullDate = formatFullDate(locale, date)
 const external = { 'aria-describedby': 'new-tab-notice', rel: 'noopener noreferrer', target: '_blank' } as const
 ---
 
@@ -23,7 +26,9 @@ const external = { 'aria-describedby': 'new-tab-notice', rel: 'noopener noreferr
     ><time datetime={date.toISOString()}>{formatMonthDay(locale, date)}</time><span class="sr-only"
       >{' '}{t(locale, 'linkToThisPost')}</span
     ></Link
-  > · <Link href={url} tone="neutral" {...external}>{t(locale, 'openOnX')}</Link>
+  > · <Link href={url} tone="neutral" {...external}
+    >{t(locale, 'openOnX')}<span class="sr-only">{' '}{fullDate}</span></Link
+  >
 </Text>
 {
   text.length > 0 && (
@@ -68,6 +73,7 @@ const external = { 'aria-describedby': 'new-tab-notice', rel: 'noopener noreferr
     <Text>
       <Link href={quotedPost} {...external}>
         {t(locale, 'quotedPostOnX')}
+        <span class="sr-only"> {fullDate}</span>
       </Link>
     </Text>
   )

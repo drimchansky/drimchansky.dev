@@ -84,12 +84,21 @@ for (const locale of supportedLocales) {
 
     const address =
       'https://example.com/a-folder/another_folder/an-address-that-is-far-too-long-for-one-line-of-a-phone?first=1&second=two'
+    const isEnglish = locale === 'en'
     const original = (id: string) => `https://x.com/${X_ACCOUNT}/status/${id}`
     for (const [id, name, href] of [
       [COPIES.address, address, address],
-      [COPIES.address, t(locale, 'openOnX'), original(COPIES.address)],
+      [
+        COPIES.address,
+        `${t(locale, 'openOnX')} ${isEnglish ? 'July 2, 2020' : '2 июля 2020 г.'}`,
+        original(COPIES.address)
+      ],
       [COPIES.video, new RegExp(t(locale, 'watchVideoOnX')), original(COPIES.video)],
-      [COPIES.quote, t(locale, 'quotedPostOnX'), original('1000000000000000000000001')]
+      [
+        COPIES.quote,
+        `${t(locale, 'quotedPostOnX')} ${isEnglish ? 'December 31, 2019' : '31 декабря 2019 г.'}`,
+        original('1000000000000000000000001')
+      ]
     ] as const) {
       const link = getCopy(page, id).getByRole('link', { exact: true, name })
       await expect(link).toHaveAttribute('href', href)
@@ -97,6 +106,10 @@ for (const locale of supportedLocales) {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       await expect(link).toHaveAccessibleDescription(t(locale, 'opensInNewTab'))
     }
+
+    const names = await main.getByRole('link', { name: t(locale, 'openOnX') }).allTextContents()
+    expect(names).toHaveLength(Object.values(YEARS).reduce((sum, count) => sum + count, 0) - 1)
+    expect(new Set(names).size).toBe(names.length)
 
     // A space reserved for each picture keeps the text in place while they load.
     const getHeight = () => main.evaluate(element => element.scrollHeight)
@@ -196,13 +209,23 @@ for (const locale of supportedLocales) {
 test.describe('Posts without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('use the switch and the years › should reach every view', async ({ page }) => {
-    await page.goto('/en/posts/')
-    const main = page.getByRole('main')
-    await main.getByRole('link', { exact: true, name: t('en', 'blogPosts') }).click()
-    await expect(page).toHaveURL(/\/en\/posts\/blog\/$/)
-    await main.getByRole('link', { exact: true, name: t('en', 'all') }).click()
-    await main.getByRole('link', { exact: true, name: '2019' }).click()
-    await expect(page).toHaveURL(/\/en\/posts\/2019\/$/)
-  })
+  for (const locale of supportedLocales) {
+    test(`use the switch, the years and the date of a copy (${locale}) › should reach every view`, async ({ page }) => {
+      const posts = `/${locale}/posts/`
+      await page.goto(posts)
+      const main = page.getByRole('main')
+      await main.getByRole('link', { exact: true, name: t(locale, 'blogPosts') }).click()
+      await expect(page).toHaveURL(new RegExp(`${posts}blog/$`))
+      await main.getByRole('link', { exact: true, name: t(locale, 'all') }).click()
+      await main.getByRole('link', { exact: true, name: '2019' }).click()
+      await expect(page).toHaveURL(new RegExp(`${posts}2019/$`))
+
+      await page.goto(posts)
+      await getCopy(page, COPIES.video)
+        .getByRole('link', { name: t(locale, 'linkToThisPost') })
+        .click()
+      await expect(page).toHaveURL(new RegExp(`${posts}2020/#x-${COPIES.video}$`))
+      await expect(page.locator(':target')).toBeInViewport()
+    })
+  }
 })

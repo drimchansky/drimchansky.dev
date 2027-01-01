@@ -6,6 +6,7 @@ import { Icon } from 'astro-icon/components'
 
 import { getLocale, t } from '@/app/i18n'
 
+import { formatFullDate } from '../functions/formatFullDate'
 import { getPostsUrl } from '../functions/getPostUrl'
 import AlertPostUntranslated from './alert-post-untranslated.astro'
 
@@ -14,14 +15,9 @@ interface Props {
 }
 
 const { post } = Astro.props
+const { lastModified, publishingDate } = post.data
 
 const locale = getLocale(Astro.currentLocale)
-const dateFormatter = new Intl.DateTimeFormat(locale, {
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'UTC',
-  year: 'numeric'
-})
 ---
 
 <header class="flex flex-col items-start gap-1">
@@ -31,14 +27,12 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
 
   <Heading level={1} size="page">{post.data.title}</Heading>
   <Text element="span" size="small" tone="muted">
-    <time datetime={post.data.publishingDate.toISOString()}>{dateFormatter.format(post.data.publishingDate)}</time>{' '}
+    <time datetime={publishingDate.toISOString()}>{formatFullDate(locale, publishingDate)}</time>{' '}
     {
-      post.data.lastModified && (
+      lastModified && (
         <span class="post-updated">
           {'(' + t(locale, 'lastUpdated')}{' '}
-          <time datetime={post.data.lastModified.toISOString()}>
-            {dateFormatter.format(post.data.lastModified) + ')'}
-          </time>
+          <time datetime={lastModified.toISOString()}>{formatFullDate(locale, lastModified) + ')'}</time>
         </span>
       )
     }

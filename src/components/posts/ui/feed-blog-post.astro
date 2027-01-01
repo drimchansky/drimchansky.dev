@@ -13,14 +13,14 @@ interface Props {
 }
 
 const { level, post } = Astro.props
-const { date, excerpt, lang, title, url } = post
+const { date, excerpt, lang, title, titleLang, url } = post
 const locale = getLocale(Astro.currentLocale)
 ---
 
 <Heading level={level} size="item">
   <Link href={url} tone="neutral">
     <span class="post-title">
-      <span class="font-sans text-base font-normal">{title}</span>
+      <span class="font-sans text-base font-normal" lang={titleLang}>{title}</span>
     </span>
   </Link>
 </Heading>
