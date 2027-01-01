@@ -27,12 +27,12 @@ describe('rehypeFigureCaption', () => {
 
     transform(tree)
 
-    const figure = tree.children[0] as Record<string, any>
+    const figure = tree.children[0]
     expect(figure.tagName).toBe('figure')
     expect(figure.children).toHaveLength(2)
     expect(figure.children[0].tagName).toBe('img')
     expect(figure.children[1].tagName).toBe('figcaption')
-    expect(figure.children[1].children[0].value).toBe('Photo caption')
+    expect(figure.children[1].children).toEqual([{ type: 'text', value: 'Photo caption' }])
   })
 
   it('removes title from the img element', () => {

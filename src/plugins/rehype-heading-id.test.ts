@@ -27,7 +27,7 @@ describe('rehypeHeadingId', () => {
 
     transform(tree)
 
-    const h = tree.children[0] as Record<string, any>
+    const h = tree.children[0]
     expect(h.properties.id).toBe('controlling-incoming-information')
   })
 
@@ -36,7 +36,7 @@ describe('rehypeHeadingId', () => {
 
     transform(tree)
 
-    const h = tree.children[0] as Record<string, any>
+    const h = tree.children[0]
     expect(h.children[0].value).toBe('🗂️ Offloading Your Mind')
   })
 
@@ -45,7 +45,7 @@ describe('rehypeHeadingId', () => {
 
     transform(tree)
 
-    const h = tree.children[0] as Record<string, any>
+    const h = tree.children[0]
     expect(h.properties.id).toBe('controlling-incoming-information')
   })
 
@@ -54,7 +54,7 @@ describe('rehypeHeadingId', () => {
 
     transform(tree)
 
-    const h = tree.children[0] as Record<string, any>
+    const h = tree.children[0]
     expect(h.properties.id).toBe('intentional-boredom')
   })
 
@@ -63,7 +63,7 @@ describe('rehypeHeadingId', () => {
 
     transform(tree)
 
-    const h = tree.children[0] as Record<string, any>
+    const h = tree.children[0]
     expect(h.properties.id).toBe('single-tasking')
   })
 
@@ -82,7 +82,7 @@ describe('rehypeHeadingId', () => {
 
     transform(tree)
 
-    const p = tree.children[0] as Record<string, any>
+    const p = tree.children[0]
     expect(p.properties.id).toBe(`${VS}-paragraph`)
     expect(p.children[0].value).toBe('Text [#not-a-heading]')
   })

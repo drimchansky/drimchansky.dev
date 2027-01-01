@@ -1,9 +1,11 @@
+import type { CollectionEntry } from 'astro:content'
+
 import { describe, expect, it } from 'vitest'
 
 import { prepareBooksList } from './prepareBooksList'
 
-const mockBook = (data: Partial<{ dateFinished: string | null; skipped: boolean; type: 'fiction' | 'non-fiction' }>) =>
-  ({ data: { dateFinished: '2024-06-01', type: 'fiction', ...data } }) as any
+const mockBook = (data: Partial<CollectionEntry<'books'>['data']>) =>
+  ({ data: { dateFinished: '2024-06-01', type: 'fiction', ...data } }) as CollectionEntry<'books'>
 
 describe('prepareBooksList', () => {
   it('returns empty arrays for empty input', () => {
@@ -36,7 +38,7 @@ describe('prepareBooksList', () => {
 
     const { currentlyReading } = prepareBooksList(books)
     expect(currentlyReading).toHaveLength(2)
-    expect(currentlyReading.every((b: any) => b.data.dateFinished === null)).toBe(true)
+    expect(currentlyReading.every(b => b.data.dateFinished === null)).toBe(true)
   })
 
   it('excludes currently-reading books from readByYear', () => {
@@ -56,7 +58,7 @@ describe('prepareBooksList', () => {
     ]
 
     const { readByYear } = prepareBooksList(books)
-    expect(readByYear.map(([year]: [string, any]) => year)).toEqual(['2025', '2023', '2022'])
+    expect(readByYear.map(([year]) => year)).toEqual(['2025', '2023', '2022'])
   })
 
   it('sorts books by date descending within the same year', () => {
@@ -68,7 +70,7 @@ describe('prepareBooksList', () => {
 
     const { readByYear } = prepareBooksList(books)
     expect(readByYear).toHaveLength(1)
-    const dates = readByYear[0][1].map((b: any) => b.data.dateFinished)
+    const dates = readByYear[0][1].map(b => b.data.dateFinished)
     expect(dates).toEqual(['2024-09-01', '2024-05-01', '2024-01-01'])
   })
 
