@@ -78,5 +78,8 @@
 /notes/web-components-in-the-real-world/index.html /en/posts/web-components-in-the-real-world/ 301
 /notes/web-components-in-the-real-world.md /en/posts/web-components-in-the-real-world.md 301
 
+/covers/notes-en.jpg /covers/posts-en.jpg 301
+/covers/notes-ru.jpg /covers/posts-ru.jpg 301
+
 # Other spellings of the old addresses. The Pages Function under /en/ forwards only those that existed.
 /notes/* /en/notes/:splat 301

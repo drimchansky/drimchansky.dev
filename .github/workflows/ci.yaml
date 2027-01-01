@@ -153,6 +153,15 @@ jobs:
           check_forward /notes/date%2Dpickers/ /en/notes/date%2Dpickers/
           check_forward /notes/blog/ /en/notes/blog/
           check_forward /posts /en/posts/
+          for locale in en ru; do
+            check_forward "/covers/notes-$locale.jpg?a=1&a=2" "/covers/posts-$locale.jpg?a=1&a=2"
+            result=$(curl -sS -o "$smoke_dir/cover.jpg" -w '%{http_code} %{content_type}' "$base/covers/posts-$locale.jpg")
+            test "$result" = '200 image/jpeg'
+            # A picture that Git LFS did not fetch is a short text file.
+            file "$smoke_dir/cover.jpg" | grep -q 'JPEG image data.*1200x630'
+            curl -fsS -o "$smoke_dir/list" "$base/$locale/posts/"
+            grep -q "content=\"[^\"]*/covers/posts-$locale.jpg\" property=\"og:image\"" "$smoke_dir/list"
+          done
           for path in /en/posts/ /ru/posts/ /en/posts/content-test/ /ru/posts/content-test/; do
             curl -fsS -o "$smoke_dir/post" -H 'Accept: text/html' "$base$path"
             grep -q "rel=\"canonical\"" "$smoke_dir/post"
