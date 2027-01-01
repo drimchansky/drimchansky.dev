@@ -108,7 +108,7 @@
   Heading and Callout use public tokens on site wrappers. Prose needs additional rules for native Markdown elements,
   including adjacent headings, heading anchors, quotes, square inline code and image shadows
 - **Expected result:** a reading layout can keep these type sizes and vertical gaps through public inputs
-- **Evidence:** `src/pages/[lang]/notes.astro`, `src/pages/[lang]/notes/[note].astro` and `tests/visual/note-page.spec.ts`
+- **Evidence:** `src/pages/[lang]/posts.astro`, `src/pages/[lang]/posts/[post].astro` and `tests/visual/post-page.spec.ts`
 - **Next step:** check the native element rules and the Callout border mix after each library update
 - **Decision needed:** none. The site owns the typography of its notes
 
