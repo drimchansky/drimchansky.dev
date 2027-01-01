@@ -9,7 +9,7 @@ import { setBrowserFontSize } from './utils/setBrowserFontSize'
 
 for (const locale of supportedLocales) {
   const bookshelf = `/${locale}/bookshelf/`
-  for (const path of [`/${locale}/notes/`, `/${locale}/notes/content-test/`, bookshelf, `/${locale}/resume/`]) {
+  for (const path of [`/${locale}/posts/`, `/${locale}/posts/content-test/`, bookshelf, `/${locale}/resume/`]) {
     test(`read ${path} › should fit narrow windows and larger browser fonts`, async ({ isMobile, page }) => {
       test.skip(isMobile, 'The sizes are set by the test')
       const main = page.getByRole('main')
@@ -48,6 +48,12 @@ for (const locale of supportedLocales) {
       await close.click()
     })
   }
+
+  test(`old link to a year of the posts (${locale}) › should still find its heading`, async ({ page }) => {
+    await page.goto(`/${locale}/posts/#notes-2020`)
+
+    await expect(page.locator(':target')).toHaveText('2020')
+  })
 
   test(`contact links of the resume (${locale}) › should fit two lines on a phone and say which ones open a new tab`, async ({
     page
@@ -98,18 +104,18 @@ for (const locale of supportedLocales) {
     }
   })
 
-  test(`tap near the edge of a note title (${locale}) › should open the note`, async ({ page }) => {
-    await page.goto(`/${locale}/notes/`)
+  test(`tap near the edge of a post title (${locale}) › should open the post`, async ({ page }) => {
+    await page.goto(`/${locale}/posts/`)
     const row = page.getByRole('main').getByRole('listitem').first()
     await row.click({ position: { x: 8, y: 2 } })
     await expect(page.getByRole('article')).toBeVisible()
   })
 
-  test(`browse notes by keyboard (${locale}) › should reach a named list and skip to the article after navigation`, async ({
+  test(`browse posts by keyboard (${locale}) › should reach a named list and skip to the article after navigation`, async ({
     baseURL,
     page
   }) => {
-    await page.goto(`/${locale}/notes/`)
+    await page.goto(`/${locale}/posts/`)
     const main = page.getByRole('main')
     const rss = main.getByRole('link', { exact: true, name: 'RSS' })
     await expect(rss).toHaveAccessibleDescription(t(locale, 'opensInNewTab'))
@@ -118,13 +124,13 @@ for (const locale of supportedLocales) {
 
     const year = await main.getByRole('heading', { level: 2 }).innerText()
     const list = main.getByRole('list', { name: year })
-    const note = list.getByRole('heading', { level: 3 }).getByRole('link')
+    const post = list.getByRole('heading', { level: 3 }).getByRole('link')
     await page.evaluate(() => {
       document.addEventListener('astro:after-swap', () => document.body.setAttribute('data-swapped', ''), {
         once: true
       })
     })
-    await note.focus()
+    await post.focus()
     await page.keyboard.press('Enter')
     await expect(page.locator('body')).toHaveAttribute('data-swapped', '')
     await expect(page.getByRole('article')).toBeVisible()
@@ -136,7 +142,7 @@ for (const locale of supportedLocales) {
     const article = main.getByRole('article')
     await expect(article.getByRole('heading', { level: 1 })).toHaveCount(1)
     await expect(article.locator('pre').first()).toHaveAttribute('tabindex', '0')
-    await article.getByRole('link', { name: t(locale, 'backToNotes') }).click()
+    await article.getByRole('link', { name: t(locale, 'backToPosts') }).click()
     await expect(list).toBeVisible()
   })
 }

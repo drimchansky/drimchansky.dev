@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+import { Heading, Link, Text } from '@drimworks/ui'
+import { Icon } from 'astro-icon/components'
+
+import { getLocale, t } from '@/app/i18n'
+
+import { getPostsUrl } from '../functions/getPostUrl'
+import AlertPostUntranslated from './alert-post-untranslated.astro'
+
+interface Props {
+  post: CollectionEntry<'posts'>
+}
+
+const { post } = Astro.props
+
+const locale = getLocale(Astro.currentLocale)
+const dateFormatter = new Intl.DateTimeFormat(locale, {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+  year: 'numeric'
+})
+---
+
+<header class="flex flex-col items-start gap-1">
+  <Link href={getPostsUrl(locale)} tone="neutral">
+    <Icon name="arrow-left" class="mr-0.75 inline align-middle" aria-hidden="true" />{t(locale, 'backToPosts')}
+  </Link>
+
+  <Heading level={1} size="page">{post.data.title}</Heading>
+  <Text element="span" size="small" tone="muted">
+    <time datetime={post.data.publishingDate.toISOString()}>{dateFormatter.format(post.data.publishingDate)}</time>{' '}
+    {
+      post.data.lastModified && (
+        <span class="post-updated">
+          {'(' + t(locale, 'lastUpdated')}{' '}
+          <time datetime={post.data.lastModified.toISOString()}>
+            {dateFormatter.format(post.data.lastModified) + ')'}
+          </time>
+        </span>
+      )
+    }
+  </Text>
+  {post.data.isUntranslated && <AlertPostUntranslated />}
+</header>

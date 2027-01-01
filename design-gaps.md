@@ -13,7 +13,7 @@
 - **Actual result:** Astro announces the new title. Focus stays at the start of the page. The next Tab can reach the
   skip link, which moves focus to the main landmark
 - **Expected result:** the pattern calls for moving focus to the title with `tabIndex={-1}` after navigation
-- **Evidence:** `tests/e2e/content-layout.spec.ts` follows a note by keyboard and uses the skip link in both languages
+- **Evidence:** `tests/e2e/content-layout.spec.ts` follows a post by keyboard and uses the skip link in both languages
 - **Next step:** the design-system owner can document the static navigation case in the Page pattern
 - **Decision needed:** none for this site. Keep the current keyboard behaviour
 

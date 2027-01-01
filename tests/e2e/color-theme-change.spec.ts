@@ -86,7 +86,7 @@ test.describe('Color theme change', () => {
     await getOption(controls, 'dark').click()
 
     let currentControls = controls
-    for (const id of ['resume', 'notes', 'home'] as const) {
+    for (const id of ['resume', 'posts', 'home'] as const) {
       await currentControls.getByRole('link', { exact: true, name: en[id] }).click()
       await expect(page).toHaveURL(id === 'home' ? /\/en\/$/ : new RegExp(`/en/${id}/?$`))
       await expect(html).toHaveAttribute('data-ui-theme', 'dark')
@@ -105,7 +105,7 @@ test.describe('Color theme change', () => {
     page
   }) => {
     const otherPage = await context.newPage()
-    await otherPage.goto('/en/notes/')
+    await otherPage.goto('/en/posts/')
 
     await getOption(await getHeaderControls(otherPage, isMobile), 'dark').click()
     await expect(html).toHaveAttribute('data-ui-theme', 'dark')
@@ -124,7 +124,7 @@ test.describe('Color theme change', () => {
 base('follow a link with a stored theme › should not fade the header from another theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await seedTheme(page, 'dark')
-  await page.goto('/en/notes/')
+  await page.goto('/en/posts/')
   // A full reload must lose the listener so the test detects a missed swap.
   await page.evaluate(() => {
     const fades: string[] = []
@@ -134,8 +134,8 @@ base('follow a link with a stored theme › should not fade the header from anot
     })
   })
 
-  await page.getByRole('main').locator('a[href^="/en/notes/"]').first().click()
-  await expect(page).toHaveURL(/\/en\/notes\/.+/)
+  await page.getByRole('main').locator('a[href^="/en/posts/"]').first().click()
+  await expect(page).toHaveURL(/\/en\/posts\/.+/)
 
   // The browser reports a transition in the frame after the one that starts it.
   const fades = await page.evaluate(async () => {

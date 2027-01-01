@@ -22,7 +22,7 @@ const siteInfo: SiteInfo = {
   navigation: [
     { id: 'home', route: '/' },
     { id: 'resume', route: '/resume' },
-    { id: 'notes', route: '/notes' },
+    { id: 'posts', route: '/posts' },
     { id: 'bookshelf', route: '/bookshelf' }
   ],
   socialLinks: [

@@ -60,7 +60,7 @@ test.describe('Site colours', () => {
       await page.goto('/en/resume/')
       const controls = await getHeaderControls(page, isMobile)
 
-      const link = controls.getByRole('link', { name: en.notes })
+      const link = controls.getByRole('link', { name: en.posts })
       await link.hover()
 
       await expect(link).toHaveCSS('background-color', isMobile ? menuHover : headerHover)
