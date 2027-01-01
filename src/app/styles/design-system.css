@@ -95,8 +95,8 @@
     /* Below 40rem the row squeezes the intro until words break into single letters. */
     @media (orientation: landscape) and (max-height: 500px) and (width >= 40rem) {
       flex-direction: row;
-      max-inline-size: 48rem;
       margin-inline: auto;
+      max-inline-size: 48rem;
     }
   }
 }

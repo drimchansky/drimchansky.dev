@@ -16,8 +16,8 @@
 
 - Dev: `pnpm dev`
 - Build: `pnpm build` (runs `astro check && astro build`)
-- Lint: `pnpm lint` (astro check + ESLint)
-- Format: `pnpm format` (Prettier + ESLint fix)
+- Lint: `pnpm lint` (astro check + ESLint + Stylelint)
+- Format: `pnpm format` (Prettier + ESLint fix + Stylelint fix)
 - Unit tests: `pnpm test:unit` (Vitest, files in `src/**/*.test.ts` and `scripts/**/*.test.ts`)
 - E2E tests: `pnpm test:e2e` (Playwright, Desktop + Mobile Chrome; needs Docker)
 - Visual tests: `pnpm test:visual` (Playwright visual regression; needs Docker)
@@ -41,7 +41,8 @@
 - `scripts/` – Icon generator, the Docker-based Playwright runner and the Pages preview helper
 - `design-gaps.md` – Needs the design system does not cover, and exceptions to its rules
 - `design-gaps-archive.md` – Closed entries of that journal, each with its status, date and basis
-- `design-decisions.md` – Approved exceptions to the design system's rules. Only its owner decides about them
+- `design-decisions.md` – Approved, rejected and withdrawn exceptions to the design system's rules. Only the owner of
+  the design system decides about them
 
 ## Design system
 
@@ -73,8 +74,14 @@ record a missing capability or an exception in `design-gaps.md`.
   no underlines, and leaves out the header, the download button and the durations. After a change, compare both PDFs of
   a normal build: two A4 pages each, with the same text and links. A test build makes no PDFs. Print the page from Safari
   too, because it cuts lines of text when it splits grids between two pages
-- **Package updates:** after an update of `@drimworks/ui`, compare `design/components/filter-chip.md` § Use without
-  React with that script, and look at every changed Linux picture before you accept it
+- **Package updates:** after every update of `@drimworks/ui`:
+  - Do what the open entries in `design-gaps.md` ask for after an update
+  - Compare `book-list-script.astro` with the library's README § Filter a list without React and with
+    `design/components/filter-chip.md` § Use without React
+  - Check the notes: the elements styled under `.note-body`, and the border colour of the notice on untranslated notes
+  - Check the rows of the bookshelf
+  - Compare the resume page, both PDFs and a print from Safari with those from before the update
+  - Look at every changed Linux picture before you accept it
 - **Customization:** set public `--ui-*` tokens on a host element around the component; never style a `ui-*` class.
   Only `designSystemException` puts a class on a component, and only with an approved record in `design-decisions.md`
 - **Colours:** `colors.css` sets the site's own palette on the library's `--ui-color-*` tokens, and that palette stays.
@@ -152,8 +159,8 @@ and deletes the PR's preview deployments when it closes (`.github/workflows/prev
 
 ## Boundaries
 
-- ✅ Always: Before commits, run Prettier and ESLint on the changed files and the unit tests that cover them; follow
-  existing ESLint/Prettier/Stylelint config
+- ✅ Always: Before commits, run Prettier and ESLint on the changed files, Stylelint on the changed CSS and Astro files
+  under `src`, and the unit tests that cover the changes; follow existing ESLint/Prettier/Stylelint config
 - Agents leave the full runs to the PR's required checks: `pnpm lint` and `pnpm test:unit` to `Lint`; `pnpm build`,
   `pnpm test:e2e` and `pnpm test:visual` to `Test`. Of the two Playwright suites, run locally only the e2e specs that
   cover the change, and still update changed visual baselines: with Docker by `pnpm test:visual:update`, otherwise from
