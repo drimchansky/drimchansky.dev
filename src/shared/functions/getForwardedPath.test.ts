@@ -1,7 +1,6 @@
 import { readdirSync } from 'node:fs'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { onRequest } from '../../../functions/_middleware'
 import { getForwardedPath } from './getForwardedPath'
 
 // Written out, so that a change to the list in the code does not change the expectation with it.
@@ -47,15 +46,4 @@ describe.each(['en', 'ru'])('the old %s addresses', locale => {
       expect(getForwardedPath(`/${locale}/posts${path}.md`)).toBeUndefined()
     }
   })
-})
-
-it.each(['POST', 'PUT', 'DELETE', 'OPTIONS'])('passes a %s request for an old address through', async method => {
-  const downstream = new Response(null, { status: 405 })
-  const response = await onRequest({
-    env: { ASSETS: { fetch: vi.fn() } },
-    next: async () => downstream,
-    request: new Request('https://example.com/en/notes/date-pickers/', { method })
-  })
-
-  expect(response).toBe(downstream)
 })

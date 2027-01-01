@@ -165,7 +165,7 @@ jobs:
           done
           for path in /en/posts/ /ru/posts/ /en/posts/content-test/ /ru/posts/content-test/; do
             curl -fsS -o "$smoke_dir/post" -H 'Accept: text/html' "$base$path"
-            grep -q "rel=\"canonical\"" "$smoke_dir/post"
+            grep -q "<link href=\"http://localhost:4321$path\" rel=\"canonical\"" "$smoke_dir/post"
             curl -fsS -D "$smoke_dir/post-md" -o "$smoke_dir/post" -H 'Accept: text/markdown' "$base$path"
             grep -qi "^content-location: ${path%/}.md" "$smoke_dir/post-md"
             grep -q "^- Canonical: http://localhost:4321$path" "$smoke_dir/post"

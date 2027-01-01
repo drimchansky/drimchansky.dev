@@ -49,6 +49,12 @@ for (const locale of supportedLocales) {
     })
   }
 
+  test(`old link to a year of the posts (${locale}) › should still find its heading`, async ({ page }) => {
+    await page.goto(`/${locale}/posts/#notes-2020`)
+
+    await expect(page.locator(':target')).toHaveText('2020')
+  })
+
   test(`contact links of the resume (${locale}) › should fit two lines on a phone and say which ones open a new tab`, async ({
     page
   }) => {
