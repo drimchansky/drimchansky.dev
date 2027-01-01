@@ -24,6 +24,8 @@
 - Update snapshots: `pnpm test:visual:update` (needs Docker)
 - Full suite: `pnpm test` (lint + unit + e2e + visual)
 - One e2e spec without Docker: see [Local e2e runs](#local-e2e-runs)
+- Pages smoke test (redirects, Markdown, 404s): `pnpm test:pages` after the [test build](#local-e2e-runs) (first command
+  only, no Docker or browser). Its checks are in `scripts/pages-smoke.ts`
 - Icons: `pnpm icons` (regenerates favicons, app icons and the manifest from the brand mark)
 
 ## Project Structure
@@ -38,7 +40,7 @@
 - `tests/visual/` – Playwright visual regression tests
 - `public/` – Static assets, Cloudflare `_headers`, `_redirects` and `_routes.json`
 - `functions/` – Cloudflare Pages Functions
-- `scripts/` – Icon generator, the Docker-based Playwright runner and the Pages preview helper
+- `scripts/` – Icon generator, the Docker-based Playwright runner, the Pages smoke test and the Pages preview helper
 - `design-gaps.md` – Needs the design system does not cover, and exceptions to its rules
 - `design-gaps-archive.md` – Closed entries of that journal, each with its status, date and basis
 - `design-decisions.md` – Approved, rejected and withdrawn exceptions to the design system's rules. Only the owner of
