@@ -88,6 +88,90 @@ describe('negotiate', () => {
   })
 })
 
+describe('Forwarding of the old notes addresses', () => {
+  const open = async (path: string, init?: RequestInit) => {
+    const fetchAsset = vi.fn(async () => new Response('Missing', { status: 404 }))
+    const next = vi.fn(async () => new Response('<html>404</html>', { status: 404 }))
+    const response = await onRequest({
+      env: { ASSETS: { fetch: fetchAsset } },
+      next,
+      request: new Request(`https://example.com${path}`, init)
+    })
+
+    return { fetchAsset, location: response.headers.get('Location'), next, response }
+  }
+
+  describe.each(['GET', 'HEAD'])('%s', method => {
+    describe.each(['text/html', 'text/markdown', 'text/html;q=0, text/markdown;q=0'])('accepting %s', accept => {
+      it.each([
+        ['/en/notes/', '/en/posts/'],
+        ['/ru/notes', '/ru/posts/'],
+        ['/en/notes/index', '/en/posts/'],
+        ['/en/notes/index.html', '/en/posts/'],
+        ['/ru/notes.md', '/ru/posts.md'],
+        ['/ru/notes/the-culture-map/', '/ru/posts/the-culture-map/'],
+        ['/en/notes/date-pickers', '/en/posts/date-pickers/'],
+        ['/en/notes/date-pickers/index', '/en/posts/date-pickers/'],
+        ['/en/notes/date-pickers/index/', '/en/posts/date-pickers/'],
+        ['/en/notes/date-pickers/index.html', '/en/posts/date-pickers/'],
+        ['/en/notes/date-pickers.md', '/en/posts/date-pickers.md'],
+        ['/en/no%74es/', '/en/posts/'],
+        ['/en/notes/date%2dpickers%2Emd', '/en/posts/date-pickers.md'],
+        ['/en//notes//date-pickers//', '/en/posts/date-pickers/']
+      ])('sends %s to %s in one step', async (from, to) => {
+        const { fetchAsset, location, next, response } = await open(from, { headers: { Accept: accept }, method })
+
+        expect(response.status).toBe(301)
+        expect(location).toBe(to)
+        expect(await response.text()).toBe('')
+        expect(fetchAsset).not.toHaveBeenCalled()
+        expect(next).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  it('keeps the query as it was written', async () => {
+    const query = '?a=1&a=2&b=%20%2F&to=https://example.org/&c'
+
+    expect((await open(`/en/notes/${query}`)).location).toBe(`/en/posts/${query}`)
+    expect((await open(`/ru/notes/date-pickers.md${query}`)).location).toBe(`/ru/posts/date-pickers.md${query}`)
+  })
+
+  it.each(['text/html', 'text/markdown'])(
+    'leaves an address that never existed on the 404 page for %s',
+    async accept => {
+      for (const path of [
+        '/en/notes/blog/',
+        '/en/notes/2026/',
+        '/ru/notes/a-future-post/',
+        '/ru/notes/a-future-post/index.html',
+        '/en/notes/content-test/',
+        '/en/notes/date-pickers/extra/',
+        '/en/notes/date-pickers.html',
+        '/en/notes/Date-Pickers/',
+        '/en/notes/%2Fdate-pickers/',
+        '/en/notes/%/',
+        '/en/notes/index.md/',
+        '/en/notesx/',
+        '/en/resume/notes/'
+      ]) {
+        const { location, next, response } = await open(path, { headers: { Accept: accept } })
+
+        expect([path, response.status, location]).toEqual([path, 404, null])
+        expect(next).toHaveBeenCalledOnce()
+      }
+    }
+  )
+
+  it('leaves the Markdown version of an address that never existed missing', async () => {
+    for (const path of ['/en/notes/blog.md', '/en/notes/2026.md', '/ru/notes/a-future-post.md', '/en/notes/index.md']) {
+      const { location, response } = await open(path)
+
+      expect([path, response.status, location]).toEqual([path, 404, null])
+    }
+  })
+})
+
 describe('Markdown middleware responses', () => {
   it.each(['POST', 'PUT'])('passes %s requests through without fetching an asset', async method => {
     const downstream = new Response('Handled downstream', { status: 201 })

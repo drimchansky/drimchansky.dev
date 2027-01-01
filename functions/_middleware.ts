@@ -1,6 +1,7 @@
 // Wrangler's esbuild bundles this file at `wrangler pages deploy`, outside Astro and Vite, so it and everything it
 // imports — transitively — must stay free of `astro:*` modules, `import.meta.glob` and `node:` built-ins. Such an
 // import passes `astro check` and `astro build`, and breaks only at deploy.
+import { getForwardedPath } from '../src/shared/functions/getForwardedPath'
 import { getHtmlPath, getMarkdownPath, negotiate } from '../src/shared/functions/markdownAlternate'
 import { MARKDOWN_CONTENT_TYPE } from '../src/shared/functions/markdownResponse'
 import { siteInfo } from '../src/shared/site-info'
@@ -49,6 +50,9 @@ export const onRequest = async ({ env, next, request }: PagesContext): Promise<R
   if (request.method !== 'GET' && request.method !== 'HEAD') return next()
 
   const url = new URL(request.url)
+
+  const forwardedPath = getForwardedPath(url.pathname)
+  if (forwardedPath) return new Response(null, { headers: { Location: forwardedPath + url.search }, status: 301 })
 
   const htmlPath = getHtmlPath(url.pathname)
   if (htmlPath) {

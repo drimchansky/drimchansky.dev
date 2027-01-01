@@ -127,8 +127,39 @@ jobs:
               grep -q "<h1[^>]*><span[^>]*>$3</span></h1>" "$smoke_dir/missing"
             done
           }
-          for path in /ru/missing/ /ru/notes/missing/ /ru/missing.md /ru/404.md; do check_missing "$path" ru 'Страница не найдена'; done
-          for path in /missing /en/missing/; do check_missing "$path" en 'Page not found'; done
+          for path in /ru/missing/ /ru/posts/missing/ /ru/notes/missing/ /ru/notes/2026/ /ru/notes/missing.md /ru/missing.md /ru/404.md; do check_missing "$path" ru 'Страница не найдена'; done
+          for path in /missing /en/missing/ /en/posts/missing/ /en/notes/blog/ /en/notes/content-test/; do check_missing "$path" en 'Page not found'; done
+          # The old addresses of real posts forward in one step, although a test build has none of these posts.
+          check_forward() {
+            for accept in text/html text/markdown; do
+              for method in --get --head; do
+                result=$(curl -sS "$method" -o /dev/null -w '%{http_code} %header{location}' -H "Accept: $accept" "$base$1")
+                test "$result" = "301 $2"
+              done
+            done
+          }
+          for prefix in /en/notes /notes; do
+            for ending in '' / /index /index/ /index.html; do
+              check_forward "$prefix$ending" /en/posts/
+              check_forward "$prefix/date-pickers$ending" /en/posts/date-pickers/
+            done
+            check_forward "$prefix.md" /en/posts.md
+            check_forward "$prefix/date-pickers.md?a=1&a=2" '/en/posts/date-pickers.md?a=1&a=2'
+          done
+          check_forward /ru/notes /ru/posts/
+          check_forward '/ru/notes/the-culture-map/?a=1&a=2' '/ru/posts/the-culture-map/?a=1&a=2'
+          check_forward /ru/notes/the-culture-map.md /ru/posts/the-culture-map.md
+          check_forward /en/no%74es/ /en/posts/
+          check_forward /notes/date%2Dpickers/ /en/notes/date%2Dpickers/
+          check_forward /notes/blog/ /en/notes/blog/
+          check_forward /posts /en/posts/
+          for path in /en/posts/ /ru/posts/ /en/posts/content-test/ /ru/posts/content-test/; do
+            curl -fsS -o "$smoke_dir/post" -H 'Accept: text/html' "$base$path"
+            grep -q "rel=\"canonical\"" "$smoke_dir/post"
+            curl -fsS -D "$smoke_dir/post-md" -o "$smoke_dir/post" -H 'Accept: text/markdown' "$base$path"
+            grep -qi "^content-location: ${path%/}.md" "$smoke_dir/post-md"
+            grep -q "^- Canonical: http://localhost:4321$path" "$smoke_dir/post"
+          done
           # The Russian 404 page has no Markdown version, also when its own address is opened.
           for path in /ru/404.html /ru/404/; do
             for accept in text/html text/markdown; do
