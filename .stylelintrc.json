@@ -5,7 +5,7 @@
     "at-rule-no-unknown": [
       true,
       {
-        "ignoreAtRules": ["theme", "apply", "utility", "variant", "layer", "tailwind", "reference", "slot"]
+        "ignoreAtRules": ["theme", "apply", "utility", "variant", "layer", "tailwind", "reference", "slot", "source"]
       }
     ],
     "selector-pseudo-class-no-unknown": [
