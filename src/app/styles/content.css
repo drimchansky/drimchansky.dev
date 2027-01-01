@@ -20,9 +20,9 @@
   }
 
   .content-year {
-    padding-block: 0.5rem;
-    margin-block: 1.5rem 0.5rem;
     border-bottom: 2px solid var(--ui-color-border);
+    margin-block: 1.5rem 0.5rem;
+    padding-block: 0.5rem;
   }
 
   .note-row {
@@ -110,9 +110,9 @@
     }
 
     & .icon::before {
-      padding-inline: 0.25em;
       content: '#';
       font-weight: bolder;
+      padding-inline: 0.25em;
     }
 
     @media (hover: hover) {
@@ -130,10 +130,10 @@
     }
 
     & blockquote {
-      padding-inline-start: 1.25rem;
       border-color: var(--ui-color-border);
       margin-top: 1rem;
       font-style: italic;
+      padding-inline-start: 1.25rem;
     }
 
     & blockquote > p:first-child {
@@ -156,11 +156,11 @@
 
     & img {
       border-radius: 0.313rem;
-      margin-inline: auto;
       background-clip: content-box;
       box-shadow:
         0 2px 8px rgb(0 0 0 / 15%),
         0 1px 3px rgb(0 0 0 / 10%);
+      margin-inline: auto;
     }
 
     & img:not(figure img) {
@@ -246,14 +246,14 @@
 
     display: flex;
     align-items: flex-start;
-    padding-block: 0.75rem;
     gap: 1rem;
+    padding-block: 0.75rem;
   }
 
   .book-cover {
-    flex-shrink: 0;
     width: 4rem;
     height: auto;
+    flex-shrink: 0;
     border: 1px solid var(--ui-color-border-strong);
     border-radius: 0.25rem;
   }
@@ -333,8 +333,8 @@
     }
 
     & ul {
-      padding-inline-start: 0;
       list-style-position: inside;
+      padding-inline-start: 0;
     }
   }
 

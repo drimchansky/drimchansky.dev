@@ -1,8 +1,8 @@
 @layer components {
   .astro-code {
+    overflow: auto;
     padding: 1rem;
     border-radius: 6px;
-    overflow: auto;
     font-size: var(--text-sm);
   }
 
@@ -11,12 +11,12 @@
   }
 
   pre.astro-code[data-language]::before {
-    content: attr(data-language);
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
-    font-size: 0.7rem;
     color: #8b949e;
+    content: attr(data-language);
+    font-size: 0.7rem;
     pointer-events: none;
   }
 }

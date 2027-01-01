@@ -14,8 +14,8 @@
     "test:visual": "sh scripts/test.sh tests/visual",
     "test:visual:update": "sh scripts/test.sh tests/visual --update-snapshots",
     "test:unit": "vitest run",
-    "lint": "astro check && eslint .",
-    "format": "prettier --write . && eslint --fix .",
+    "lint": "astro check && eslint . && stylelint \"src/**/*.{css,astro}\"",
+    "format": "prettier --write . && eslint --fix . && stylelint --fix \"src/**/*.{css,astro}\"",
     "test": "pnpm lint && pnpm test:unit && sh scripts/test.sh"
   },
   "browserslist": [
