@@ -25,7 +25,8 @@
 - Full suite: `pnpm test` (lint + unit + e2e + visual)
 - One e2e spec without Docker: see [Local e2e runs](#local-e2e-runs)
 - Pages smoke test (redirects, Markdown, 404s): `pnpm test:pages` after the [test build](#local-e2e-runs) (first command
-  only, no Docker or browser). Its checks are in `scripts/pages-smoke.ts`
+  only, no Docker or browser). Run it when `functions/`, `_headers` or `_redirects` change. Its checks are in
+  `scripts/pages-smoke.ts`
 - Icons: `pnpm icons` (regenerates favicons, app icons and the manifest from the brand mark)
 
 ## Project Structure

@@ -32,7 +32,7 @@ let isServerClosed = false
 const curl = (args: string[], signal = stop.signal) =>
   new Promise<{ code: number | string; stderr: string; stdout: string }>(resolve => {
     execFile('curl', ['-q', '-sS', '--max-time', '30', ...args], { signal }, (error, stdout, stderr) =>
-      resolve({ code: error?.code ?? 0, stderr: stderr.trim() || String(error), stdout })
+      resolve({ code: error ? (error.code ?? 'killed') : 0, stderr: stderr.trim() || String(error), stdout })
     )
   })
 
@@ -42,9 +42,6 @@ const send = async (path: string, headers: string[] = [], options: string[] = []
   const method = options.includes('--head') ? 'HEAD' : 'GET'
   const address = [method, path, ...headers.map(header => `(${header})`)].join(' ')
   const files = { body: join(serverPath, 'body'), headers: join(serverPath, 'headers') }
-  // curl writes no file for an empty answer, so an older one would be read in its place.
-  for (const file of Object.values(files)) rmSync(file, { force: true })
-
   const sent = headers.flatMap(header => ['-H', header])
   const output = ['-D', files.headers, '-o', files.body, '-w', 'status %{http_code}']
   const { code, stderr, stdout } = await curl([...output, ...sent, ...options, origin + path])
@@ -225,17 +222,16 @@ async function runChecks() {
 }
 
 function startServer() {
-  // Wrangler clears old files from its project folder, so it gets one of its own.
+  // Wrangler clears old files from its project folder, the closest one with a package.json. So it gets one of its own.
   cpSync(join(ROOT_PATH, 'package.json'), join(serverPath, 'package.json'))
   cpSync(join(ROOT_PATH, 'functions'), join(serverPath, 'functions'), { recursive: true })
   symlinkSync(join(ROOT_PATH, 'src'), join(serverPath, 'src'))
 
   const wrangler = ['--allow-build=esbuild', '--allow-build=workerd', `wrangler@${WRANGLER_VERSION}`]
-  const date = ['--compatibility-date', COMPATIBILITY_DATE]
-  const project = ['--cwd', serverPath, '--persist-to', join(serverPath, 'state')]
+  const project = ['--cwd', serverPath, '--compatibility-date', COMPATIBILITY_DATE]
   // Port 0 lets the system choose, so servers that start at the same moment do not pick the same one.
   const address = ['--ip', '127.0.0.1', '--port', '0', '--inspector-port', '0']
-  const server = spawn('pnpm', ['dlx', ...wrangler, 'pages', 'dev', DIST_PATH, ...project, ...address, ...date], {
+  const server = spawn('pnpm', ['dlx', ...wrangler, 'pages', 'dev', DIST_PATH, ...project, ...address], {
     cwd: ROOT_PATH,
     // Only without a terminal does pnpm pass a stop signal on to Wrangler and wait for its end.
     detached: true,
@@ -243,10 +239,7 @@ function startServer() {
     stdio: ['ignore', 'pipe', 'pipe']
   })
   for (const stream of [server.stdout, server.stderr]) stream.setEncoding('utf8').on('data', text => (log += text))
-  server.once('error', error => {
-    isServerClosed = server.pid === undefined
-    stop.abort(error)
-  })
+  server.once('error', error => stop.abort(error))
   server.once('close', () => {
     isServerClosed = true
     stop.abort(new Error('The server stopped by itself'))
@@ -311,7 +304,7 @@ async function main() {
 
   const isPassed = !failures.length && !problems.length
   if (!isPassed) console.error([log, ...failures, ...problems].join('\n'))
-  console.log(`${checks - failures.length} of ${checks} checks passed in ${requests} requests`)
+  if (!problems.length) console.log(`${checks - failures.length} of ${checks} checks passed in ${requests} requests`)
   return isPassed
 }
 
