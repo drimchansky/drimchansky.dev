@@ -123,11 +123,19 @@ describe('Forwarding of the old notes addresses', () => {
 
         expect(response.status).toBe(301)
         expect(location).toBe(to)
+        expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*')
         expect(await response.text()).toBe('')
         expect(fetchAsset).not.toHaveBeenCalled()
         expect(next).not.toHaveBeenCalled()
       })
     })
+  })
+
+  it.each(['POST', 'PUT', 'DELETE', 'OPTIONS'])('passes a %s request for an old address through', async method => {
+    const { location, next, response } = await open('/en/notes/date-pickers/', { method })
+
+    expect([response.status, location]).toEqual([404, null])
+    expect(next).toHaveBeenCalledOnce()
   })
 
   it('keeps the query as it was written', async () => {

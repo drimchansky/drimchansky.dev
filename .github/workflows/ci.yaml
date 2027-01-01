@@ -133,8 +133,8 @@ jobs:
           check_forward() {
             for accept in text/html text/markdown; do
               for method in --get --head; do
-                result=$(curl -sS "$method" -o /dev/null -w '%{http_code} %header{location}' -H "Accept: $accept" "$base$1")
-                test "$result" = "301 $2"
+                result=$(curl -sS "$method" -o /dev/null -w '%{http_code} %header{access-control-allow-origin} %header{location}' -H "Accept: $accept" "$base$1")
+                test "$result" = "301 * $2"
               done
             done
           }

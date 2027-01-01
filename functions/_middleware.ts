@@ -52,7 +52,11 @@ export const onRequest = async ({ env, next, request }: PagesContext): Promise<R
   const url = new URL(request.url)
 
   const forwardedPath = getForwardedPath(url.pathname)
-  if (forwardedPath) return new Response(null, { headers: { Location: forwardedPath + url.search }, status: 301 })
+  if (forwardedPath) {
+    // Pages adds the CORS header only to its own answers. A script on another site needs it on every redirect too.
+    const headers = { 'Access-Control-Allow-Origin': '*', Location: forwardedPath + url.search }
+    return new Response(null, { headers, status: 301 })
+  }
 
   const htmlPath = getHtmlPath(url.pathname)
   if (htmlPath) {
