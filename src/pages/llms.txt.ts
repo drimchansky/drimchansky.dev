@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 
 import { t } from '@/app/i18n'
-import { filterPosts, getPostUrl, newestPostFirst } from '@/components/posts'
+import { filterPosts, getPostsUrl, getPostUrl, newestPostFirst } from '@/components/posts'
 import { RESUME_FILENAMES_BY_LOCALE } from '@/components/resume'
 import { formatIsoDate } from '@/shared/functions/formatIsoDate'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const body = `# ${t('en', 'fullName')}
 
-> ${t('en', 'siteDescription')}. ${t('en', 'intro')}, based in ${t('en', 'location')}. The site holds my resume, notes on web development and working with AI tools, and a bookshelf with ratings. Every page is available in English and Russian, and every page has a Markdown twin: replace the trailing slash with \`.md\` (\`/en/resume/\` becomes \`/en/resume.md\`); the locale roots are \`/en/index.md\` and \`/ru/index.md\`.
+> ${t('en', 'siteDescription')}. ${t('en', 'intro')}, based in ${t('en', 'location')}. The site holds my resume, posts on web development and working with AI tools, and a bookshelf with ratings. Every page is available in English and Russian, and every page has a Markdown twin: replace the trailing slash with \`.md\` (\`/en/resume/\` becomes \`/en/resume.md\`); the locale roots are \`/en/index.md\` and \`/ru/index.md\`.
 
 ## Pages
 
@@ -32,7 +32,7 @@ export const GET: APIRoute = async ({ site }) => {
 - [Resume](${md('/en/resume/')}): Experience, education, skills and languages; also as PDF at ${origin}/files/${encodeURIComponent(RESUME_FILENAMES_BY_LOCALE.en)}.pdf
 - [Bookshelf](${md('/en/bookshelf/')}): Books read by year with ratings, plus what is being read now
 
-## Notes
+## Posts
 
 ${postItems.join('\n')}
 
@@ -40,13 +40,13 @@ ${postItems.join('\n')}
 
 - [${t('ru', 'home')}](${md('/ru/')}): Home page in Russian
 - [${t('ru', 'resume')}](${md('/ru/resume/')}): Resume in Russian
-- [${t('ru', 'posts')}](${md('/ru/notes/')}): The same notes in Russian
+- [${t('ru', 'posts')}](${md(getPostsUrl('ru'))}): The same posts in Russian
 - [${t('ru', 'bookshelf')}](${md('/ru/bookshelf/')}): Bookshelf in Russian
 
 ## Optional
 
 - [Full content](${origin}/llms-full.txt): Every English page concatenated into one Markdown file
-- [RSS feed](${getRssUrl(origin, 'en')}): Notes feed
+- [RSS feed](${getRssUrl(origin, 'en')}): Posts feed
 `
 
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })

@@ -24,25 +24,25 @@ describe('renderPostsListMarkdown', () => {
       [
         `# ${t(locale, 'posts')}`,
         '',
-        `- Canonical: https://example.com/${locale}/notes/`,
+        `- Canonical: https://example.com/${locale}/posts/`,
         `- RSS: https://example.com/${locale}/feed.xml`,
         '',
         '## 2024',
         '',
-        `- [${locale}/new](https://example.com/${locale}/notes/new.md) — 2024-12-31`,
+        `- [${locale}/new](https://example.com/${locale}/posts/new.md) — 2024-12-31`,
         '  Summary.',
-        `- [${locale}/middle](https://example.com/${locale}/notes/middle.md) — 2024-06-01`,
+        `- [${locale}/middle](https://example.com/${locale}/posts/middle.md) — 2024-06-01`,
         '',
         '## 2023',
         '',
-        `- [${locale}/old](https://example.com/${locale}/notes/old.md) — 2023-01-01`
+        `- [${locale}/old](https://example.com/${locale}/posts/old.md) — 2023-01-01`
       ].join('\n')
     )
   })
 
   it('keeps discovery metadata for an empty list', () => {
     expect(renderPostsListMarkdown('en', 'https://example.com', [])).toBe(
-      '# Notes\n\n- Canonical: https://example.com/en/notes/\n- RSS: https://example.com/en/feed.xml'
+      '# Posts\n\n- Canonical: https://example.com/en/posts/\n- RSS: https://example.com/en/feed.xml'
     )
   })
 })

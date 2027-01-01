@@ -7,6 +7,7 @@ import { formatIsoDate } from '@/shared/functions/formatIsoDate'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
 import { requireMarkdownPath } from '@/shared/functions/requireMarkdownPath'
 
+import { getPostsUrl } from './getPostUrl'
 import { preparePostsList } from './preparePostsList'
 
 export const renderPostsListMarkdown = (locale: Locale, siteOrigin: string, posts: CollectionEntry<'posts'>[]) => {
@@ -21,7 +22,7 @@ export const renderPostsListMarkdown = (locale: Locale, siteOrigin: string, post
 
   return [
     `# ${t(locale, 'posts')}`,
-    [`- Canonical: ${siteOrigin}/${locale}/notes/`, `- RSS: ${getRssUrl(siteOrigin, locale)}`].join('\n'),
+    [`- Canonical: ${siteOrigin}${getPostsUrl(locale)}`, `- RSS: ${getRssUrl(siteOrigin, locale)}`].join('\n'),
     ...groups
   ].join('\n\n')
 }

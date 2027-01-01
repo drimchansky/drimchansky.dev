@@ -313,7 +313,7 @@ test.describe('Mobile menu', () => {
   })
 
   test('go back with the menu open › should show the previous page with the menu closed', async ({ page }) => {
-    await page.goto('/en/notes/')
+    await page.goto('/en/posts/')
     await openMenu(page)
     await page.getByRole('dialog').getByRole('link', { name: en.resume }).click()
     await expect(page).toHaveURL(/\/en\/resume\/?$/)
@@ -321,7 +321,7 @@ test.describe('Mobile menu', () => {
     await openMenu(page)
     await page.goBack()
 
-    await expect(page).toHaveURL(/\/en\/notes\/?$/)
+    await expect(page).toHaveURL(/\/en\/posts\/?$/)
     await expectMenuClosed(page)
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible')
     await openMenu(page)
@@ -345,7 +345,7 @@ test.describe('Mobile menu', () => {
   for (const locale of supportedLocales) {
     for (const { focused, next, path } of [
       { focused: 'resume', next: 'posts', path: 'resume' },
-      { focused: 'home', next: 'resume', path: 'notes/content-test' }
+      { focused: 'home', next: 'resume', path: 'posts/content-test' }
     ] as const) {
       test(`widen the window with the menu open on /${locale}/${path}/ › should continue in the desktop row`, async ({
         page

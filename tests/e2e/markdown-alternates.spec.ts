@@ -45,7 +45,7 @@ test.describe('Markdown alternates', () => {
     baseURL,
     request
   }) => {
-    const text = await (await request.get('/en/notes/content-test.md')).text()
+    const text = await (await request.get('/en/posts/content-test.md')).text()
 
     expect(text).toContain(
       [
@@ -56,7 +56,7 @@ test.describe('Markdown alternates', () => {
         '- Published: 2020-01-01',
         '- Updated: 2020-06-15',
         '- Language: en',
-        `- Canonical: ${baseURL}/en/notes/content-test/`
+        `- Canonical: ${baseURL}/en/posts/content-test/`
       ].join('\n')
     )
     expect(text).toContain('\n## Heading 2\n')
@@ -76,8 +76,8 @@ test.describe('Markdown alternates', () => {
     expect(response.ok()).toBe(true)
     expect(text).toMatch(/^# Nikita Chernov\n\n> /)
     expect(text).toContain(`- [Resume](${baseURL}/en/resume.md)`)
-    expect(text).toContain(`- [Content Test](${baseURL}/en/notes/content-test.md): A test note`)
-    expect(text).toContain(`- [Заметки](${baseURL}/ru/notes.md)`)
+    expect(text).toContain(`- [Content Test](${baseURL}/en/posts/content-test.md): A test note`)
+    expect(text).toContain(`- [Посты](${baseURL}/ru/posts.md)`)
     expect(text).toContain(`- [Full content](${baseURL}/llms-full.txt)`)
   })
 

@@ -6,8 +6,8 @@ import { enableDarkTheme } from './utils/enableDarkTheme'
 import { openPage } from './utils/openPage'
 
 for (const locale of supportedLocales) {
-  test(`Notes page (${locale})`, async ({ page }) => {
-    await openPage(page, `/${locale}/notes`)
+  test(`Post page (${locale})`, async ({ page }) => {
+    await openPage(page, `/${locale}/posts/content-test`)
 
     await expect(page).toHaveScreenshot({
       fullPage: true
@@ -15,8 +15,8 @@ for (const locale of supportedLocales) {
   })
 }
 
-test('Notes page (dark theme)', async ({ page }) => {
-  await openPage(page, '/en/notes')
+test('Post page (dark theme)', async ({ page }) => {
+  await openPage(page, '/en/posts/content-test')
 
   await enableDarkTheme(page)
 

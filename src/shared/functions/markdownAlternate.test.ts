@@ -12,7 +12,7 @@ describe('getMarkdownPath', () => {
   it('maps a page path with or without a trailing slash', () => {
     expect(getMarkdownPath('/en/resume/')).toBe('/en/resume.md')
     expect(getMarkdownPath('/en/resume')).toBe('/en/resume.md')
-    expect(getMarkdownPath('/ru/notes/foo/')).toBe('/ru/notes/foo.md')
+    expect(getMarkdownPath('/ru/posts/foo/')).toBe('/ru/posts/foo.md')
   })
 
   it('returns null for paths without a locale prefix or with a file extension', () => {
@@ -28,8 +28,8 @@ describe('getMarkdownPath', () => {
     expect(getMarkdownPath(path)).toBeNull()
   })
 
-  it('maps a note whose address ends with 404', () => {
-    expect(getMarkdownPath('/ru/notes/404/')).toBe('/ru/notes/404.md')
+  it('maps a post whose address ends with 404', () => {
+    expect(getMarkdownPath('/ru/posts/404/')).toBe('/ru/posts/404.md')
   })
 })
 
@@ -40,7 +40,7 @@ describe('getHtmlPath', () => {
 
   it('maps a Markdown path back to the page path with a trailing slash', () => {
     expect(getHtmlPath('/en/resume.md')).toBe('/en/resume/')
-    expect(getHtmlPath('/ru/notes/foo.md')).toBe('/ru/notes/foo/')
+    expect(getHtmlPath('/ru/posts/foo.md')).toBe('/ru/posts/foo/')
   })
 
   it('returns null for anything that is not a localized Markdown path', () => {

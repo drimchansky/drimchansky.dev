@@ -2,7 +2,7 @@ import type { CollectionEntry } from 'astro:content'
 
 import type { Locale } from '@/app/i18n'
 
-import { getPostSlug } from './getPostSlug'
+import { getPostUrl } from './getPostUrl'
 import { newestPostFirst } from './newestPostFirst'
 
 export const preparePostsList = (locale: Locale, posts: CollectionEntry<'posts'>[]) => {
@@ -12,7 +12,7 @@ export const preparePostsList = (locale: Locale, posts: CollectionEntry<'posts'>
     return {
       data,
       id,
-      url: `/${locale}/notes/${getPostSlug(id)}`,
+      url: getPostUrl(locale, id),
       year: yearFormatter.format(data.publishingDate)
     }
   })

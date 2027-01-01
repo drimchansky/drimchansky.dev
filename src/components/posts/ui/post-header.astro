@@ -3,10 +3,10 @@ import type { CollectionEntry } from 'astro:content'
 
 import { Heading, Link, Text } from '@drimworks/ui'
 import { Icon } from 'astro-icon/components'
-import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { getLocale, t } from '@/app/i18n'
 
+import { getPostsUrl } from '../functions/getPostUrl'
 import AlertPostUntranslated from './alert-post-untranslated.astro'
 
 interface Props {
@@ -25,7 +25,7 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
 ---
 
 <header class="flex flex-col items-start gap-1">
-  <Link href={getRelativeLocaleUrl(locale, '/notes')} tone="neutral">
+  <Link href={getPostsUrl(locale)} tone="neutral">
     <Icon name="arrow-left" class="mr-0.75 inline align-middle" aria-hidden="true" />{t(locale, 'backToPosts')}
   </Link>
 

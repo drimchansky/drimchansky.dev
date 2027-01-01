@@ -16,6 +16,9 @@ const locale = getLocale(Astro.currentLocale)
 const posts = await getCollection('posts', entry => entry.id.startsWith(`${locale}/`))
 const postsByYear = preparePostsList(locale, filterPosts(posts))
 
+// Keeps links to a year of the former Notes page, such as /en/notes/#notes-2025, at the right heading.
+const getYearId = (year: string) => `notes-${year}`
+
 const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
 ---
 
@@ -31,13 +34,13 @@ const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', mont
 
       {
         postsByYear.map(([year, posts]) => (
-          <section aria-labelledby={`notes-${year}`}>
+          <section aria-labelledby={getYearId(year)}>
             <div class="content-year">
-              <Heading level={2} size="section" id={`notes-${year}`}>
+              <Heading level={2} size="section" id={getYearId(year)}>
                 {year}
               </Heading>
             </div>
-            <Stack element="ul" gap="none" aria-labelledby={`notes-${year}`}>
+            <Stack element="ul" gap="none" aria-labelledby={getYearId(year)}>
               {posts.map(({ data, url }) => (
                 <li class="post-row">
                   <Heading level={3} size="item">

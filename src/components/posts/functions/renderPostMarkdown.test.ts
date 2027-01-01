@@ -88,7 +88,7 @@ describe('renderPostMarkdown', () => {
         '',
         '- Published: 2025-07-02',
         '- Language: en',
-        '- Canonical: https://example.com/en/notes/a-post/',
+        '- Canonical: https://example.com/en/posts/a-post/',
         '',
         'Body.'
       ].join('\n')
@@ -110,7 +110,7 @@ describe('renderPostMarkdown', () => {
     expect(result).toContain(
       '# A post\n\n> What it is about.\n\n- Published: 2025-07-02\n- Updated: 2025-08-01\n- Language: ru\n'
     )
-    expect(result).toContain('> This note is available only in Russian or translated partially')
+    expect(result).toContain('> This post is available only in Russian or translated partially')
   })
 
   it('resolves post assets against the site origin and leaves unknown paths untouched', () => {

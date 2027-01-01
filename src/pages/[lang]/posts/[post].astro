@@ -24,7 +24,7 @@ export const getStaticPaths = (async () => {
 
   return filterPosts(posts).map(post => {
     const [lang] = post.id.split('/')
-    return { params: { lang, note: getPostSlug(post.id) }, props: { post } }
+    return { params: { lang, post: getPostSlug(post.id) }, props: { post } }
   })
 }) satisfies GetStaticPaths
 ---
