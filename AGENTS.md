@@ -3,13 +3,13 @@
 ## Objective
 
 - Personal website and portfolio powered by Astro with multi-language support (en/ru)
-- Features: blog (notes), resume with PDF generation, bookshelf, i18n routing
+- Features: blog (posts), resume with PDF generation, bookshelf, i18n routing
 
 ## Tech Stack
 
 - Astro 7, TypeScript (strict), Tailwind CSS 4, MDX
 - `@drimworks/ui` (design system) and React 19, used only while building: pages ship static HTML and no React
-- Content collections with Zod validation (resume, notes, books, general)
+- Content collections with Zod validation (resume, posts, books, general)
 - Cloudflare Pages deployment
 
 ## Commands
@@ -30,7 +30,7 @@
 
 - `src/app/` – Layouts, global styles, i18n config
 - `src/pages/` – Astro page routes (language-prefixed)
-- `src/components/` – Feature components (resume, bookshelf, notes, header)
+- `src/components/` – Feature components (resume, bookshelf, posts, header)
 - `src/shared/` – Shared UI, utilities, assets, icons
 - `src/content/` – Content collections and Zod schemas
 - `src/plugins/` – Custom Astro/rehype plugins (figure-caption, localized-404, resume-pdf)
@@ -62,9 +62,14 @@ record a missing capability or an exception in `design-gaps.md`.
 - **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
   library and utilities such as `print:hidden`, so put host rules in `@layer components`. Use `design-system.css` for
   the shell and `content.css` for content pages
-- **Notes:** the archive uses a `Stack` list named by each year. Keep the title link inside the level 3 heading.
-  The note body uses `Prose`, with native Markdown elements styled under `.note-body`. Verify the text language of
-  untranslated entries. The test note in Russian is in Russian even though it shows the untranslated notice
+- **Posts:** the archive uses a `Stack` list named by each year. Keep the title link inside the level 3 heading.
+  The post body uses `Prose`, with native Markdown elements styled under `.post-body`. Verify the text language of
+  untranslated entries. The test post in Russian is in Russian even though it shows the untranslated notice
+- **Old addresses of posts:** the section was called Notes and lived under `/notes/`. Browsers keep the 301s from there,
+  so never change or reverse one. `src/shared/legacy-notes.ts` lists the ten posts that existed then. Add no later post
+  to it. Three places use these slugs: `functions/_middleware.ts` forwards addresses with a language, `public/_redirects`
+  has an exact rule for every other one, and the feeds keep the old address as the id, so readers do not show an old post
+  as new. The ids of the year headings start with `notes-` for the same reason: old links to a year still work
 - **Bookshelf:** one script, `book-list-script.astro`, owns the filter. It sets `data-type-filter` on `<html>`, and only
   CSS hides books. Every page renders it in the `<head>` before Astro's router, so Back finds the list already filtered,
   and the bookshelf renders it once more right after the buttons, so they work while the page is still loading. Exactly
@@ -78,7 +83,7 @@ record a missing capability or an exception in `design-gaps.md`.
   - Do what the open entries in `design-gaps.md` ask for after an update
   - Compare `book-list-script.astro` with the library's README § Filter a list without React and with
     `design/components/filter-chip.md` § Use without React
-  - Check the notes: the elements styled under `.note-body`, and the border colour of the notice on untranslated notes
+  - Check the posts: the elements styled under `.post-body`, and the border colour of the notice on untranslated posts
   - Check the rows of the bookshelf
   - Compare the resume page, both PDFs and a print from Safari with those from before the update
   - Look at every changed Linux picture before you accept it
@@ -166,7 +171,7 @@ and deletes the PR's preview deployments when it closes (`.github/workflows/prev
   cover the change, and still update changed visual baselines: with Docker by `pnpm test:visual:update`, otherwise from
   the PR's CI run ([Local e2e runs](#local-e2e-runs))
 - Agents run a normal build, `SITE_URL=https://drimchansky.dev pnpm build`, when a change could break the PDFs, shared
-  styles and fonts included, or could break real notes or books in a way that the test ones would not show. This
+  styles and fonts included, or could break real posts or books in a way that the test ones would not show. This
   includes updates of packages and build configuration that the site build uses, but not of tools such as ESLint or
-  Vitest. `Test` misses these problems, because its build makes no PDFs and renders only test notes and books
+  Vitest. `Test` misses these problems, because its build makes no PDFs and renders only test posts and books
 - ⚠️ Ask first: Adding dependencies, modifying content collection schemas, changing i18n routing
