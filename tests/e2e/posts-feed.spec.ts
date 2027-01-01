@@ -144,6 +144,8 @@ for (const locale of supportedLocales) {
   })
 
   test(`follow the date of a copy (${locale}) › should show that copy on the page of its year`, async ({ page }) => {
+    // The site scrolls smoothly, and a press during the scroll would store a position far above the copy.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(posts)
     const date = getCopy(page, COPIES.quote).getByRole('link', { name: t(locale, 'linkToThisPost') })
     await date.focus()
