@@ -3,6 +3,7 @@ import { Link, Navigation, NavigationLink } from '@drimworks/ui'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { getLocale, t } from '@/app/i18n'
+import { isPostsView } from '@/components/posts/functions/isPostsView'
 import GlobeIcon from '@/shared/assets/icons/globe.svg'
 import { siteInfo } from '@/shared/site-info'
 
@@ -16,6 +17,9 @@ const locale = getLocale(Astro.currentLocale)
 const toLocale = locale === 'en' ? 'ru' : 'en'
 const pathname = Astro.url.pathname.replace(`/${locale}`, '')
 const currentRoute = pathname.slice(0, -1) || '/'
+// The blog posts and the pages of the years are part of Posts. A single post is not a page of the menu.
+const [, section, view, ...rest] = currentRoute.split('/')
+const currentMenuRoute = section === 'posts' && view && isPostsView(view) && rest.length === 0 ? '/posts' : currentRoute
 // A missing address has no page in the other language, so from a 404 page the link opens the home page.
 const pathInOtherLanguage = Astro.routePattern.endsWith('/404') ? '/' : pathname
 ---
@@ -24,7 +28,11 @@ const pathInOtherLanguage = Astro.routePattern.endsWith('/404') ? '/' : pathname
   <Navigation label={t(locale, 'mainNavigation')} orientation={orientation}>
     {
       siteInfo.navigation.map(({ id, route }) => (
-        <NavigationLink current={currentRoute === route} data-prefetch="" href={getRelativeLocaleUrl(locale, route)}>
+        <NavigationLink
+          current={currentMenuRoute === route}
+          data-prefetch=""
+          href={getRelativeLocaleUrl(locale, route)}
+        >
           <span class="mx-auto" data-nosnippet>
             {t(locale, id)}
           </span>

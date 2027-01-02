@@ -1,11 +1,13 @@
 @layer theme, base, ui, components, utilities;
 
 /* Reads classes only from src. Words in documents, tests and settings outside it would add unused rules to every
-   page. */
+   page. The texts of copies from X are content too, so their words do the same. */
 @import 'tailwindcss' source('../../');
 @import '@drimworks/ui/styles.css';
 @import './design-system.css';
 @import './content.css';
+
+@source not '../../content/x-posts';
 
 @theme {
   --breakpoint-sm: 768px;

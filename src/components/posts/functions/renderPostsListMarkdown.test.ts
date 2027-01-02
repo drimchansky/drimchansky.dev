@@ -40,6 +40,12 @@ describe('renderPostsListMarkdown', () => {
     )
   })
 
+  it('names the list of blog posts after its own page', () => {
+    expect(renderPostsListMarkdown('ru', 'https://example.com', [], 'blog')).toBe(
+      '# Блог\n\n- Canonical: https://example.com/ru/posts/blog/\n- RSS: https://example.com/ru/feed.xml'
+    )
+  })
+
   it('keeps discovery metadata for an empty list', () => {
     expect(renderPostsListMarkdown('en', 'https://example.com', [])).toBe(
       '# Posts\n\n- Canonical: https://example.com/en/posts/\n- RSS: https://example.com/en/feed.xml'

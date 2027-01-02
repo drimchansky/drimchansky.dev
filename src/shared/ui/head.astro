@@ -4,7 +4,7 @@ import { ClientRouter } from 'astro:transitions'
 
 import { getLocale, t } from '@/app/i18n'
 import BookListScript from '@/components/bookshelf/ui/book-list-script.astro'
-import { CUSTOM_COVER_ROUTES, THEME_STORAGE_KEY } from '@/shared/constants'
+import { CUSTOM_COVER_ROUTES, THEME_STORAGE_KEY, X_ACCOUNT } from '@/shared/constants'
 import { escapeJsonLd } from '@/shared/functions/escapeJsonLd'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
 import { getSiteOrigin } from '@/shared/functions/getSiteOrigin'
@@ -76,7 +76,7 @@ const schema = escapeJsonLd({
 <meta content="630" property="og:image:height" />
 
 <meta content="summary_large_image" name="twitter:card" />
-<meta content="@drimchansky" name="twitter:site" />
+<meta content={`@${X_ACCOUNT}`} name="twitter:site" />
 
 <link as="font" href="/fonts/Inter-Variable.woff2" rel="preload" type="font/woff2" crossorigin />
 <link as="font" href="/fonts/EBGaramond-SemiBold.woff2" rel="preload" type="font/woff2" crossorigin />

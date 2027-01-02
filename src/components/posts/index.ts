@@ -1,13 +1,20 @@
 import PostHeader from './ui/post-header.astro'
-import RssLink from './ui/rss-link.astro'
+import PostTitles from './ui/post-titles.astro'
+import PostsHeading from './ui/posts-heading.astro'
 
 export { filterPosts } from './functions/filterPosts'
+export { getForeignLanguage } from './functions/getForeignLanguage'
 export { getPostFeedItem } from './functions/getPostFeedItem'
 export { getPostMarkdown } from './functions/getPostMarkdown'
 export { getPostSlug } from './functions/getPostSlug'
+export { getPostsFeed, getPostsViews } from './functions/getPostsViews'
 export { getPostsUrl, getPostUrl } from './functions/getPostUrl'
+export { getXPosts } from './functions/getXPosts'
+export { getYearId } from './functions/getYearId'
 export { newestPostFirst } from './functions/newestPostFirst'
 export { preparePostsList } from './functions/preparePostsList'
+export { renderFeedMarkdown } from './functions/renderFeedMarkdown'
 export { renderPostsListMarkdown } from './functions/renderPostsListMarkdown'
+export { renderXPostMarkdown } from './functions/renderXPostMarkdown'
 
-export { PostHeader, RssLink }
+export { PostHeader, PostsHeading, PostTitles }

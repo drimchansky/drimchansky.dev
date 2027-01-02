@@ -1,0 +1,71 @@
+---
+import type { GetStaticPaths } from 'astro'
+
+import { Container, Heading } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+import BaseLayout from '@/app/layouts/base-layout.astro'
+import '@/app/styles/feed.css'
+import { Header } from '@/components/header'
+import { getPostsViews, getYearId, PostsHeading, PostTitles } from '@/components/posts'
+import FeedList from '@/components/posts/ui/feed-list.astro'
+import PostsByYear from '@/components/posts/ui/posts-by-year.astro'
+import PostsSwitch from '@/components/posts/ui/posts-switch.astro'
+
+// Without a copy from X there is no path here, and `posts.astro` builds the only page of the section.
+export const getStaticPaths = (async () =>
+  (await getPostsViews()).map(({ lang, view, ...props }) => ({
+    params: { lang, view },
+    props: { ...props, view }
+  }))) satisfies GetStaticPaths
+
+const { newest, posts, view, years } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const yearItems = years.find(([year]) => year === view)?.[1]
+
+const heading = t(locale, view === 'blog' ? 'blogPosts' : 'posts') + (yearItems ? ` ${view}` : '')
+---
+
+<BaseLayout title={`${heading} – ${t(locale, 'fullName')}`}>
+  <Header slot="header" />
+
+  <div class="content-page py-12">
+    <Container width="readable">
+      {!yearItems && <PostsHeading />}
+      {
+        yearItems && (
+          <Fragment>
+            <Heading level={1} size="page" id="posts-of-year">
+              {heading}
+            </Heading>
+            <span id="new-tab-notice" hidden>
+              {t(locale, 'opensInNewTab')}
+            </span>
+          </Fragment>
+        )
+      }
+
+      <PostsSwitch view={view} />
+
+      {view === 'blog' && <PostTitles posts={posts} />}
+
+      {
+        !view &&
+          newest.map(([year, items]) => (
+            <section aria-labelledby={getYearId(year)}>
+              <div class="content-year">
+                <Heading level={2} size="section" id={getYearId(year)}>
+                  {year}
+                </Heading>
+              </div>
+              <FeedList items={items} labelledBy={getYearId(year)} />
+            </section>
+          ))
+      }
+
+      {yearItems && <FeedList isYearPage items={yearItems} labelledBy="posts-of-year" />}
+
+      {view !== 'blog' && <PostsByYear newest={newest} view={view} years={years} />}
+    </Container>
+  </div>
+</BaseLayout>

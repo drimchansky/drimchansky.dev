@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 
 import { t } from '@/app/i18n'
-import { filterPosts, getPostsUrl, getPostUrl, newestPostFirst } from '@/components/posts'
+import { filterPosts, getPostsUrl, getPostUrl, getXPosts, newestPostFirst } from '@/components/posts'
 import { RESUME_FILENAMES_BY_LOCALE } from '@/components/resume'
 import { formatIsoDate } from '@/shared/functions/formatIsoDate'
 import { getRssUrl } from '@/shared/functions/getRssUrl'
@@ -17,6 +17,8 @@ export const GET: APIRoute = async ({ site }) => {
 
   const posts = filterPosts(await getCollection('posts', ({ id }) => id.startsWith('en/'))).sort(newestPostFirst)
 
+  const hasCopies = (await getXPosts()).length > 0
+  const feedItem = `- [${t('en', 'posts')}](${md(getPostsUrl('en'))}): Newest posts, with copies of my posts from X`
   const postItems = posts.map(({ data, id }) => {
     const summary = data.description ?? `Published ${formatIsoDate(data.publishingDate)}`
     return `- [${data.title}](${md(getPostUrl('en', id))}): ${summary}`
@@ -34,7 +36,7 @@ export const GET: APIRoute = async ({ site }) => {
 
 ## Posts
 
-${postItems.join('\n')}
+${[...(hasCopies ? [feedItem] : []), ...postItems].join('\n')}
 
 ## Russian
 

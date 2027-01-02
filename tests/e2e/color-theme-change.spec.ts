@@ -134,8 +134,8 @@ base('follow a link with a stored theme › should not fade the header from anot
     })
   })
 
-  await page.getByRole('main').locator('a[href^="/en/posts/"]').first().click()
-  await expect(page).toHaveURL(/\/en\/posts\/.+/)
+  await page.getByRole('main').getByRole('link', { exact: true, name: 'Content Test' }).click()
+  await expect(page).toHaveURL(/\/en\/posts\/content-test\/$/)
 
   // The browser reports a transition in the frame after the one that starts it.
   const fades = await page.evaluate(async () => {

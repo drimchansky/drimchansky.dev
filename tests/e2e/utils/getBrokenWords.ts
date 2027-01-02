@@ -6,7 +6,8 @@ export const getBrokenWords = (locator: Locator) =>
     const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
     while (texts.nextNode()) {
       const text = texts.currentNode as Text
-      if (!text.parentElement!.checkVisibility()) continue
+      // A web address may break anywhere.
+      if (!text.parentElement!.checkVisibility() || /^https?:\/\/\S+$/.test(text.data)) continue
 
       for (const { 0: word, index } of text.data.matchAll(/\p{L}+/gu)) {
         const range = document.createRange()

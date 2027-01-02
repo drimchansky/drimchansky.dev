@@ -1,0 +1,72 @@
+/*
+ * Only the pages of the feed import this file, so the other pages do not download it. It repeats the order of the
+ * layers, because it can load before the shared stylesheet.
+ */
+@layer theme, base, ui, components, utilities;
+
+@layer components {
+  .posts-switch {
+    margin-block-start: var(--ui-space-md);
+  }
+
+  /* The fill of a hovered link is hard to tell from the page. */
+  @media (hover: hover) {
+    .posts-switch a:hover .posts-switch-label {
+      text-decoration: underline;
+    }
+  }
+
+  .feed-list {
+    --ui-color-accent-text: var(--running-text);
+    --ui-color-text: var(--running-text);
+
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .feed-post {
+    display: grid;
+    gap: var(--ui-space-xs);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: calc(var(--ui-space-md) + var(--ui-space-2xs));
+
+    & .post-title {
+      padding-block: 0.125rem;
+    }
+  }
+
+  .feed-post + .feed-post {
+    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+  }
+
+  .feed-text {
+    display: grid;
+    gap: var(--ui-space-sm);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feed-picture {
+    width: 100%;
+    height: auto;
+    border-radius: 0.313rem;
+    margin-block-start: var(--ui-space-xs);
+  }
+
+  /* The year whose page is open. */
+  [aria-current] .post-title {
+    font-weight: var(--ui-font-weight-bold);
+    text-decoration: none;
+  }
+
+  /* A block inside the inline link hides its focus outline in Chromium. */
+  .feed-video {
+    display: inline-block;
+    width: 100%;
+    text-decoration: inherit;
+
+    & .feed-picture {
+      margin-block-end: var(--ui-space-xs);
+    }
+  }
+}

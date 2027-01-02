@@ -1,0 +1,14 @@
+---
+import { Heading } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+
+import RssLink from './rss-link.astro'
+
+const locale = getLocale(Astro.currentLocale)
+---
+
+<Heading level={1} size="page">
+  {t(locale, 'posts')}
+  <sup>{' '}<RssLink /></sup>
+</Heading>

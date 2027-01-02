@@ -11,6 +11,7 @@ import rehypeExternalLinks from 'rehype-external-links'
 import rehypeSlug from 'rehype-slug'
 
 import localized404 from './src/plugins/localized-404'
+import postsWeight from './src/plugins/posts-weight'
 import rehypeFigureCaption from './src/plugins/rehype-figure-caption'
 import rehypeHeadingId from './src/plugins/rehype-heading-id'
 import resumePdf from './src/plugins/resume-pdf'
@@ -63,6 +64,7 @@ export default defineConfig({
     }),
     react(),
     localized404(),
+    postsWeight(),
     resumePdf()
   ],
   redirects: {

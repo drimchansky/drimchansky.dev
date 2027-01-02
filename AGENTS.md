@@ -9,7 +9,7 @@
 
 - Astro 7, TypeScript (strict), Tailwind CSS 4, MDX
 - `@drimworks/ui` (design system) and React 19, used only while building: pages ship static HTML and no React
-- Content collections with Zod validation (resume, posts, books, general)
+- Content collections with Zod validation (resume, posts, xPosts, books, general)
 - Cloudflare Pages deployment
 
 ## Commands
@@ -33,7 +33,7 @@
 - `src/components/` – Feature components (resume, bookshelf, posts, header)
 - `src/shared/` – Shared UI, utilities, assets, icons
 - `src/content/` – Content collections and Zod schemas
-- `src/plugins/` – Custom Astro/rehype plugins (figure-caption, localized-404, resume-pdf)
+- `src/plugins/` – Custom Astro/rehype plugins (figure-caption, localized-404, posts-weight, resume-pdf)
 - `tests/e2e/` – Playwright end-to-end tests
 - `tests/visual/` – Playwright visual regression tests
 - `public/` – Static assets, Cloudflare `_headers`, `_redirects` and `_routes.json`
@@ -62,7 +62,8 @@ record a missing capability or an exception in `design-gaps.md`.
 - **Cascade layers:** `tailwind.css` orders them as `theme, base, ui, components, utilities`. Unlayered CSS beats the
   library and utilities such as `print:hidden`, so put host rules in `@layer components`. Use `design-system.css` for
   the shell and `content.css` for content pages
-- **Posts:** the archive uses a `Stack` list named by each year. Keep the title link inside the level 3 heading.
+- **Posts:** the list of blog posts is a `Stack` named by each year. Keep the title link inside the level 3 heading.
+  For the feed see [Posts and copies from X](#posts-and-copies-from-x).
   The post body uses `Prose`, with native Markdown elements styled under `.post-body`. Verify the text language of
   untranslated entries. The test post in Russian is in Russian even though it shows the untranslated notice
 - **Old addresses of posts:** the section was called Notes and lived under `/notes/`. Browsers keep the 301s from there,
@@ -102,6 +103,46 @@ record a missing capability or an exception in `design-gaps.md`.
   without scripts. The script enables it and checks the stored option while the page is still being parsed. Give
   each control on a page its own radio name, because the browser keeps only one checked option per name
 - Print always uses the light colours
+
+## Posts and copies from X
+
+`/posts/` has two states, and the number of copies decides between them:
+
+- **Without a copy** it is the list of blog posts from `src/pages/[lang]/posts.astro`. Nothing on the site, in the
+  Markdown versions or in the `llms` files mentions the feed
+- **With a copy** `src/pages/[lang]/posts/[...view].astro` builds `/posts/` as the feed of the newest 30 posts,
+  `/posts/blog/` as the list of blog posts, and one page per year with all its posts. Test builds are always in this
+  state. A copy has no page of its own: its date links to `/posts/<year>/#x-<number>`, which never changes
+
+Rules for both:
+
+- **A copy** is one file in `src/content/x-posts/` for both languages, named after the number of the post, such as
+  `1234567890.md`. Its fields are in `src/content.config.ts`. The text may hold only paragraphs, line breaks and links to
+  web pages. Put a backslash before a character that Markdown would read as formatting. Anything else stops the build
+- **Test copies** have `isTestOnly: true` and numbers of 25 digits, which no post on X has. Invent their texts and
+  pictures
+- **Names of blog posts:** `blog` and four digits are taken by the lists, so the build refuses such a post
+- **Stylesheet:** the rules of the feed are in `src/app/styles/feed.css`. Only its pages import it, so no other page
+  downloads it. Do not move them into `content.css`, and do not export a component that imports this file from
+  `src/components/posts/index.ts`
+- **Words that become styles:** Tailwind reads every file in `src`, comments and tests included, so a word such as the
+  name of a display value adds a rule to every page. It skips `src/content/x-posts/`. After a change, compare the
+  size of `_astro/*.css` in a normal build with the one from before
+- **Nothing from X:** the pages load no script, picture or frame from there. They only link to it
+
+### Weight of the posts
+
+Every build adds up the gzip bytes of HTML, styles and scripts for a first visit to each page of Posts
+(`src/plugins/posts-weight.ts`) and prints a line such as `[posts-weight] /en/posts/2026/ 40,734 of 53,756 bytes`.
+
+- The feed, `/posts/blog/` and the pages of the years stop the build above 53,756 bytes and warn above 48,000
+- Blog posts, and `/posts/` without a copy, are only reported. A later blog post has no limit
+- `Lint` and `Test` see only the test posts. So before a merge that changes posts, copies, shared styles or packages,
+  read these lines in the log of the PR's "Deploy PR preview" job, and check that the job ran for the last commit. If it
+  was skipped or is older, run a normal build of that commit
+- If a page is too heavy, also after an update of a package: the last good release stays online. Compare the HTML,
+  styles and scripts with those of that release and repair the cause. Do not raise the limit, leave out posts or
+  break the links to a year. If the posts alone are too much, ask how to split the year
 
 ## Local e2e runs
 

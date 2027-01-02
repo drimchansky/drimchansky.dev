@@ -94,6 +94,21 @@
   update
 - **Decision needed:** compare the width of the open menu with the page before the script keeps the space free
 
+### A list with lines between its items and no frame
+
+- **Source:** `src/components/posts/ui/feed-list.astro` and the `.feed-list` and `.feed-post` rules in
+  `src/app/styles/feed.css`
+- **Need:** a reader sees where one post in the feed ends and the next one begins, although the posts differ in length
+  and have no frame
+- **Actual result:** the contract of `Stack` in `@drimworks/ui` 0.6.0 excludes lines between its children. `Surface` with
+  `divided` has them, but it also draws a frame and a background. The feed is therefore the site's own `ul` with
+  `role="list"`. Its items carry the space and the line, both with public tokens
+- **Expected result:** a public list or layout puts a line between its items without a frame
+- **Evidence:** `design/layouts/stack.md` § Behaviour and states, and `design/components/surface.md`. The pictures of
+  `tests/visual/posts-page.spec.ts` show the feed
+- **Next step:** the design-system owner decides whether the library needs such a list
+- **Decision needed:** let `Stack` or `Surface` separate items by a line alone, or document that the site draws it
+
 ### Words that stay whole when space is short
 
 - **Source:** `.theme-control` and `.home-profile` in `src/app/styles/design-system.css`, `src/pages/[lang]/index.astro`,
@@ -127,9 +142,10 @@
 
 ### A hover colour that differs from the current page
 
-- **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`
+- **Source:** the two `nav a:not([aria-current])` rules in `src/app/styles/design-system.css`, and `.posts-switch` in
+  `src/app/styles/feed.css`
 - **Component:** `NavigationLink` from `@drimworks/ui` 0.6.0
-- **Scope:** the links to other pages in the site header and in the phone menu
+- **Scope:** the links to other pages in the site header, in the phone menu and in the switch above the posts
 - **Reason:** the component fills a hovered link and the current one with the same token, `--ui-color-accent-subtle`. The
   site's fill for the current page is white or near-black, which a hovered link without an outline hardly shows: white
   on the light header has a contrast of 1.07:1, and in the dark phone menu the fill equals the background
@@ -138,7 +154,9 @@
   renders these links, so this departs from its rule to set tokens on the site's own elements only. The selector uses
   nothing but the documented native link and its `aria-current`. The current link keeps a quiet grey border. The site
   sets `--ui-color-accent-text` around the navigation alone so the active theme keeps its stronger border. In the dark
-  header the border needs a slightly lighter grey than `--ui-color-border-strong` to reach 3:1 against the header
+  header the border needs a slightly lighter grey than `--ui-color-border-strong` to reach 3:1 against the header.
+  The switch above the posts has the same problem. It keeps the fill, and the site underlines its own label inside the
+  hovered link
 - **Expected result:** a hovered link has its own public colour token
 - **Evidence:** `tests/e2e/site-colours.spec.ts` checks the hover fill and the fill of the current page in both themes, in
   the header and in the phone menu

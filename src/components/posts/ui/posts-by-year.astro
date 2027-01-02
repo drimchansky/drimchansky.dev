@@ -1,0 +1,44 @@
+---
+import { Heading, Inline, Link } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+
+import type { FeedByYear } from '../functions/prepareFeed'
+
+import { getPostsUrl } from '../functions/getPostUrl'
+import { getYearId } from '../functions/getYearId'
+
+interface Props {
+  newest: FeedByYear
+  /** The part of the address after `/posts/`: a year, or nothing in the feed. */
+  view?: string
+  years: FeedByYear
+}
+
+const { newest, view, years } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+
+// Old links to a year that the feed no longer shows end at the link to it.
+const getId = (year: string) => (view || newest.some(([shown]) => shown === year) ? undefined : getYearId(year))
+---
+
+<section aria-labelledby="posts-by-year">
+  <div class="content-year">
+    <Heading level={2} size="section" id="posts-by-year">{t(locale, 'postsByYear')}</Heading>
+  </div>
+  <Inline element="ul" gap="md" aria-labelledby="posts-by-year">
+    {
+      years.map(([year]) => (
+        <li id={getId(year)}>
+          <Link
+            aria-current={year === view ? 'page' : undefined}
+            href={`${getPostsUrl(locale)}${year}/`}
+            tone="neutral"
+          >
+            <span class="post-title">{year}</span>
+          </Link>
+        </li>
+      ))
+    }
+  </Inline>
+</section>

@@ -1,25 +1,20 @@
 ---
 import type { GetStaticPaths } from 'astro'
 
-import { Container, Heading, Link, Stack, Text } from '@drimworks/ui'
+import { Container } from '@drimworks/ui'
 import { getCollection } from 'astro:content'
 
 import { getLocale, supportedLocales, t } from '@/app/i18n'
 import BaseLayout from '@/app/layouts/base-layout.astro'
 import { Header } from '@/components/header'
-import { filterPosts, preparePostsList, RssLink } from '@/components/posts'
+import { filterPosts, getXPosts, PostsHeading, PostTitles } from '@/components/posts'
 
+// With a copy from X, `posts/[...view].astro` builds this page with the feed.
 export const getStaticPaths = (async () =>
-  supportedLocales.map(lang => ({ params: { lang } }))) satisfies GetStaticPaths
+  (await getXPosts()).length > 0 ? [] : supportedLocales.map(lang => ({ params: { lang } }))) satisfies GetStaticPaths
 
 const locale = getLocale(Astro.currentLocale)
 const posts = await getCollection('posts', entry => entry.id.startsWith(`${locale}/`))
-const postsByYear = preparePostsList(locale, filterPosts(posts))
-
-// Keeps links to a year of the former Notes page, such as /en/notes/#notes-2025, at the right heading.
-const getYearId = (year: string) => `notes-${year}`
-
-const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
 ---
 
 <BaseLayout title=`${t(Astro.currentLocale, 'posts')} – ${t(Astro.currentLocale, 'fullName')}`>
@@ -27,40 +22,9 @@ const monthDayFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', mont
 
   <div class="content-page py-12">
     <Container width="readable">
-      <Heading level={1} size="page">
-        {t(locale, 'posts')}
-        <sup>{' '}<RssLink /></sup>
-      </Heading>
+      <PostsHeading />
 
-      {
-        postsByYear.map(([year, posts]) => (
-          <section aria-labelledby={getYearId(year)}>
-            <div class="content-year">
-              <Heading level={2} size="section" id={getYearId(year)}>
-                {year}
-              </Heading>
-            </div>
-            <Stack element="ul" gap="none" aria-labelledby={getYearId(year)}>
-              {posts.map(({ data, url }) => (
-                <li class="post-row">
-                  <Heading level={3} size="item">
-                    <Link href={url} tone="neutral">
-                      <span class="post-title">
-                        <span class="font-sans text-base font-normal">{data.title}</span>
-                      </span>
-                    </Link>
-                  </Heading>
-                  <Text element="span" size="small" tone="muted">
-                    <time class="whitespace-nowrap" datetime={data.publishingDate.toISOString()}>
-                      {monthDayFormatter.format(data.publishingDate)}
-                    </time>
-                  </Text>
-                </li>
-              ))}
-            </Stack>
-          </section>
-        ))
-      }
+      <PostTitles posts={filterPosts(posts)} />
     </Container>
   </div>
 </BaseLayout>

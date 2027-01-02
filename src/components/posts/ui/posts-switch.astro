@@ -1,0 +1,28 @@
+---
+import { Navigation, NavigationLink } from '@drimworks/ui'
+
+import { getLocale, t } from '@/app/i18n'
+
+import { getPostsUrl } from '../functions/getPostUrl'
+
+interface Props {
+  /** The part of the address after `/posts/`. A page of a year is neither "All" nor "Blog posts". */
+  view?: string
+}
+
+const { view } = Astro.props
+
+const locale = getLocale(Astro.currentLocale)
+const postsUrl = getPostsUrl(locale)
+---
+
+<div class="posts-switch">
+  <Navigation label={t(locale, 'postsToShow')}>
+    <NavigationLink current={!view} href={postsUrl}>
+      <span class="posts-switch-label">{t(locale, 'all')}</span>
+    </NavigationLink>
+    <NavigationLink current={view === 'blog'} href={`${postsUrl}blog/`}>
+      <span class="posts-switch-label">{t(locale, 'blogPosts')}</span>
+    </NavigationLink>
+  </Navigation>
+</div>
