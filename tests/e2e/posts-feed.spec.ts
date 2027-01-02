@@ -185,13 +185,16 @@ for (const locale of supportedLocales) {
     await page.goto(posts)
     const years = page.getByRole('list', { name: t(locale, 'postsByYear') }).getByRole('link')
     await expect(years).toHaveText(['2020', '2019'])
+    await expect(years.and(page.locator('[aria-current]'))).toHaveCount(0)
 
     for (const [index, [year, count]] of Object.entries(YEARS).toReversed().entries()) {
       await years.nth(index).click()
       await expect(page).toHaveURL(new RegExp(`${posts}${year}/$`))
       const list = page.getByRole('list', { name: `${t(locale, 'posts')} ${year}` })
       await expect(list.getByRole('listitem')).toHaveCount(count)
-      await expect(years.and(page.locator('[aria-current="page"]'))).toHaveText([year])
+      const open = years.and(page.locator('[aria-current="page"]'))
+      await expect(open).toHaveText([year])
+      await expect(open.getByText(year)).toHaveCSS('text-decoration-line', 'none')
     }
 
     const sitemap = await (await request.get('/sitemap-0.xml')).text()

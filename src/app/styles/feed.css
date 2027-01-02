@@ -53,6 +53,12 @@
     margin-block-start: var(--ui-space-xs);
   }
 
+  /* The year whose page is open. */
+  [aria-current] .post-title {
+    font-weight: var(--ui-font-weight-bold);
+    text-decoration: none;
+  }
+
   /* A block inside the inline link hides its focus outline in Chromium. */
   .feed-video {
     display: inline-block;
