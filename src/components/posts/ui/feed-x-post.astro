@@ -7,6 +7,7 @@ import type { XItem } from '../functions/prepareFeed'
 
 import { formatFullDate } from '../functions/formatFullDate'
 import { formatMonthDay } from '../functions/formatMonthDay'
+import { getPictureMaxWidth } from '../functions/getPictureMaxWidth'
 import FeedPicture from './feed-picture.astro'
 
 interface Props {
@@ -15,6 +16,9 @@ interface Props {
 
 const { date, images = [], lang, pageUrl, quotedPost, text, url, videoStill } = Astro.props.post
 const locale = getLocale(Astro.currentLocale)
+
+// The link is as wide as its picture, so that the empty space beside a tall one does not open X.
+const videoMaxWidth = videoStill && getPictureMaxWidth(videoStill.file)
 
 const external = { 'aria-describedby': 'new-tab-notice', rel: 'noopener noreferrer', target: '_blank' } as const
 ---
@@ -58,7 +62,7 @@ const external = { 'aria-describedby': 'new-tab-notice', rel: 'noopener noreferr
   videoStill && (
     <Text>
       <Link href={url} {...external}>
-        <span class="feed-video">
+        <span class="feed-video" style={videoMaxWidth && `max-width: ${videoMaxWidth}`}>
           <FeedPicture lang={lang} picture={videoStill} />
           {t(locale, 'watchVideoOnX')}
         </span>
