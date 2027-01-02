@@ -7,25 +7,22 @@ import type { XPost } from './getXPosts'
 import { getForeignLanguage } from './getForeignLanguage'
 import { getPostExcerpt } from './getPostExcerpt'
 import { getPostUrl } from './getPostUrl'
+import { getTitleLanguage } from './getTitleLanguage'
 import { getXPostPageUrl } from './getXPostPageUrl'
 
 const FEED_SIZE = 30
 
-/** A post without a translation can still have a translated title, so the letters of the title decide. */
-const isTitleIn = (lang: Locale, title: string) => /\p{Script=Cyrillic}/u.test(title) === (lang === 'ru')
-
 const toBlogItem = (locale: Locale, post: CollectionEntry<'posts'>) => {
   const { publishingDate, title } = post.data
-  const lang = getForeignLanguage(locale, post.data)
 
   return {
     date: publishingDate,
     excerpt: getPostExcerpt(post),
     id: post.id,
     kind: 'blog' as const,
-    lang,
+    lang: getForeignLanguage(locale, post.data),
     title,
-    titleLang: lang && isTitleIn(lang, title) ? lang : undefined,
+    titleLang: getTitleLanguage(locale, post.data),
     url: getPostUrl(locale, post.id)
   }
 }

@@ -26,12 +26,14 @@ const postsByYear = preparePostsList(locale, Astro.props.posts)
         </Heading>
       </div>
       <Stack element="ul" gap="none" aria-labelledby={getYearId(year)}>
-        {posts.map(({ data, url }) => (
+        {posts.map(({ data, titleLang, url }) => (
           <li class="post-row">
             <Heading level={3} size="item">
               <Link href={url} tone="neutral">
                 <span class="post-title">
-                  <span class="font-sans text-base font-normal">{data.title}</span>
+                  <span class="font-sans text-base font-normal" lang={titleLang}>
+                    {data.title}
+                  </span>
                 </span>
               </Link>
             </Heading>
